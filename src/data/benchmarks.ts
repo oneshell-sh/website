@@ -14,7 +14,6 @@ export interface DialectBenchTab {
   tabLabel: string;
   comparison: string;
   groups: readonly BenchGroup[];
-  methodology: string;
   reproduceCmd: string;
 }
 
@@ -30,8 +29,6 @@ export interface PluginBenchRow {
 
 export const PLUGIN_BENCH_METHOD =
   'Linux x86-64, 16 cores. Default JIT mode on unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
-
-const HERO_NOTE = 'Linux x86-64 · default JIT · median of 9 runs · identical output';
 
 export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
   {
@@ -190,7 +187,6 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
         nativeDisplay: '533.9 ms',
       },
     ],
-    methodology: HERO_NOTE,
     reproduceCmd:
       'add3() { (( r = $1 + $2 + $3 )); }; s=0; i=0; while (( i < 50000 )); do add3 $i 7 13; (( s += r )); (( i++ )); done; echo $s',
   },
@@ -230,7 +226,6 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
         nativeDisplay: '635.8 ms',
       },
     ],
-    methodology: HERO_NOTE,
     reproduceCmd:
       's=0; i=0; while (( i < 200000 )); do (( s += (i * 3) ^ (i >> 1) )); (( i++ )); done; echo $s',
   },
@@ -270,7 +265,6 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
         nativeDisplay: '413.4 ms',
       },
     ],
-    methodology: HERO_NOTE,
     reproduceCmd:
       's=0; i=0; while [ "$i" -lt 100000 ]; do s=$(( s + ((i * 3) ^ (i >> 1)) )); i=$(( i + 1 )); done; echo "$s"',
   },
@@ -310,7 +304,6 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
         nativeDisplay: '24.7 ms',
       },
     ],
-    methodology: HERO_NOTE,
     reproduceCmd:
       'compinit -C -d /tmp/zcd; source powerlevel10k.zsh-theme; source zsh-autosuggestions.zsh; source zsh-syntax-highlighting.zsh; source z.sh',
   },
