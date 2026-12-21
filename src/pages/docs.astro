@@ -1,0 +1,491 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RELEASE_TARGETS, SITE } from '../data/site';
+import { BASH_PARITY, SUITE_METRICS, ZSH_MODULES, ZSH_PRECOMMAND_PARITY } from '../data/compatibility';
+
+const tocItems = [
+  { id: 'install', label: 'Install' },
+  { id: 'multicall', label: 'Multicall dispatch' },
+  { id: 'compatibility', label: 'Compatibility' },
+  { id: 'verification', label: 'Verification' },
+  { id: 'license', label: 'License' },
+] as const;
+
+const installFlags = [
+  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.0.' },
+  { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
+  { flag: '--shims-dir <dir>', def: '~/.local/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, dash, and ksh symlinks.' },
+  { flag: '--no-shims', def: 'Off', detail: 'Installs only the osh binary and skips symlink creation.' },
+  { flag: '--dry-run', def: 'Off', detail: 'Prints the resolved target triple, archive name, and paths without downloading.' },
+  { flag: 'GITHUB_TOKEN / GH_TOKEN / gh', def: 'Unset', detail: 'Authenticates downloads from private repositories.' },
+] as const;
+
+const dispatchCommands = [
+  { cmd: 'osh --version', detail: 'Prints the osh version and compiled dialect list.' },
+  { cmd: 'osh --help', detail: 'Shows CLI flags, applet names, and usage summary.' },
+  { cmd: 'osh zsh [args]', detail: 'Invokes the Zsh 5.9.2 primary dialect explicitly.' },
+  { cmd: 'osh bash [args]', detail: 'Invokes the GNU Bash 5.3 dialect explicitly.' },
+  { cmd: 'osh sh [args]', detail: 'Runs POSIX compatibility mode through Zsh emulation.' },
+  { cmd: 'osh dash [args]', detail: 'Runs strict POSIX sh without Zsh or Bash extensions.' },
+  { cmd: 'osh --no-jit', detail: 'Disables the Tier-2 Forge JIT for this invocation and stays on the Tier-1 VM.' },
+  { cmd: 'OSH_NO_JIT=1', detail: 'Environment variable equivalent to --no-jit for subprocesses and scripts.' },
+  { cmd: 'osh shims-dir', detail: 'Prints the active shims directory (overridable with OSH_SHIMS_DIR).' },
+  { cmd: 'osh install-shims [dir]', detail: 'Creates multicall symlinks in dir or the default shims directory.' },
+] as const;
+
+const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
+  profiling: 'Profiling',
+  system: 'System',
+  network: 'Network',
+  pattern: 'Pattern',
+  ui: 'Interface',
+};
+
+const releaseCmd = `curl -fsSL https://oneshell.sh/install.sh | bash -s -- --version ${SITE.releaseTag}`;
+const sourceCmd = `git clone ${SITE.repoUrl}.git\ncd osh\nscripts/install-local.sh\n# Optional: scripts/install-local.sh --pgo`;
+const activateCmd = `export PATH="$HOME/.local/libexec/osh:$PATH"`;
+const multicallCmd = [
+  'osh --version',
+  'osh --help',
+  'osh shims-dir',
+  'osh install-shims ~/.local/libexec/osh',
+  "osh zsh -fc 'print $ZSH_VERSION'",
+  "osh bash -c 'echo $BASH_VERSION'",
+  "osh sh -c 'echo posix-via-zsh-emulation'",
+  "osh dash -c 'echo strict-posix'",
+  "osh --no-jit zsh -fc 'print ok'",
+  "OSH_NO_JIT=1 osh bash -c 'echo tier1-only'",
+].join('\n');
+const verifyCmd = [
+  'bash scripts/check-structure.sh',
+  'cargo fmt --all --check',
+  'cargo clippy --workspace --all-targets --locked -- -D warnings',
+  'cargo test --workspace --locked',
+  'bash scripts/check-formal.sh --all',
+  'bash scripts/check-ztst.sh --osh target/release/osh',
+  'python3 scripts/run-bash-tests.py --shell target/release/osh',
+].join('\n');
+---
+
+<BaseLayout
+  title="Documentation | OneShell (osh)"
+  description="Install OneShell (osh), configure multicall shims, review Zsh 5.9.2 and Bash 5.3 compatibility tables, and run local verification checks."
+  canonicalPath="/docs"
+>
+  <div class="container docs-page">
+    <header class="docs-header">
+      <h1 class="page-title">Documentation</h1>
+      <p class="type-body muted">
+        Install commands, multicall dispatch flags, compatibility tables, and local verification gates for {SITE.shortName} {SITE.releaseTag}.
+      </p>
+    </header>
+
+    <div class="docs-layout">
+      <aside class="docs-sidebar" aria-label="On this page">
+        <nav class="docs-toc" data-docs-toc>
+          <p class="toc-title type-sm muted">On this page</p>
+          <ul class="toc-list">
+            {tocItems.map((item, index) => (
+              <li>
+                <a href={`#${item.id}`} class:list={['toc-link type-sm', { 'is-active': index === 0 }]} data-toc-link={item.id}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="toc-extra">
+            <a href="/architecture" class="text-link type-sm">Architecture reference</a>
+            <a href="/install.sh" class="text-link type-sm">Inspect install.sh</a>
+          </div>
+        </nav>
+      </aside>
+
+      <article class="docs-content">
+        <section id="install" class="docs-section">
+          <h2 class="type-heading">Install osh</h2>
+          <p class="type-body">
+            Install the prebuilt {SITE.releaseTag} release binary with the hosted installer script. The script verifies checksums against <code>SHA256SUMS</code> and writes multicall symlinks without touching <code>/bin</code>.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>GitHub Release installer</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-release">Copy</button>
+            </div>
+            <pre><code id="cmd-release">{releaseCmd}</code></pre>
+          </div>
+
+          <h3 class="type-subheading">Installer flags and authentication</h3>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Flag or variable</th><th scope="col">Default</th><th scope="col">Behavior</th></tr></thead>
+              <tbody>
+                {installFlags.map((item) => (
+                  <tr>
+                    <td class="mono type-sm nowrap-cell">{item.flag}</td>
+                    <td class="type-sm muted nowrap-cell">{item.def}</td>
+                    <td class="type-sm">{item.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="type-subheading">Release targets</h3>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Target triple</th><th scope="col">Platform</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                {RELEASE_TARGETS.map((row) => (
+                  <tr>
+                    <td class="mono type-sm">{row.target}</td>
+                    <td class="type-sm">{row.platform}</td>
+                    <td class="type-sm muted">{row.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="type-subheading">Build from source</h3>
+          <p class="type-body">
+            <code>scripts/install-local.sh</code> builds with native <code>~/.cargo/bin/cargo</code>, full LTO, and <code>-C target-cpu=native</code>. Pass <code>--pgo</code> to enable profile-guided optimization, or <code>--no-shims</code> to install only the binary.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Local source build</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-source">Copy</button>
+            </div>
+            <pre><code id="cmd-source">{sourceCmd}</code></pre>
+          </div>
+        </section>
+
+        <section id="multicall" class="docs-section">
+          <h2 class="type-heading">Multicall dispatch</h2>
+          <p class="type-body">
+            Add the isolated shims directory to <code>PATH</code> to route <code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, <code>dash</code>, and <code>ksh</code> to the single {SITE.shortName} binary.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Activate multicall shims</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-activate">Copy</button>
+            </div>
+            <pre><code id="cmd-activate">{activateCmd}</code></pre>
+          </div>
+
+          <p class="type-body">
+            You can also invoke dialects directly by passing the applet name as the first argument. Use <code>--no-jit</code> or <code>OSH_NO_JIT=1</code> when you want Tier-1 bytecode execution without compiling hot paths.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Explicit dialect invocations</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-multicall">Copy</button>
+            </div>
+            <pre><code id="cmd-multicall">{multicallCmd}</code></pre>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Command or variable</th><th scope="col">Effect</th></tr></thead>
+              <tbody>
+                {dispatchCommands.map((row) => (
+                  <tr>
+                    <td class="mono type-sm nowrap-cell">{row.cmd}</td>
+                    <td class="type-sm">{row.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="compatibility" class="docs-section">
+          <h2 class="type-heading">Compatibility</h2>
+          <p class="type-body">
+            Compatibility is measured against upstream Zsh 5.9.2 and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>.
+          </p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Suite</th><th scope="col">Result</th><th scope="col">Notes</th></tr></thead>
+              <tbody>
+                {SUITE_METRICS.map((metric) => (
+                  <tr>
+                    <td class="type-sm">{metric.suite}</td>
+                    <td class="mono type-sm tabular nowrap-cell">{metric.result}</td>
+                    <td class="type-sm muted">{metric.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="type-subheading">Standard Zsh modules ({ZSH_MODULES.length})</h3>
+          <p class="type-body">Precommand and builtin parity also covers <code>{ZSH_PRECOMMAND_PARITY}</code>.</p>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Module</th><th scope="col">Area</th><th scope="col">Provided behavior</th></tr></thead>
+              <tbody>
+                {ZSH_MODULES.map((mod) => (
+                  <tr>
+                    <td class="mono type-sm nowrap-cell">{mod.name}</td>
+                    <td class="type-sm muted nowrap-cell">{groupLabel[mod.group]}</td>
+                    <td class="type-sm">{mod.provides}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="type-subheading">GNU Bash 5.3 parity items</h3>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th scope="col">Capability</th><th scope="col">Scope</th><th scope="col">Behavior</th></tr></thead>
+              <tbody>
+                {BASH_PARITY.map((item) => (
+                  <tr>
+                    <td class="mono type-sm">{item.capability}</td>
+                    <td class="type-sm muted nowrap-cell">{item.scope}</td>
+                    <td class="type-sm">{item.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="verification" class="docs-section">
+          <h2 class="type-heading">Verification commands</h2>
+          <p class="type-body">
+            Run the full workspace gate sequence from the repository root after building <code>target/release/osh</code>. These commands match the suite listed in <code>osh/README.md</code>.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Repository check sequence</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-verify">Copy</button>
+            </div>
+            <pre><code id="cmd-verify">{verifyCmd}</code></pre>
+          </div>
+          <ul class="verify-list">
+            <li class="type-body"><code>check-structure.sh</code> enforces file length limits and forbids <code>.unwrap()</code> in production code.</li>
+            <li class="type-body"><code>cargo fmt</code>, <code>cargo clippy</code>, and <code>cargo test</code> check formatting, lint rules, and workspace tests against the committed lockfile.</li>
+            <li class="type-body"><code>check-formal.sh --all</code> runs the seven TLA+ specifications and 20 negative-control mutants with <code>everystate</code>.</li>
+            <li class="type-body"><code>check-ztst.sh</code> and <code>run-bash-tests.py</code> verify shell behavior against the upstream Zsh and Bash test suites.</li>
+          </ul>
+        </section>
+
+        <section id="license" class="docs-section">
+          <h2 class="type-heading">License and source</h2>
+          <p class="type-body">
+            {SITE.name} is dual-licensed under {SITE.license}. Choose either license when redistributing or embedding the source code.
+          </p>
+          <dl class="spec-rows">
+            <div><dt class="type-sm muted">License</dt><dd class="type-body">{SITE.license}</dd></div>
+            <div><dt class="type-sm muted">Rust edition</dt><dd class="type-body tabular">{SITE.rustEdition}</dd></div>
+            <div><dt class="type-sm muted">Minimum supported Rust</dt><dd class="type-body tabular">{SITE.msrv}</dd></div>
+            <div><dt class="type-sm muted">Release binary size</dt><dd class="type-body tabular">{SITE.binarySizeLabel}</dd></div>
+          </dl>
+          <div class="source-links">
+            <a href={SITE.repoUrl} class="text-link type-body" target="_blank" rel="noopener noreferrer">oneshell-sh/osh repository</a>
+            <a href={SITE.releasesUrl} class="text-link type-body" target="_blank" rel="noopener noreferrer">Release {SITE.releaseTag}</a>
+            <a href={SITE.forgeRepoUrl} class="text-link type-body" target="_blank" rel="noopener noreferrer">oneshell-sh/forge JIT backend</a>
+            <a href="/architecture" class="text-link type-body">Architecture reference</a>
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs-page { padding-block: clamp(2.25rem, 4vw, 3.25rem) clamp(4rem, 7vw, 6rem); }
+
+  .docs-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  .docs-sidebar { position: sticky; top: calc(var(--header-h) + 2rem); }
+  .docs-toc { display: flex; flex-direction: column; gap: 0.75rem; }
+  .toc-title { margin: 0; font-weight: 600; }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.42rem 0 0.42rem 0.9rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--ink-muted);
+    transition: color var(--t-fast) var(--ease-out),
+      border-color var(--t-fast) var(--ease-out);
+  }
+
+  .toc-link:hover { color: var(--ink-primary); }
+  .toc-link.is-active { color: var(--ink-primary); font-weight: 600; border-left-color: var(--accent); }
+
+  .toc-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .docs-content {
+    min-width: 0;
+    max-width: 74ch;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 5vw, 4.25rem);
+  }
+
+  .docs-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding-bottom: clamp(2.25rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+
+  .docs-section:last-child { padding-bottom: 0; border-bottom: 0; }
+  .docs-section h3 { margin-top: 0.65rem; }
+  .nowrap-cell { white-space: nowrap; }
+  .verify-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.65rem; }
+
+  .spec-rows { margin: 0; border-block: 1px solid var(--border); }
+  .spec-rows > div {
+    display: grid;
+    grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+
+  .spec-rows > div:last-child { border-bottom: 0; }
+  .spec-rows dd { margin: 0; font-weight: 550; }
+  .source-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; padding-top: 0.25rem; }
+
+  @media (max-width: 900px) {
+    .docs-layout { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 0; }
+    .docs-sidebar { position: static; border-bottom: 1px solid var(--border); }
+    .toc-title, .toc-extra { display: none; }
+    .toc-list {
+      flex-direction: row;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-left: 0;
+      gap: 1.25rem;
+      padding-block: 0.2rem;
+    }
+    .toc-list::-webkit-scrollbar { display: none; }
+    .toc-link {
+      padding: 0.65rem 0;
+      margin-left: 0;
+      border-left: 0;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .toc-link.is-active { border-left-color: transparent; border-bottom-color: var(--accent); }
+  }
+
+  @media (max-width: 560px) {
+    .spec-rows > div { grid-template-columns: 1fr; gap: 0.15rem; }
+  }
+</style>
+
+<script>
+  const copyText = async (text: string): Promise<boolean> => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to legacy textarea selection copy.
+      }
+    }
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try {
+      const legacyExec = (document as unknown as Record<string, (cmd: string) => boolean>).execCommand;
+      ok = typeof legacyExec === 'function' ? legacyExec.call(document, 'copy') : false;
+    } catch {
+      ok = false;
+    }
+    textarea.remove();
+    return ok;
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((btn) => {
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const targetId = btn.dataset.copyTarget;
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (!target || !(await copyText(target.textContent ?? ''))) return;
+      btn.dataset.copied = 'true';
+      btn.textContent = 'Copied';
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.dataset.copied = 'false';
+        btn.textContent = 'Copy';
+      }, 1800);
+    });
+  });
+
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const sections = tocLinks
+    .map((link) => (link.dataset.tocLink ? document.getElementById(link.dataset.tocLink) : null))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const id = visible[0]?.target.id;
+        if (!id) return;
+        for (const link of tocLinks) {
+          const isCurrent = link.dataset.tocLink === id;
+          link.classList.toggle('is-active', isCurrent);
+          if (isCurrent) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      },
+      { rootMargin: '-96px 0px -60% 0px', threshold: 0 },
+    );
+    for (const section of sections) observer.observe(section);
+  }
+</script>
