@@ -1,4 +1,6 @@
 ---
+import { SITE } from '../data/site';
+
 const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 ---
 
@@ -22,7 +24,7 @@ const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 
       <div class="closing-links type-sm">
         <a href="/docs" class="stage-link">Documentation</a>
-        <a href="/architecture" class="stage-link">Architecture</a>
+        <a href={SITE.repoUrl} class="stage-link" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="/install.sh" class="stage-link">View install.sh</a>
       </div>
     </div>

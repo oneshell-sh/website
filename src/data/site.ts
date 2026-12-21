@@ -16,7 +16,6 @@ export const SITE = {
   binarySizeLabel: '12.0 MB',
   repoUrl: 'https://github.com/oneshell-sh/osh',
   releasesUrl: 'https://github.com/oneshell-sh/osh/releases/tag/v0.1.0',
-  forgeRepoUrl: 'https://github.com/oneshell-sh/forge',
   installScriptUrl: 'https://oneshell.sh/install.sh',
   description:
     'OneShell (osh) is a fast single-binary Rust multicall shell supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in JIT compiler.',
@@ -25,7 +24,6 @@ export const SITE = {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Docs', href: '/docs' },
-  { label: 'Architecture', href: '/architecture' },
 ];
 
 export const FOOTER_COLUMNS = [
@@ -41,7 +39,6 @@ export const FOOTER_COLUMNS = [
     heading: 'Reference',
     links: [
       { label: 'Documentation', href: '/docs' },
-      { label: 'Architecture', href: '/architecture' },
       { label: 'Install script', href: '/install.sh' },
     ],
   },

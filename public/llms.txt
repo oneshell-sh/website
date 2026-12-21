@@ -1,50 +1,30 @@
 # OneShell (osh)
 
-> Single-binary, BusyBox-style multicall shell written in Rust supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in Tier-2 Forge JIT compiler.
+> Single-binary Rust multicall shell supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in JIT compiler.
 
 ## Release
 - Version: 0.1.0 (tag v0.1.0)
 - License: MIT OR Apache-2.0
-- Rust: Edition 2024, MSRV 1.88
-- Binary size: ~12.0 MB (target/forge/release/osh: 12,006,408 bytes)
-- Repository: https://github.com/oneshell-sh/osh
+- Binary size: ~12 MB
+- Source and internals: https://github.com/oneshell-sh/osh
 - Installer: https://oneshell.sh/install.sh
 
-## Head-to-Head Benchmarks (Linux x86-64, 16 cores, median of 9 interleaved runs after 2 warmups)
-- Arithmetic hot loop (200k iters): osh bash (JIT) 1.94 ms, osh zsh (JIT) 2.41 ms, osh --no-jit 91.95 ms, zsh 5.9.3 108.11 ms, bash 5.3.20 229.29 ms (118x faster than Bash)
-- Command substitution $(echo) (2,000 calls): osh zsh 13.55 ms, osh bash 14.40 ms, zsh 5.9.3 533.92 ms, bash 5.3.20 635.82 ms (39x vs Zsh, 44x vs Bash)
-- Shell function calls (50k calls): osh bash (JIT) 2.12 ms, osh zsh (JIT) 2.60 ms, osh --no-jit 76.08 ms, bash 5.3.20 137.33 ms, zsh 5.9.3 198.17 ms (76x vs Zsh, 65x vs Bash)
-- Varying-string glob [[ == ]] (50k checks): osh zsh (JIT) 6.94 ms, osh bash (JIT) 7.25 ms, zsh 5.9.3 52.63 ms, osh --no-jit 100.24 ms, bash 5.3.20 120.05 ms (7.6x vs Zsh, 17x vs Bash)
-- POSIX arithmetic loop (100k iters): osh sh (JIT) 1.83 ms, osh dash (JIT) 2.50 ms, dash 81.62 ms, zsh 5.9.3 160.43 ms, bash 5.3.20 221.56 ms (45x vs dash)
-- Modern 5-plugin Zsh stack (compinit -C, Powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting, rupa/z): warm rkyv cache 20.52 ms, /usr/bin/zsh 5.9.3 24.66 ms, cold cache write 27.34 ms, no cache 30.59 ms
-
-## Pure-Script Plugin Performance (isolated ZSH_COMPDUMP, median of 9 interleaved runs after 2 warmups)
-- zsh-autosuggestions (200 live lookups over 502 history): osh warm rkyv 6.56 ms, no cache 7.22 ms, zsh 5.9.3 11.97 ms (1.82x faster)
-- rupa/z (z.sh load): osh warm rkyv 1.00 ms, no cache 1.26 ms, zsh 5.9.3 1.46 ms (32% faster)
-- zsh-autosuggestions (source load): osh warm rkyv 1.60 ms, no cache 2.17 ms, zsh 5.9.3 1.93 ms (17% faster)
-- compinit -C (1,815 comps): osh warm rkyv 3.93 ms, no cache 4.94 ms, zsh 5.9.3 5.14 ms (24% faster)
-- bash-completion (source load): osh warm rkyv 4.21 ms, no cache 7.29 ms, bash 5.3.20 5.55 ms (24% faster)
-- zsh-syntax-highlighting (source load): osh warm rkyv 4.24 ms, no cache 6.27 ms, zsh 5.9.3 5.59 ms (24% faster)
-- fast-syntax-highlighting (source load): osh warm rkyv 6.39 ms, no cache 6.91 ms, zsh 5.9.3 7.17 ms (11% faster)
-- Powerlevel10k (source load): osh warm rkyv 15.4 ms, no cache 21.2 ms, zsh 5.9.3 17.0 ms (10% faster)
-- Modern Zsh (5 plugins: compinit + P10k + autosuggest + syntax-hl + rupa/z): osh warm rkyv 20.5 ms, no cache 30.6 ms, zsh 5.9.3 24.7 ms (17% faster)
-- Oh My Zsh (4 plugins, warm dump): osh warm rkyv 37.5 ms, no cache 46.3 ms, zsh 5.9.3 38.9 ms (1.5 ms faster)
-- OMZ + fast-syntax-hl + autosuggest + zsh-completions: osh warm rkyv 37.7 ms, no cache 42.7 ms, zsh 5.9.3 37.0 ms (5.0 ms cache win)
-- OMZ + Powerlevel10k + 3 plugins: osh warm rkyv 47.2 ms, no cache 60.9 ms, zsh 5.9.3 47.6 ms (13.7 ms cache win)
-- zsh-syntax-highlighting (100 live highlights, 860 spans): osh warm rkyv 140.1 ms, no cache 142.5 ms, zsh 5.9.3 145.2 ms (3.5% faster)
+## Benchmarks (Linux x86-64, 16 cores, median of 9 runs after 2 warmups)
+- Arithmetic loop (200k iters): osh bash 1.94 ms vs bash 5.3.20 229.29 ms (118x faster), zsh 5.9.3 108.11 ms
+- Subshell $(echo) (2,000 calls): osh zsh 13.55 ms vs zsh 5.9.3 533.92 ms (39x), bash 5.3.20 635.82 ms (44x)
+- Function calls (50k calls): osh bash 2.12 ms vs zsh 5.9.3 198.17 ms (76x), bash 5.3.20 137.33 ms
+- POSIX arithmetic loop (100k iters): osh sh 1.83 ms vs dash 81.62 ms (45x)
+- zsh-autosuggestions (200 live lookups): osh 6.56 ms vs zsh 5.9.3 11.97 ms (1.82x faster)
+- zsh-syntax-highlighting (source load): osh 4.24 ms vs zsh 5.9.3 5.59 ms (24% faster)
+- bash-completion (source load): osh 4.21 ms vs bash 5.3.20 5.55 ms (24% faster)
+- 5-plugin Zsh stack (compinit -C, Powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting, rupa/z): osh 20.5 ms vs zsh 5.9.3 24.7 ms (17% faster)
+- Oh My Zsh (4 plugins): osh 37.5 ms vs zsh 5.9.3 38.9 ms
 
 ## Compatibility
-- Zsh 5.9.2 upstream .ztst differential suite: 1,443/1,443 (100.0%, 0 timeouts)
-- Upstream Test/ztst.zsh harness: 59 pass, 1 skip (P01privileged.ztst, root-only) across 65 files
-- Live parity with /usr/bin/zsh: 0 missing $builtins, 0 $options differences, exact zmodload -Ld dependency table
-- GNU Bash 5.3 official suite: 86/86 pass, 0 differing lines
-
-## Safety & Formal Verification
-- #![forbid(unsafe_code)] in 9 of 11 crates (unsafe isolated to osh-sys and osh-jit)
-- 7/7 TLA+ state-machine specs verified via everystate, 20/20 negative-control mutants caught, live Rust trace conformance
-- Miri Tree Borrows checks: 0 UB on osh-core, osh-hir, osh-zle, and osh-jit
+- Zsh 5.9.2 test suite: 1,443/1,443 pass
+- GNU Bash 5.3 official suite: 86/86 pass
+- 26 standard Zsh modules built in
 
 ## Pages
 - https://oneshell.sh/
 - https://oneshell.sh/docs
-- https://oneshell.sh/architecture

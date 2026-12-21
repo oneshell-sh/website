@@ -8,7 +8,6 @@ const tocItems = [
   { id: 'install', label: 'Install' },
   { id: 'multicall', label: 'Multicall dispatch' },
   { id: 'compatibility', label: 'Compatibility' },
-  { id: 'verification', label: 'Verification' },
   { id: 'license', label: 'License' },
 ] as const;
 
@@ -43,7 +42,7 @@ const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
 };
 
 const releaseCmd = `curl -fsSL https://oneshell.sh/install.sh | bash -s -- --version ${SITE.releaseTag}`;
-const sourceCmd = `git clone ${SITE.repoUrl}.git\ncd osh\nscripts/install-local.sh\n# Optional: scripts/install-local.sh --pgo`;
+const sourceCmd = `git clone ${SITE.repoUrl}.git\ncd osh\nscripts/install-local.sh`;
 const activateCmd = `export PATH="$HOME/.local/libexec/osh:$PATH"`;
 const multicallCmd = [
   'osh --version',
@@ -55,29 +54,20 @@ const multicallCmd = [
   "osh sh -c 'echo posix-via-zsh-emulation'",
   "osh dash -c 'echo strict-posix'",
   "osh --no-jit zsh -fc 'print ok'",
-  "OSH_NO_JIT=1 osh bash -c 'echo tier1-only'",
-].join('\n');
-const verifyCmd = [
-  'bash scripts/check-structure.sh',
-  'cargo fmt --all --check',
-  'cargo clippy --workspace --all-targets --locked -- -D warnings',
-  'cargo test --workspace --locked',
-  'bash scripts/check-formal.sh --all',
-  'bash scripts/check-ztst.sh --osh target/release/osh',
-  'python3 scripts/run-bash-tests.py --shell target/release/osh',
+  "OSH_NO_JIT=1 osh bash -c 'echo interpreter-only'",
 ].join('\n');
 ---
 
 <BaseLayout
   title="Documentation | OneShell (osh)"
-  description="Install OneShell (osh), configure multicall shims, review Zsh 5.9.2 and Bash 5.3 compatibility tables, and run local verification checks."
+  description="Install OneShell (osh), configure multicall shims, and review Zsh 5.9.2, Bash 5.3, and plugin compatibility tables."
   canonicalPath="/docs"
 >
   <div class="container docs-page">
     <header class="docs-header">
       <h1 class="page-title">Documentation</h1>
       <p class="type-body muted">
-        Install commands, multicall dispatch flags, compatibility tables, and local verification gates for {SITE.shortName} {SITE.releaseTag}.
+        Install commands, multicall dispatch flags, and compatibility tables for {SITE.shortName} {SITE.releaseTag}.
       </p>
     </header>
 
@@ -95,7 +85,7 @@ const verifyCmd = [
             ))}
           </ul>
           <div class="toc-extra">
-            <a href="/architecture" class="text-link type-sm">Architecture reference</a>
+            <a href={SITE.repoUrl} class="text-link type-sm" target="_blank" rel="noopener noreferrer">GitHub repository</a>
             <a href="/install.sh" class="text-link type-sm">Inspect install.sh</a>
           </div>
         </nav>
@@ -149,7 +139,7 @@ const verifyCmd = [
 
           <h3 class="type-subheading">Build from source</h3>
           <p class="type-body">
-            <code>scripts/install-local.sh</code> builds with native <code>~/.cargo/bin/cargo</code>, full LTO, and <code>-C target-cpu=native</code>. Pass <code>--pgo</code> to enable profile-guided optimization, or <code>--no-shims</code> to install only the binary.
+            Build and install locally with <code>scripts/install-local.sh</code>. Pass <code>--no-shims</code> to install only the binary.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -174,7 +164,7 @@ const verifyCmd = [
           </div>
 
           <p class="type-body">
-            You can also invoke dialects directly by passing the applet name as the first argument. Use <code>--no-jit</code> or <code>OSH_NO_JIT=1</code> when you want Tier-1 bytecode execution without compiling hot paths.
+            You can also invoke dialects directly by passing the applet name as the first argument. Use <code>--no-jit</code> or <code>OSH_NO_JIT=1</code> to disable JIT compilation for an invocation.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -279,42 +269,18 @@ const verifyCmd = [
           </div>
         </section>
 
-        <section id="verification" class="docs-section">
-          <h2 class="type-heading">Verification commands</h2>
-          <p class="type-body">
-            Run the full workspace gate sequence from the repository root after building <code>target/release/osh</code>. These commands match the suite listed in <code>osh/README.md</code>.
-          </p>
-          <div class="code-panel">
-            <div class="code-panel-bar">
-              <span>Repository check sequence</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-verify">Copy</button>
-            </div>
-            <pre><code id="cmd-verify">{verifyCmd}</code></pre>
-          </div>
-          <ul class="verify-list">
-            <li class="type-body"><code>check-structure.sh</code> enforces file length limits and forbids <code>.unwrap()</code> in production code.</li>
-            <li class="type-body"><code>cargo fmt</code>, <code>cargo clippy</code>, and <code>cargo test</code> check formatting, lint rules, and workspace tests against the committed lockfile.</li>
-            <li class="type-body"><code>check-formal.sh --all</code> runs the seven TLA+ specifications and 20 negative-control mutants with <code>everystate</code>.</li>
-            <li class="type-body"><code>check-ztst.sh</code> and <code>run-bash-tests.py</code> verify shell behavior against the upstream Zsh and Bash test suites.</li>
-          </ul>
-        </section>
-
         <section id="license" class="docs-section">
           <h2 class="type-heading">License and source</h2>
           <p class="type-body">
-            {SITE.name} is dual-licensed under {SITE.license}. Choose either license when redistributing or embedding the source code.
+            {SITE.name} is dual-licensed under {SITE.license}. Source code, architecture docs, and verification scripts live in the GitHub repository.
           </p>
           <dl class="spec-rows">
             <div><dt class="type-sm muted">License</dt><dd class="type-body">{SITE.license}</dd></div>
-            <div><dt class="type-sm muted">Rust edition</dt><dd class="type-body tabular">{SITE.rustEdition}</dd></div>
-            <div><dt class="type-sm muted">Minimum supported Rust</dt><dd class="type-body tabular">{SITE.msrv}</dd></div>
             <div><dt class="type-sm muted">Release binary size</dt><dd class="type-body tabular">{SITE.binarySizeLabel}</dd></div>
           </dl>
           <div class="source-links">
-            <a href={SITE.repoUrl} class="text-link type-body" target="_blank" rel="noopener noreferrer">oneshell-sh/osh repository</a>
+            <a href={SITE.repoUrl} class="text-link type-body" target="_blank" rel="noopener noreferrer">Source and architecture on GitHub</a>
             <a href={SITE.releasesUrl} class="text-link type-body" target="_blank" rel="noopener noreferrer">Release {SITE.releaseTag}</a>
-            <a href={SITE.forgeRepoUrl} class="text-link type-body" target="_blank" rel="noopener noreferrer">oneshell-sh/forge JIT backend</a>
-            <a href="/architecture" class="text-link type-body">Architecture reference</a>
           </div>
         </section>
       </article>

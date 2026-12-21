@@ -1,39 +1,34 @@
 ---
+import { SITE } from '../data/site';
+
+const compatRows = [
+  { label: 'Zsh 5.9.2 test suite', value: '1,443 / 1,443' },
+  { label: 'GNU Bash 5.3 test suite', value: '86 / 86' },
+  { label: 'Built-in Zsh modules', value: '26 standard modules' },
+  { label: 'System /bin changes', value: 'None' },
+] as const;
+
 const pluginRows = [
   { name: 'zsh-autosuggestions (200x)', osh: '6.56 ms', native: '11.97 ms' },
   { name: 'zsh-syntax-highlighting', osh: '4.24 ms', native: '5.59 ms' },
   { name: 'bash-completion', osh: '4.21 ms', native: '5.55 ms' },
-  { name: 'Modern Zsh (5 plugins)', osh: '20.5 ms', native: '24.7 ms' },
+  { name: '5-plugin Zsh stack', osh: '20.5 ms', native: '24.7 ms' },
   { name: 'Oh My Zsh (4 plugins)', osh: '37.5 ms', native: '38.9 ms' },
 ] as const;
 
-const compatRows = [
-  { label: 'Zsh 5.9.2 .ztst suite', value: '1,443 / 1,443' },
-  { label: 'GNU Bash 5.3 official suite', value: '86 / 86 (0 diffs)' },
-  { label: 'Built-in Zsh modules', value: '26 standard modules' },
-  { label: 'Missing $builtins vs /usr/bin/zsh', value: '0' },
-] as const;
-
-const jitRows = [
-  { label: '200k arithmetic loop', osh: '2.41 ms', ref: '92.0 ms --no-jit' },
-  { label: '50k function calls', osh: '2.60 ms', ref: '76.1 ms --no-jit' },
+const speedRows = [
+  { label: '200k arithmetic loop', osh: '1.94 ms', ref: '229.3 ms bash' },
+  { label: '50k function calls', osh: '2.12 ms', ref: '198.2 ms zsh' },
   { label: '100k POSIX loop', osh: '1.83 ms', ref: '81.6 ms dash' },
-] as const;
-
-const safetyRows = [
-  { label: 'Safe Rust crates', value: '9 / 11 forbid unsafe' },
-  { label: 'Undefined behavior', value: '0 (checked with Miri)' },
-  { label: 'Verified state machines', value: '7 models, 20 / 20 mutants' },
-  { label: 'Production .unwrap()', value: '0' },
 ] as const;
 ---
 
 <section id="advantages" class="section highlights-section">
   <div class="container">
     <div class="section-head">
-      <h2 class="type-heading">One binary. Four reasons to switch.</h2>
+      <h2 class="type-heading">One binary. Three reasons to switch.</h2>
       <p class="type-body muted">
-        Drop-in dialect parity, faster existing plugins, native JIT execution, and verified memory safety.
+        Drop-in dialect compatibility, faster existing plugins, and native JIT speed in memory-safe Rust.
       </p>
     </div>
 
@@ -88,23 +83,25 @@ const safetyRows = [
 
       <div class="row">
         <div class="row-copy">
-          <h3 class="row-title">Built-in JIT, zero LLVM</h3>
+          <h3 class="row-title">Native speed with zero bloat</h3>
           <p class="type-body muted">
-            Hot loops and functions compile straight to native x86-64 or AArch64 machine code.
+            Hot loops and shell functions compile straight to native x86-64 or AArch64 machine code with no LLVM dependency. Written in memory-safe Rust.
           </p>
-          <a href="/architecture#execution" class="text-link type-sm">Read the execution pipeline</a>
+          <a href={SITE.repoUrl} class="text-link type-sm" target="_blank" rel="noopener noreferrer">
+            Read the source on GitHub
+          </a>
         </div>
         <div class="row-proof">
           <table class="mini-table">
             <thead>
               <tr>
                 <th>Workload</th>
-                <th class="num">osh JIT</th>
-                <th class="num">Baseline</th>
+                <th class="num">osh</th>
+                <th class="num">System shell</th>
               </tr>
             </thead>
             <tbody class="tabular mono">
-              {jitRows.map((item) => (
+              {speedRows.map((item) => (
                 <tr>
                   <td class="sans">{item.label}</td>
                   <td class="num accent">{item.osh}</td>
@@ -113,24 +110,6 @@ const safetyRows = [
               ))}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="row-copy">
-          <h3 class="row-title">Memory-safe and formally verified</h3>
-          <p class="type-body muted">
-            Written in Rust with unsafe code isolated to two small boundaries and core state machines formally verified.
-          </p>
-          <a href="/architecture#formal" class="text-link type-sm">Inspect architecture and specs</a>
-        </div>
-        <div class="row-proof">
-          {safetyRows.map((item) => (
-            <div class="kv-row">
-              <span class="type-sm muted">{item.label}</span>
-              <span class="type-sm mono tabular kv-val">{item.value}</span>
-            </div>
-          ))}
         </div>
       </div>
     </div>

@@ -22,7 +22,6 @@ function walk(dir, out = []) {
 const requiredDist = [
   'index.html',
   'docs/index.html',
-  'architecture/index.html',
   '404.html',
   'install.sh',
   'favicon.svg',
