@@ -29,9 +29,9 @@ export interface PluginBenchRow {
 }
 
 export const PLUGIN_BENCH_METHOD =
-  'Linux x86-64, 16 cores. Unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
+  'Linux x86-64, 16 cores. Default JIT mode on unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
 
-const HERO_NOTE = 'Linux x86-64 · median of 9 runs · identical output';
+const HERO_NOTE = 'Linux x86-64 · default JIT · median of 9 runs · identical output';
 
 export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
   {

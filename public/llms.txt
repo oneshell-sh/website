@@ -9,7 +9,7 @@
 - Source and internals: https://github.com/oneshell-sh/osh
 - Installer: https://oneshell.sh/install.sh
 
-## Benchmarks (Linux x86-64, 16 cores, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
+## Benchmarks (Linux x86-64, 16 cores, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
 - osh zsh vs zsh 5.9.3:
   - Function calls (50k): 2.60 ms vs 198.2 ms (76x faster)
   - Arithmetic loop (200k): 2.41 ms vs 108.1 ms (45x faster)
