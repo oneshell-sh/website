@@ -393,11 +393,14 @@ const verifyCmd = [
   .source-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; padding-top: 0.25rem; }
 
   @media (max-width: 900px) {
-    .docs-layout { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 0; }
-    .docs-sidebar { position: static; border-bottom: 1px solid var(--border); }
+    .docs-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 0; }
+    .docs-sidebar { position: static; min-width: 0; max-width: 100%; border-bottom: 1px solid var(--border); }
+    .docs-toc { min-width: 0; max-width: 100%; }
     .toc-title, .toc-extra { display: none; }
     .toc-list {
       flex-direction: row;
+      min-width: 0;
+      max-width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
       border-left: 0;
@@ -469,23 +472,40 @@ const verifyCmd = [
     .map((link) => (link.dataset.tocLink ? document.getElementById(link.dataset.tocLink) : null))
     .filter((el): el is HTMLElement => el !== null);
 
-  if (sections.length > 0 && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        const id = visible[0]?.target.id;
-        if (!id) return;
-        for (const link of tocLinks) {
-          const isCurrent = link.dataset.tocLink === id;
-          link.classList.toggle('is-active', isCurrent);
-          if (isCurrent) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
+  if (sections.length > 0) {
+    const setActiveToc = (id: string) => {
+      for (const link of tocLinks) {
+        const isCurrent = link.dataset.tocLink === id;
+        link.classList.toggle('is-active', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    const syncToc = () => {
+      const threshold = Math.min(260, Math.round(window.innerHeight * 0.3));
+      let activeId = sections[0].id;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= threshold) {
+          activeId = section.id;
         }
+      }
+      setActiveToc(activeId);
+    };
+
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          syncToc();
+          ticking = false;
+        });
       },
-      { rootMargin: '-96px 0px -60% 0px', threshold: 0 },
+      { passive: true },
     );
-    for (const section of sections) observer.observe(section);
+    syncToc();
   }
 </script>

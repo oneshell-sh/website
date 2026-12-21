@@ -260,6 +260,8 @@ const unsafeCrates = CRATES.filter((crate) => crate.unsafeBoundary).map((crate) 
 
   .inspector-default,
   .inspector-detail { display: flex; flex-direction: column; gap: 1.1rem; }
+  .inspector-default[hidden],
+  .inspector-detail[hidden] { display: none; }
   .inspector-default p,
   .inspector-copy { margin: 0; }
 
@@ -272,8 +274,10 @@ const unsafeCrates = CRATES.filter((crate) => crate.unsafeBoundary).map((crate) 
   }
 
   .inspector-meta > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .inspector-default .inspector-meta > div { flex-direction: column; gap: 0.15rem; }
   .inspector-meta dt { flex-shrink: 0; }
   .inspector-meta dd { margin: 0; text-align: right; color: var(--ink-primary); font-weight: 500; }
+  .inspector-default .inspector-meta dd { text-align: left; }
 
   .inspector-block { display: flex; flex-direction: column; gap: 0.45rem; }
   .inspector-sublabel { margin: 0; font-weight: 600; }
