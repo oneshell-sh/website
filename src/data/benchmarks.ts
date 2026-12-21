@@ -1,19 +1,19 @@
-export interface BenchBar {
+export interface BenchGroup {
   label: string;
-  sublabel: string;
-  ms: number;
-  display: string;
-  tone: 'primary' | 'dark';
+  speedup: string;
+  oshLabel: string;
+  oshMs: number;
+  oshDisplay: string;
+  nativeLabel: string;
+  nativeMs: number;
+  nativeDisplay: string;
 }
 
-export interface HeadToHeadBench {
+export interface DialectBenchTab {
   id: string;
   tabLabel: string;
-  title: string;
-  subtitle: string;
-  headlineRatio: string;
-  headlineNote: string;
-  bars: readonly BenchBar[];
+  comparison: string;
+  groups: readonly BenchGroup[];
   methodology: string;
   reproduceCmd: string;
 }
@@ -153,67 +153,162 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
   },
 ];
 
-export const HERO_BENCHMARKS: readonly HeadToHeadBench[] = [
+export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
   {
-    id: 'hot-loop',
-    tabLabel: 'Hot loop',
-    title: 'Arithmetic loop (200k)',
-    subtitle: 'Lower is better',
-    headlineRatio: '118x faster',
-    headlineNote: 'vs Bash 5.3',
-    bars: [
-      { label: 'osh bash', sublabel: 'JIT', ms: 1.94, display: '1.94 ms', tone: 'primary' },
-      { label: 'zsh', sublabel: '5.9.3', ms: 108.11, display: '108.1 ms', tone: 'dark' },
-      { label: 'bash', sublabel: '5.3.20', ms: 229.29, display: '229.3 ms', tone: 'dark' },
-    ],
-    methodology: HERO_NOTE,
-    reproduceCmd:
-      's=0; i=0; while (( i < 200000 )); do (( s += (i * 3) ^ (i >> 1) )); (( i++ )); done; echo $s',
-  },
-  {
-    id: 'subshells',
-    tabLabel: 'Subshells',
-    title: 'Subshell $(echo) (2,000x)',
-    subtitle: 'In-process, lower is better',
-    headlineRatio: '44x faster',
-    headlineNote: 'vs Bash 5.3',
-    bars: [
-      { label: 'osh zsh', sublabel: 'in-process', ms: 13.55, display: '13.6 ms', tone: 'primary' },
-      { label: 'zsh', sublabel: '5.9.3', ms: 533.92, display: '533.9 ms', tone: 'dark' },
-      { label: 'bash', sublabel: '5.3.20', ms: 635.82, display: '635.8 ms', tone: 'dark' },
-    ],
-    methodology: HERO_NOTE,
-    reproduceCmd:
-      'i=0; n=0; while (( i < 2000 )); do x=$(echo "item-$i"); (( n += ${#x} )); (( i++ )); done; echo $n',
-  },
-  {
-    id: 'functions',
-    tabLabel: 'Functions',
-    title: 'Function calls (50k)',
-    subtitle: 'Lower is better',
-    headlineRatio: '76x faster',
-    headlineNote: 'vs Zsh 5.9.3',
-    bars: [
-      { label: 'osh bash', sublabel: 'JIT', ms: 2.12, display: '2.12 ms', tone: 'primary' },
-      { label: 'bash', sublabel: '5.3.20', ms: 137.33, display: '137.3 ms', tone: 'dark' },
-      { label: 'zsh', sublabel: '5.9.3', ms: 198.17, display: '198.2 ms', tone: 'dark' },
+    id: 'zsh',
+    tabLabel: 'Zsh',
+    comparison: 'osh zsh vs zsh 5.9.3',
+    groups: [
+      {
+        label: 'Function calls (50k)',
+        speedup: '76x faster',
+        oshLabel: 'osh zsh',
+        oshMs: 2.6,
+        oshDisplay: '2.60 ms',
+        nativeLabel: 'zsh 5.9.3',
+        nativeMs: 198.17,
+        nativeDisplay: '198.2 ms',
+      },
+      {
+        label: 'Arithmetic loop (200k)',
+        speedup: '45x faster',
+        oshLabel: 'osh zsh',
+        oshMs: 2.41,
+        oshDisplay: '2.41 ms',
+        nativeLabel: 'zsh 5.9.3',
+        nativeMs: 108.11,
+        nativeDisplay: '108.1 ms',
+      },
+      {
+        label: 'Subshells $(echo) (2,000x)',
+        speedup: '39x faster',
+        oshLabel: 'osh zsh',
+        oshMs: 13.55,
+        oshDisplay: '13.6 ms',
+        nativeLabel: 'zsh 5.9.3',
+        nativeMs: 533.92,
+        nativeDisplay: '533.9 ms',
+      },
     ],
     methodology: HERO_NOTE,
     reproduceCmd:
       'add3() { (( r = $1 + $2 + $3 )); }; s=0; i=0; while (( i < 50000 )); do add3 $i 7 13; (( s += r )); (( i++ )); done; echo $s',
   },
   {
+    id: 'bash',
+    tabLabel: 'Bash',
+    comparison: 'osh bash vs bash 5.3',
+    groups: [
+      {
+        label: 'Arithmetic loop (200k)',
+        speedup: '118x faster',
+        oshLabel: 'osh bash',
+        oshMs: 1.94,
+        oshDisplay: '1.94 ms',
+        nativeLabel: 'bash 5.3',
+        nativeMs: 229.29,
+        nativeDisplay: '229.3 ms',
+      },
+      {
+        label: 'Function calls (50k)',
+        speedup: '65x faster',
+        oshLabel: 'osh bash',
+        oshMs: 2.12,
+        oshDisplay: '2.12 ms',
+        nativeLabel: 'bash 5.3',
+        nativeMs: 137.33,
+        nativeDisplay: '137.3 ms',
+      },
+      {
+        label: 'Subshells $(echo) (2,000x)',
+        speedup: '44x faster',
+        oshLabel: 'osh bash',
+        oshMs: 14.4,
+        oshDisplay: '14.4 ms',
+        nativeLabel: 'bash 5.3',
+        nativeMs: 635.82,
+        nativeDisplay: '635.8 ms',
+      },
+    ],
+    methodology: HERO_NOTE,
+    reproduceCmd:
+      's=0; i=0; while (( i < 200000 )); do (( s += (i * 3) ^ (i >> 1) )); (( i++ )); done; echo $s',
+  },
+  {
+    id: 'posix',
+    tabLabel: 'POSIX',
+    comparison: 'osh dash vs dash',
+    groups: [
+      {
+        label: 'Arithmetic loop (100k)',
+        speedup: '37x faster',
+        oshLabel: 'osh dash',
+        oshMs: 2.15,
+        oshDisplay: '2.15 ms',
+        nativeLabel: 'dash',
+        nativeMs: 79.5,
+        nativeDisplay: '79.5 ms',
+      },
+      {
+        label: 'Function calls (50k)',
+        speedup: '30x faster',
+        oshLabel: 'osh dash',
+        oshMs: 1.87,
+        oshDisplay: '1.87 ms',
+        nativeLabel: 'dash',
+        nativeMs: 56.25,
+        nativeDisplay: '56.3 ms',
+      },
+      {
+        label: 'Subshells $(echo) (2,000x)',
+        speedup: '25x faster',
+        oshLabel: 'osh dash',
+        oshMs: 16.29,
+        oshDisplay: '16.3 ms',
+        nativeLabel: 'dash',
+        nativeMs: 413.41,
+        nativeDisplay: '413.4 ms',
+      },
+    ],
+    methodology: HERO_NOTE,
+    reproduceCmd:
+      's=0; i=0; while [ "$i" -lt 100000 ]; do s=$(( s + ((i * 3) ^ (i >> 1)) )); i=$(( i + 1 )); done; echo "$s"',
+  },
+  {
     id: 'plugins',
     tabLabel: 'Plugins',
-    title: 'Zsh plugins',
-    subtitle: 'Built-in cache, lower is better',
-    headlineRatio: 'Up to 1.82x faster',
-    headlineNote: 'vs Zsh 5.9.3',
-    bars: [
-      { label: '5-plugin stack', sublabel: 'osh', ms: 20.52, display: '20.5 ms', tone: 'primary' },
-      { label: '5-plugin stack', sublabel: 'zsh 5.9.3', ms: 24.66, display: '24.7 ms', tone: 'dark' },
-      { label: 'autosuggest 200x', sublabel: 'osh', ms: 6.56, display: '6.56 ms', tone: 'primary' },
-      { label: 'autosuggest 200x', sublabel: 'zsh 5.9.3', ms: 11.97, display: '11.97 ms', tone: 'dark' },
+    comparison: 'osh vs native shell',
+    groups: [
+      {
+        label: 'zsh-autosuggestions (200x)',
+        speedup: '1.82x faster',
+        oshLabel: 'osh zsh',
+        oshMs: 6.56,
+        oshDisplay: '6.56 ms',
+        nativeLabel: 'zsh 5.9.3',
+        nativeMs: 11.97,
+        nativeDisplay: '11.97 ms',
+      },
+      {
+        label: 'bash-completion (load)',
+        speedup: '24% faster',
+        oshLabel: 'osh bash',
+        oshMs: 4.21,
+        oshDisplay: '4.21 ms',
+        nativeLabel: 'bash 5.3',
+        nativeMs: 5.55,
+        nativeDisplay: '5.55 ms',
+      },
+      {
+        label: '5-plugin Zsh stack',
+        speedup: '17% faster',
+        oshLabel: 'osh zsh',
+        oshMs: 20.52,
+        oshDisplay: '20.5 ms',
+        nativeLabel: 'zsh 5.9.3',
+        nativeMs: 24.66,
+        nativeDisplay: '24.7 ms',
+      },
     ],
     methodology: HERO_NOTE,
     reproduceCmd:

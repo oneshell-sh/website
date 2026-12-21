@@ -9,16 +9,25 @@
 - Source and internals: https://github.com/oneshell-sh/osh
 - Installer: https://oneshell.sh/install.sh
 
-## Benchmarks (Linux x86-64, 16 cores, median of 9 runs after 2 warmups)
-- Arithmetic loop (200k iters): osh bash 1.94 ms vs bash 5.3.20 229.29 ms (118x faster), zsh 5.9.3 108.11 ms
-- Subshell $(echo) (2,000 calls): osh zsh 13.55 ms vs zsh 5.9.3 533.92 ms (39x), bash 5.3.20 635.82 ms (44x)
-- Function calls (50k calls): osh bash 2.12 ms vs zsh 5.9.3 198.17 ms (76x), bash 5.3.20 137.33 ms
-- POSIX arithmetic loop (100k iters): osh sh 1.83 ms vs dash 81.62 ms (45x)
-- zsh-autosuggestions (200 live lookups): osh 6.56 ms vs zsh 5.9.3 11.97 ms (1.82x faster)
-- zsh-syntax-highlighting (source load): osh 4.24 ms vs zsh 5.9.3 5.59 ms (24% faster)
-- bash-completion (source load): osh 4.21 ms vs bash 5.3.20 5.55 ms (24% faster)
-- 5-plugin Zsh stack (compinit -C, Powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting, rupa/z): osh 20.5 ms vs zsh 5.9.3 24.7 ms (17% faster)
-- Oh My Zsh (4 plugins): osh 37.5 ms vs zsh 5.9.3 38.9 ms
+## Benchmarks (Linux x86-64, 16 cores, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
+- osh zsh vs zsh 5.9.3:
+  - Function calls (50k): 2.60 ms vs 198.2 ms (76x faster)
+  - Arithmetic loop (200k): 2.41 ms vs 108.1 ms (45x faster)
+  - Subshells $(echo) (2,000x): 13.6 ms vs 533.9 ms (39x faster)
+- osh bash vs bash 5.3.20:
+  - Arithmetic loop (200k): 1.94 ms vs 229.3 ms (118x faster)
+  - Function calls (50k): 2.12 ms vs 137.3 ms (65x faster)
+  - Subshells $(echo) (2,000x): 14.4 ms vs 635.8 ms (44x faster)
+- osh dash vs dash:
+  - Arithmetic loop (100k): 2.15 ms vs 79.5 ms (37x faster)
+  - Function calls (50k): 1.87 ms vs 56.3 ms (30x faster)
+  - Subshells $(echo) (2,000x): 16.3 ms vs 413.4 ms (25x faster)
+- Plugins (osh vs native shell):
+  - zsh-autosuggestions (200 live lookups): osh zsh 6.56 ms vs zsh 5.9.3 11.97 ms (1.82x faster)
+  - bash-completion (source load): osh bash 4.21 ms vs bash 5.3.20 5.55 ms (24% faster)
+  - zsh-syntax-highlighting (source load): osh zsh 4.24 ms vs zsh 5.9.3 5.59 ms (24% faster)
+  - 5-plugin Zsh stack (compinit -C, Powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting, rupa/z): osh zsh 20.5 ms vs zsh 5.9.3 24.7 ms (17% faster)
+  - Oh My Zsh (4 plugins): osh zsh 37.5 ms vs zsh 5.9.3 38.9 ms
 
 ## Compatibility
 - Zsh 5.9.2 test suite: 1,443/1,443 pass

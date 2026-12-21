@@ -17,9 +17,9 @@ const pluginRows = [
 ] as const;
 
 const speedRows = [
-  { label: '200k arithmetic loop', osh: '1.94 ms', ref: '229.3 ms bash' },
-  { label: '50k function calls', osh: '2.12 ms', ref: '198.2 ms zsh' },
-  { label: '100k POSIX loop', osh: '1.83 ms', ref: '81.6 ms dash' },
+  { label: '200k arithmetic loop', pair: 'osh bash vs bash 5.3', osh: '1.94 ms', native: '229.3 ms' },
+  { label: '50k function calls', pair: 'osh zsh vs zsh 5.9.3', osh: '2.60 ms', native: '198.2 ms' },
+  { label: '100k POSIX loop', pair: 'osh dash vs dash', osh: '2.15 ms', native: '79.5 ms' },
 ] as const;
 ---
 
@@ -97,15 +97,18 @@ const speedRows = [
               <tr>
                 <th>Workload</th>
                 <th class="num">osh</th>
-                <th class="num">System shell</th>
+                <th class="num">native</th>
               </tr>
             </thead>
             <tbody class="tabular mono">
               {speedRows.map((item) => (
                 <tr>
-                  <td class="sans">{item.label}</td>
+                  <td class="sans">
+                    <span class="workload-name">{item.label}</span>
+                    <span class="workload-pair mono muted">{item.pair}</span>
+                  </td>
                   <td class="num accent">{item.osh}</td>
-                  <td class="num muted">{item.ref}</td>
+                  <td class="num muted">{item.native}</td>
                 </tr>
               ))}
             </tbody>
@@ -206,6 +209,18 @@ const speedRows = [
   .sans {
     font-family: var(--font-sans);
     color: var(--ink-primary);
+  }
+
+  .workload-name {
+    display: block;
+    line-height: 1.3;
+  }
+
+  .workload-pair {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    margin-top: 0.1rem;
   }
 
   .num {
