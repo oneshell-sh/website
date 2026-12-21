@@ -7,10 +7,11 @@ const heroReleaseCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
   <div class="container-wide hero-grid">
     <div class="hero-left">
       <h1 class="hero-title">
-        OneShell is a <span class="hero-accent">fast</span> multicall shell in Rust.
+        Change your shell.<br />
+        Change <span class="hero-accent">nothing</span> else.
       </h1>
       <p class="hero-lead">
-        Zsh 5.9.2, Bash 5.3, and POSIX sh in one 12 MB binary with a built-in JIT compiler.
+        Drop-in Zsh, Bash, and POSIX sh in one 12 MB binary. Keep your config and plugins while scripts run up to 118x faster.
       </p>
 
       <div class="install-cmd-bar" data-hero-install>
@@ -150,12 +151,11 @@ const heroReleaseCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 
   .hero-title {
     margin: 0;
-    font-size: clamp(2.65rem, 5vw, 4.5rem);
+    font-size: clamp(2.15rem, 3.8vw, 3.55rem);
     font-weight: 700;
-    line-height: 0.96;
-    letter-spacing: -0.045em;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
     color: var(--ink-primary);
-    max-width: 12.5ch;
   }
 
   .hero-accent {
@@ -444,10 +444,6 @@ const heroReleaseCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
     .hero-grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 2.25rem;
-    }
-
-    .hero-title {
-      max-width: 16ch;
     }
 
     .hero-arcs {

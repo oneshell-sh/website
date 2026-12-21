@@ -18,7 +18,7 @@ export const SITE = {
   releasesUrl: 'https://github.com/oneshell-sh/osh/releases/tag/v0.1.0',
   installScriptUrl: 'https://oneshell.sh/install.sh',
   description:
-    'OneShell (osh) is a fast single-binary Rust multicall shell supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in JIT compiler.',
+    'Change your shell. Change nothing else. Drop-in Zsh, Bash, and POSIX sh in one 12 MB binary, up to 118x faster with existing configs and plugins.',
   ogImage: '/og-image.png',
 } as const;
 
