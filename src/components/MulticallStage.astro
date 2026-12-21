@@ -1,0 +1,250 @@
+---
+import { DIALECTS } from '../data/dialects';
+---
+
+<section id="multicall" class="multicall-stage" aria-label="Multicall dialect preview">
+  <div class="console" data-multicall-console>
+    <div class="console-bar">
+      <div class="segmented segmented-dark console-tabs" role="tablist" aria-label="Shell dialects">
+        {DIALECTS.map((dialect, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`dialect-tab-${dialect.id}`}
+            class="segmented-tab mono"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`dialect-panel-${dialect.id}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-dialect-tab={dialect.id}
+            data-argv-value={dialect.argvNote}
+          >
+            {dialect.label}
+          </button>
+        ))}
+      </div>
+      <span class="console-argv mono type-sm" data-argv-note>{DIALECTS[0].argvNote}</span>
+    </div>
+
+    <div class="console-body">
+      {DIALECTS.map((dialect, idx) => (
+        <div
+          role="tabpanel"
+          id={`dialect-panel-${dialect.id}`}
+          aria-labelledby={`dialect-tab-${dialect.id}`}
+          hidden={idx !== 0}
+          class="console-panel"
+          data-dialect-panel={dialect.id}
+        >
+          <div class="console-meta">
+            <span class="console-mode">{dialect.mode}</span>
+            <p class="console-summary type-sm stage-muted">{dialect.summary}</p>
+          </div>
+
+          <pre class="console-output" tabindex="0" aria-label={`${dialect.label} session transcript`}><code>{dialect.lines.map((line) => (<span class:list={['term-line', `term-line--${line.kind}`]}>{line.prompt ? <span class="term-sigil">{`${line.prompt} `}</span> : null}<span class="term-text">{line.text}</span></span>))}</code></pre>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .multicall-stage {
+    width: 100%;
+    max-width: 1080px;
+    margin-inline: auto;
+    scroll-margin-top: calc(var(--header-h) + 28px);
+  }
+
+  .console {
+    background-color: var(--stage-bg);
+    color: var(--stage-ink);
+    border: 1px solid var(--stage-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 60px -24px rgba(14, 17, 22, 0.34),
+      0 2px 8px rgba(14, 17, 22, 0.12);
+    text-align: left;
+  }
+
+  .console-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--stage-border);
+    background-color: var(--stage-surface);
+  }
+
+  .console-tabs {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .console-tabs .segmented-tab {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    padding: 0.4rem 0.75rem;
+  }
+
+  .console-argv {
+    color: var(--stage-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .console-body {
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+
+  .console-panel[hidden] {
+    display: none;
+  }
+
+  .console-panel:not([hidden]) {
+    animation: consolePanelIn var(--t-med) var(--ease-out);
+  }
+
+  @keyframes consolePanelIn {
+    from {
+      opacity: 0.45;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .console-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    padding-bottom: 0.95rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--stage-border);
+  }
+
+  .console-mode {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--stage-ink);
+    white-space: nowrap;
+  }
+
+  .console-summary {
+    margin: 0;
+    max-width: 68ch;
+  }
+
+  .console-output {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.68;
+    overflow-x: auto;
+    min-height: 10.2rem;
+  }
+
+  .console-output code {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .term-line {
+    display: flex;
+    align-items: baseline;
+    white-space: pre;
+  }
+
+  .term-sigil {
+    color: var(--syn-prompt);
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .term-line--prompt .term-text {
+    color: var(--stage-ink);
+  }
+
+  .term-line--out {
+    color: var(--stage-ink);
+  }
+
+  .term-line--ok {
+    color: var(--syn-ok);
+  }
+
+  .term-line--dim {
+    color: var(--syn-dim);
+    margin-top: 0.45rem;
+  }
+
+  @media (max-width: 720px) {
+    .console-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .console-tabs {
+      width: 100%;
+    }
+
+    .console-argv {
+      padding-left: 0.15rem;
+    }
+
+    .console-body {
+      padding: 1rem 1rem 1.15rem;
+    }
+
+    .console-output {
+      min-height: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-multicall-console]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dialect-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-dialect-panel]'));
+    const argvNote = root.querySelector<HTMLElement>('[data-argv-note]');
+
+    const activate = (targetTab: HTMLButtonElement, moveFocus: boolean) => {
+      const id = targetTab.dataset.dialectTab;
+      tabs.forEach((tab) => {
+        const selected = tab === targetTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.dialectPanel !== id;
+      });
+      if (argvNote && targetTab.dataset.argvValue) {
+        argvNote.textContent = targetTab.dataset.argvValue;
+      }
+      if (moveFocus) {
+        targetTab.focus();
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab, false));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = -1;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex !== -1) {
+          event.preventDefault();
+          activate(tabs[nextIndex], true);
+        }
+      });
+    });
+  });
+</script>
