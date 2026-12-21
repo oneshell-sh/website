@@ -1,5 +1,6 @@
 :root {
-  /* Daylight architectural sheet */
+  /* Daylight architectural paper and sheet */
+  --bg-paper: #FFFFFF;
   --bg-canvas: #F6F7F9;
   --bg-surface: #ECEFF3;
   --bg-elevated: #FFFFFF;
@@ -13,7 +14,17 @@
   /* Single deliberate accent */
   --accent: #D9431F;
   --accent-hover: #B83415;
+  --accent-soft: #F79A82;
   --accent-tint: rgba(217, 67, 31, 0.09);
+
+  /* Chromatic tool blocks (high-contrast pairings with #0E1116 ink) */
+  --block-coral: #FF7E61;
+  --block-mint: #56E0B8;
+  --block-sky: #74C0FC;
+  --block-gold: #FFD24C;
+  --block-violet: #B8A8FF;
+  --block-lime: #B4EC51;
+  --block-proof-bg: #F4F5F7;
 
   /* Obsidian terminal & stage surfaces */
   --stage-bg: #0D1014;

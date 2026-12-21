@@ -174,11 +174,12 @@ export const FR_MATRIX: readonly FrMapping[] = [
 ];
 
 export const PROCESS_STATICS = [
+  { location: 'osh-parse (zsh & bash)', item: 'CMDSUBST_PARSE_DEPTH (2 thread_local!)', reason: 'Guards recursive command-substitution parse depth against debug stack overflow' },
   { location: 'osh-sys/src/signal.rs', item: 'PENDING_MASK, WAKE_WRITE_FD', reason: 'Async-signal-safe self-pipe wakeup' },
   { location: 'osh-sys/src/unix/dl.rs', item: 'STRMATCH_CB, KEEP_STRMATCH', reason: 'C ABI callback for dynamically loaded Bash .so plugins' },
   { location: 'osh-sys/src/unix/environ.rs', item: 'extern "C" { static environ }', reason: 'POSIX process environment block' },
-  { location: 'osh-state / osh-vm', item: 'NEXT_FD_GEN, NEXT_PROC_SUB_ID, NEXT_CHUNK_ID, TEMP_FILE_SEQ', reason: 'Monotonic ID counters' },
-  { location: 'Read-only tables', item: 'OnceLock caches and empty sentinels', reason: 'Zero mutable thread_local! state across the workspace' },
+  { location: 'osh-state / osh-vm', item: 'NEXT_FD_GEN, NEXT_PROC_SUB_ID, NEXT_CHUNK_ID', reason: 'Monotonic ID counters' },
+  { location: 'Read-only caches', item: 'BASH_HIST_EXPANDER, TERM_CACHE', reason: 'Lazy read-only caches (osh-builtins, osh-state)' },
 ] as const;
 
 export const KNOWN_SEAMS = [

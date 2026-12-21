@@ -19,14 +19,14 @@ export const SITE = {
   forgeRepoUrl: 'https://github.com/oneshell-sh/forge',
   installScriptUrl: 'https://oneshell.sh/install.sh',
   description:
-    'OneShell (osh) is a single-binary Rust multicall shell supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in Tier-2 Forge JIT compiler.',
+    'OneShell (osh) is a fast single-binary Rust multicall shell supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in Tier-2 Forge JIT compiler.',
   ogImage: '/og-image.png',
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Compatibility', href: '/#compatibility' },
-  { label: 'Execution', href: '/#execution' },
-  { label: 'Verification', href: '/#verification' },
+  { label: 'Benchmarks', href: '/#benchmarks' },
+  { label: 'Tools', href: '/#tools' },
+  { label: 'Modules', href: '/#modules' },
   { label: 'Docs', href: '/docs' },
   { label: 'Architecture', href: '/architecture' },
 ];
@@ -35,9 +35,9 @@ export const FOOTER_COLUMNS = [
   {
     heading: 'Product',
     links: [
-      { label: 'Multicall dispatch', href: '/#multicall' },
-      { label: 'Compatibility ledger', href: '/#compatibility' },
-      { label: 'Tier-2 Forge JIT', href: '/#execution' },
+      { label: 'Head-to-head benchmarks', href: '/#benchmarks' },
+      { label: 'Six tools, one binary', href: '/#tools' },
+      { label: 'Baked-in modules', href: '/#modules' },
       { label: 'Install osh', href: '/#install' },
     ],
   },
@@ -46,7 +46,7 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: 'Documentation', href: '/docs' },
       { label: 'Architecture', href: '/architecture' },
-      { label: 'Formal verification', href: '/#verification' },
+      { label: 'Formal verification', href: '/#tool-verify' },
       { label: 'Install script', href: '/install.sh' },
     ],
   },

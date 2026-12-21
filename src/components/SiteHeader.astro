@@ -48,6 +48,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
       >
         GitHub
       </a>
+      <a href="/#install" class="header-install">Install</a>
       <button
         type="button"
         class="menu-toggle"
@@ -78,6 +79,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
       >
         GitHub
       </a>
+      <a href="/#install" class="mobile-nav-link" data-mobile-link>Install</a>
     </div>
   </div>
 </header>
@@ -164,6 +166,25 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
     flex-shrink: 0;
   }
 
+  .header-install {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 0.95rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--ink-primary);
+    color: #FFFFFF;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--t-fast) var(--ease-out);
+  }
+
+  .header-install:hover {
+    background-color: var(--accent);
+  }
+
   .menu-toggle {
     display: none;
     width: 40px;
@@ -229,7 +250,8 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
 
   @media (max-width: 820px) {
     .desktop-nav,
-    .repo-link {
+    .repo-link,
+    .header-install {
       display: none;
     }
 

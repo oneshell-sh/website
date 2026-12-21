@@ -1,120 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import MulticallStage from '../components/MulticallStage.astro';
-import CompatibilityLedger from '../components/CompatibilityLedger.astro';
-import ExecutionStage from '../components/ExecutionStage.astro';
-import FormalVerificationSection from '../components/FormalVerificationSection.astro';
-import InstallWorkbench from '../components/InstallWorkbench.astro';
+import HeroBenchmark from '../components/HeroBenchmark.astro';
+import ToolShowcaseRail from '../components/ToolShowcaseRail.astro';
+import BakedInModules from '../components/BakedInModules.astro';
+import ClosingInstallBand from '../components/ClosingInstallBand.astro';
 ---
 
 <BaseLayout transparentHeader={true}>
-  <section class="hero">
-    <div class="hero-grid" aria-hidden="true"></div>
-    <div class="container-wide hero-inner">
-      <div class="hero-copy">
-        <h1 class="hero-title">One Rust shell for Zsh, Bash, and POSIX</h1>
-        <p class="hero-lead">
-          Single 12 MB binary running Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in Tier-2 Forge JIT.
-        </p>
-        <div class="hero-action">
-          <a href="#install" class="btn-primary">Install osh</a>
-        </div>
-      </div>
-
-      <MulticallStage />
-    </div>
-  </section>
-
-  <CompatibilityLedger />
-  <ExecutionStage />
-  <FormalVerificationSection />
-  <InstallWorkbench />
+  <HeroBenchmark />
+  <ToolShowcaseRail />
+  <BakedInModules />
+  <ClosingInstallBand />
 </BaseLayout>
-
-<style>
-  .hero {
-    position: relative;
-    margin-top: calc(var(--header-h) * -1);
-    padding-top: calc(var(--header-h) + clamp(2rem, 4.5vw, 3.5rem));
-    padding-bottom: clamp(3rem, 6vw, 5rem);
-    background-color: var(--bg-canvas);
-    border-bottom: 1px solid var(--border);
-    overflow-x: clip;
-  }
-
-  .hero-grid {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(184, 194, 207, 0.34) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(184, 194, 207, 0.34) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: top center;
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 100%);
-  }
-
-  .hero-inner {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(2rem, 4vw, 2.75rem);
-  }
-
-  .hero-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 1.1rem;
-    max-width: 960px;
-  }
-
-  .hero-title {
-    margin: 0;
-    font-size: clamp(2.85rem, 6.4vw, 5.5rem);
-    font-weight: 700;
-    line-height: 0.96;
-    letter-spacing: -0.04em;
-    color: var(--ink-primary);
-    text-wrap: balance;
-    max-width: 17ch;
-    animation: heroSettle 420ms var(--ease-out);
-  }
-
-  .hero-lead {
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: 1.55;
-    color: var(--ink-muted);
-    max-width: 54ch;
-  }
-
-  .hero-action {
-    margin-top: 0.25rem;
-  }
-
-  @keyframes heroSettle {
-    from {
-      transform: translateY(8px);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hero-title {
-      font-size: clamp(2.4rem, 11vw, 3.25rem);
-      line-height: 0.98;
-      letter-spacing: -0.035em;
-    }
-
-    .hero-grid {
-      background-size: 36px 36px;
-    }
-  }
-</style>

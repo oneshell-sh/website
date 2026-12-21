@@ -10,18 +10,19 @@
 - Repository: https://github.com/oneshell-sh/osh
 - Installer: https://oneshell.sh/install.sh
 
+## Head-to-Head Benchmarks (Linux x86-64, 16 cores, median of 9 interleaved runs after 2 warmups)
+- Arithmetic hot loop (200k iters): osh bash (JIT) 1.94 ms, osh zsh (JIT) 2.41 ms, osh --no-jit 91.95 ms, zsh 5.9.3 108.11 ms, bash 5.3.20 229.29 ms (118x faster than Bash)
+- Command substitution $(echo) (2,000 calls): osh zsh 13.55 ms, osh bash 14.40 ms, zsh 5.9.3 533.92 ms, bash 5.3.20 635.82 ms (39x vs Zsh, 44x vs Bash)
+- Shell function calls (50k calls): osh bash (JIT) 2.12 ms, osh zsh (JIT) 2.60 ms, osh --no-jit 76.08 ms, bash 5.3.20 137.33 ms, zsh 5.9.3 198.17 ms (76x vs Zsh, 65x vs Bash)
+- Varying-string glob [[ == ]] (50k checks): osh zsh (JIT) 6.94 ms, osh bash (JIT) 7.25 ms, zsh 5.9.3 52.63 ms, osh --no-jit 100.24 ms, bash 5.3.20 120.05 ms (7.6x vs Zsh, 17x vs Bash)
+- POSIX arithmetic loop (100k iters): osh sh (JIT) 1.83 ms, osh dash (JIT) 2.50 ms, dash 81.62 ms, zsh 5.9.3 160.43 ms, bash 5.3.20 221.56 ms (45x vs dash)
+- Interactive ~/.zshrc startup (p50): warm rkyv cache 89.447 ms, no cache 100.764 ms, /usr/bin/zsh -ic exit 103.943 ms, cold cache write 110.529 ms
+
 ## Compatibility
 - Zsh 5.9.2 upstream .ztst differential suite: 1,443/1,443 (100.0%, 0 timeouts)
 - Upstream Test/ztst.zsh harness: 59 pass, 1 skip (P01privileged.ztst, root-only) across 65 files
 - Live parity with /usr/bin/zsh: 0 missing $builtins, 0 $options differences, exact zmodload -Ld dependency table
 - GNU Bash 5.3 official suite: 86/86 pass, 0 differing lines
-
-## Execution & Performance (measured on real ~/.zshrc, p50)
-- Warm rkyv cache (bc-v1, OSHB v8): 89.447 ms
-- No disk cache (OSH_NO_CACHE=1): 100.764 ms
-- Host /usr/bin/zsh -ic exit: 103.943 ms
-- Cold rkyv cache write: 110.529 ms
-- Hot loops (>= 32 backedges) and hot functions (>= 16 calls) compile via osh-jit and osh-forge-* v0.2.2 (zero LLVM) into page-sealed CodeArena pages (PROT_NONE -> RW -> RX).
 
 ## Safety & Formal Verification
 - #![forbid(unsafe_code)] in 9 of 11 crates (unsafe isolated to osh-sys and osh-jit)
