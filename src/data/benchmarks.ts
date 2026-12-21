@@ -66,7 +66,7 @@ export interface PluginBenchRow {
 }
 
 export const PLUGIN_BENCH_METHOD =
-  'Linux x86-64, 16 cores. Pure-script upstream plugins only; isolated ZSH_COMPDUMP per arm and XDG_CACHE_HOME for osh warm rkyv cache. Median of 9 interleaved runs after 2 warmups; identical stdout verified.';
+  'Linux x86-64, 16 cores. Unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
 
 export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
   {
@@ -202,7 +202,7 @@ export const HOME_PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = PLUGIN_BENCH_RO
 export const HOST_BENCH_METHOD =
   'Linux x86-64, 16 cores. osh 0.1.0 release vs /usr/bin/zsh 5.9.3, /usr/bin/bash 5.3.20, /usr/bin/dash. Median of 9 interleaved runs after 2 warmups; identical stdout verified.';
 
-const HERO_NOTE = 'Linux x86-64 · median of 9 interleaved runs · identical stdout';
+const HERO_NOTE = 'Linux x86-64 · median of 9 runs · identical output';
 
 export const HERO_BENCHMARKS: readonly HeadToHeadBench[] = [
   {
@@ -213,7 +213,7 @@ export const HERO_BENCHMARKS: readonly HeadToHeadBench[] = [
     headlineRatio: '118x faster',
     headlineNote: 'vs Bash 5.3',
     bars: [
-      { label: 'osh bash', sublabel: 'Forge JIT', ms: 1.94, display: '1.94 ms', tone: 'primary' },
+      { label: 'osh bash', sublabel: 'JIT', ms: 1.94, display: '1.94 ms', tone: 'primary' },
       { label: 'zsh', sublabel: '5.9.3', ms: 108.11, display: '108.1 ms', tone: 'dark' },
       { label: 'bash', sublabel: '5.3.20', ms: 229.29, display: '229.3 ms', tone: 'dark' },
     ],
@@ -245,7 +245,7 @@ export const HERO_BENCHMARKS: readonly HeadToHeadBench[] = [
     headlineRatio: '76x faster',
     headlineNote: 'vs Zsh 5.9.3',
     bars: [
-      { label: 'osh bash', sublabel: 'Forge JIT', ms: 2.12, display: '2.12 ms', tone: 'primary' },
+      { label: 'osh bash', sublabel: 'JIT', ms: 2.12, display: '2.12 ms', tone: 'primary' },
       { label: 'bash', sublabel: '5.3.20', ms: 137.33, display: '137.3 ms', tone: 'dark' },
       { label: 'zsh', sublabel: '5.9.3', ms: 198.17, display: '198.2 ms', tone: 'dark' },
     ],
@@ -256,8 +256,8 @@ export const HERO_BENCHMARKS: readonly HeadToHeadBench[] = [
   {
     id: 'plugins',
     tabLabel: 'Plugins',
-    title: 'Pure-script Zsh plugins',
-    subtitle: 'Warm rkyv cache, lower is better',
+    title: 'Zsh plugins',
+    subtitle: 'Built-in cache, lower is better',
     headlineRatio: 'Up to 1.82x faster',
     headlineNote: 'vs Zsh 5.9.3',
     bars: [

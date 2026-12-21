@@ -19,7 +19,7 @@ export const SITE = {
   forgeRepoUrl: 'https://github.com/oneshell-sh/forge',
   installScriptUrl: 'https://oneshell.sh/install.sh',
   description:
-    'OneShell (osh) is a fast single-binary Rust multicall shell supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in Tier-2 Forge JIT compiler.',
+    'OneShell (osh) is a fast single-binary Rust multicall shell supporting Zsh 5.9.2, GNU Bash 5.3, and POSIX sh with a built-in JIT compiler.',
   ogImage: '/og-image.png',
 } as const;
 
@@ -50,7 +50,6 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: 'oneshell-sh/osh', href: SITE.repoUrl, external: true },
       { label: 'Release v0.1.0', href: SITE.releasesUrl, external: true },
-      { label: 'oneshell-sh/forge', href: SITE.forgeRepoUrl, external: true },
       { label: 'MIT OR Apache-2.0', href: '/docs#license' },
     ],
   },

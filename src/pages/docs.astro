@@ -28,7 +28,7 @@ const dispatchCommands = [
   { cmd: 'osh bash [args]', detail: 'Invokes the GNU Bash 5.3 dialect explicitly.' },
   { cmd: 'osh sh [args]', detail: 'Runs POSIX compatibility mode through Zsh emulation.' },
   { cmd: 'osh dash [args]', detail: 'Runs strict POSIX sh without Zsh or Bash extensions.' },
-  { cmd: 'osh --no-jit', detail: 'Disables the Tier-2 Forge JIT for this invocation and stays on the Tier-1 VM.' },
+  { cmd: 'osh --no-jit', detail: 'Disables the JIT compiler for this invocation and runs on the bytecode VM.' },
   { cmd: 'OSH_NO_JIT=1', detail: 'Environment variable equivalent to --no-jit for subprocesses and scripts.' },
   { cmd: 'osh shims-dir', detail: 'Prints the active shims directory (overridable with OSH_SHIMS_DIR).' },
   { cmd: 'osh install-shims [dir]', detail: 'Creates multicall symlinks in dir or the default shims directory.' },
@@ -251,7 +251,7 @@ const verifyCmd = [
               </tbody>
             </table>
           </div>
-          <h3 class="type-subheading">Common pure-script plugin performance</h3>
+          <h3 class="type-subheading">Common plugin performance</h3>
           <p class="type-sm muted">{PLUGIN_BENCH_METHOD}</p>
           <div class="data-table-wrap">
             <table class="data-table">

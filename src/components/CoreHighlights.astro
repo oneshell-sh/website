@@ -21,9 +21,9 @@ const jitRows = [
 ] as const;
 
 const safetyRows = [
-  { label: 'Unsafe isolation', value: '9 / 11 crates forbid unsafe' },
-  { label: 'Miri Tree Borrows', value: '0 UB' },
-  { label: 'TLA+ models', value: '7 / 7 specs, 20 / 20 mutants' },
+  { label: 'Safe Rust crates', value: '9 / 11 forbid unsafe' },
+  { label: 'Undefined behavior', value: '0 (checked with Miri)' },
+  { label: 'Verified state machines', value: '7 models, 20 / 20 mutants' },
   { label: 'Production .unwrap()', value: '0' },
 ] as const;
 ---
@@ -33,7 +33,7 @@ const safetyRows = [
     <div class="section-head">
       <h2 class="type-heading">One binary. Four reasons to switch.</h2>
       <p class="type-body muted">
-        Drop-in dialect parity, faster unmodified plugins, native Forge JIT execution, and verified memory safety.
+        Drop-in dialect parity, faster existing plugins, native JIT execution, and verified memory safety.
       </p>
     </div>
 
@@ -58,11 +58,11 @@ const safetyRows = [
 
       <div class="row">
         <div class="row-copy">
-          <h3 class="row-title">Faster pure-script plugins</h3>
+          <h3 class="row-title">Faster shell plugins</h3>
           <p class="type-body muted">
-            Lazy <code>rkyv</code> bytecode caching speeds up unmodified Oh My Zsh, Powerlevel10k, highlighting, and completion loads.
+            Built-in bytecode caching speeds up Oh My Zsh, Powerlevel10k, syntax highlighting, autosuggestions, and completion.
           </p>
-          <a href="/docs#compatibility" class="text-link type-sm">See all 11 plugin benchmarks</a>
+          <a href="/docs#compatibility" class="text-link type-sm">See all 13 plugin benchmarks</a>
         </div>
         <div class="row-proof">
           <table class="mini-table">
@@ -88,9 +88,9 @@ const safetyRows = [
 
       <div class="row">
         <div class="row-copy">
-          <h3 class="row-title">Built-in Forge JIT, zero LLVM</h3>
+          <h3 class="row-title">Built-in JIT, zero LLVM</h3>
           <p class="type-body muted">
-            Hot loops and functions compile to native x86-64 or AArch64 machine code in page-sealed memory.
+            Hot loops and functions compile straight to native x86-64 or AArch64 machine code.
           </p>
           <a href="/architecture#execution" class="text-link type-sm">Read the execution pipeline</a>
         </div>
@@ -120,7 +120,7 @@ const safetyRows = [
         <div class="row-copy">
           <h3 class="row-title">Memory-safe and formally verified</h3>
           <p class="type-body muted">
-            Unsafe Rust stays confined to <code>osh-sys</code> and <code>osh-jit</code>, verified with Miri and TLA+ trace conformance.
+            Written in Rust with unsafe code isolated to two small boundaries and core state machines formally verified.
           </p>
           <a href="/architecture#formal" class="text-link type-sm">Inspect architecture and specs</a>
         </div>
