@@ -1,0 +1,53 @@
+:root {
+  /* Daylight architectural sheet */
+  --bg-canvas: #F6F7F9;
+  --bg-surface: #ECEFF3;
+  --bg-elevated: #FFFFFF;
+  --border: #D7DDE5;
+  --border-strong: #B8C2CF;
+
+  /* Ink */
+  --ink-primary: #0E1116;
+  --ink-muted: #495464;
+
+  /* Single deliberate accent */
+  --accent: #D9431F;
+  --accent-hover: #B83415;
+  --accent-tint: rgba(217, 67, 31, 0.09);
+
+  /* Obsidian terminal & stage surfaces */
+  --stage-bg: #0D1014;
+  --stage-surface: #141920;
+  --stage-border: #252E3B;
+  --stage-border-strong: #364354;
+  --stage-ink: #E8EDF3;
+  --stage-muted: #93A1B5;
+  --syn-prompt: #F2785C;
+  --syn-ok: #6ED49B;
+  --syn-flag: #7BB3F5;
+  --syn-dim: #7C8B9E;
+
+  /* Two font families only */
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Strict 3-size body scale below hero (hero h1 & navbar wordmark exempt) */
+  --text-heading: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Radii & rhythm */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --space-section: clamp(4.5rem, 8vw, 7.5rem);
+  --container-max: 1180px;
+  --container-wide: 1280px;
+  --gutter: clamp(1.25rem, 3.5vw, 2.5rem);
+  --header-h: 64px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 220ms;
+}
