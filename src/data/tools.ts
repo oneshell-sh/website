@@ -99,12 +99,12 @@ export const SHOWCASE_TOOLS: readonly ShowcaseTool[] = [
     railLabel: 'osh cache',
     colorVar: 'var(--block-violet)',
     description:
-      'Persists lazy rkyv 0.8 bytecode archives (bc-v1, OSHB v8) for scripts >= 2 KB and 2-hit eval batches.',
-    replaces: ['repeated rc parsing'],
+      'Persists lazy rkyv 0.8 bytecode archives (bc-v1, OSHB v8) to speed up zsh-autosuggestions, zsh-syntax-highlighting, Powerlevel10k, Oh My Zsh, and bash-completion.',
+    replaces: ['repeated rc parsing', 'cold plugin loads'],
     commands: [
-      'osh zsh -ic exit                 # warm cache',
-      'OSH_NO_CACHE=1 osh zsh -ic exit  # bypass',
-      'osh zsh -fc "zcompile foo.zsh"   # .zwc',
+      'osh zsh -ic exit                # warm',
+      'OSH_NO_CACHE=1 osh zsh -ic exit # cold',
+      'osh zsh -fc "zcompile foo.zsh"  # .zwc',
     ],
     linkLabel: 'Cache architecture',
     linkHref: '/architecture#execution',

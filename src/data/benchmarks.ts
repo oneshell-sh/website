@@ -54,6 +54,133 @@ export interface BashMatrixRow {
   ratio: string;
 }
 
+export interface PluginBenchRow {
+  plugin: string;
+  workload: string;
+  oshWarm: string;
+  oshNoCache: string;
+  nativeMs: string;
+  nativeShell: string;
+  delta: string;
+  featured?: boolean;
+}
+
+export const PLUGIN_BENCH_METHOD =
+  'Linux x86-64, 16 cores. Pure-script upstream plugins only; isolated ZSH_COMPDUMP per arm and XDG_CACHE_HOME for osh warm rkyv cache. Median of 9 interleaved runs after 2 warmups; identical stdout verified.';
+
+export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
+  {
+    plugin: 'zsh-autosuggestions',
+    workload: '200 live lookups (502 history)',
+    oshWarm: '6.56 ms',
+    oshNoCache: '7.22 ms',
+    nativeMs: '11.97 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '1.82x faster',
+    featured: true,
+  },
+  {
+    plugin: 'rupa/z',
+    workload: 'z.sh source load',
+    oshWarm: '1.00 ms',
+    oshNoCache: '1.26 ms',
+    nativeMs: '1.46 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '32% faster',
+    featured: true,
+  },
+  {
+    plugin: 'zsh-autosuggestions',
+    workload: 'Source load',
+    oshWarm: '1.60 ms',
+    oshNoCache: '2.17 ms',
+    nativeMs: '1.93 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '17% faster',
+  },
+  {
+    plugin: 'compinit -C',
+    workload: 'Warm dump (1,815 comps)',
+    oshWarm: '3.93 ms',
+    oshNoCache: '4.94 ms',
+    nativeMs: '5.14 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '24% faster',
+    featured: true,
+  },
+  {
+    plugin: 'bash-completion',
+    workload: 'Source load',
+    oshWarm: '4.21 ms',
+    oshNoCache: '7.29 ms',
+    nativeMs: '5.55 ms',
+    nativeShell: 'bash 5.3.20',
+    delta: '24% faster',
+    featured: true,
+  },
+  {
+    plugin: 'zsh-syntax-highlighting',
+    workload: 'Source load',
+    oshWarm: '4.24 ms',
+    oshNoCache: '6.27 ms',
+    nativeMs: '5.59 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '24% faster',
+    featured: true,
+  },
+  {
+    plugin: 'fast-syntax-highlighting',
+    workload: 'Source load',
+    oshWarm: '6.39 ms',
+    oshNoCache: '6.91 ms',
+    nativeMs: '7.17 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '11% faster',
+  },
+  {
+    plugin: 'Powerlevel10k',
+    workload: 'Source load',
+    oshWarm: '15.4 ms',
+    oshNoCache: '21.2 ms',
+    nativeMs: '17.0 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '10% faster',
+    featured: true,
+  },
+  {
+    plugin: 'Oh My Zsh (4 plugins)',
+    workload: 'Startup, warm dump',
+    oshWarm: '37.5 ms',
+    oshNoCache: '46.3 ms',
+    nativeMs: '38.9 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '1.5 ms faster',
+    featured: true,
+  },
+  {
+    plugin: 'OMZ + P10k + 3 plugins',
+    workload: 'Startup, warm dump',
+    oshWarm: '47.2 ms',
+    oshNoCache: '60.9 ms',
+    nativeMs: '47.6 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '13.7 ms cache win',
+  },
+  {
+    plugin: 'zsh-syntax-highlighting',
+    workload: '100 live highlights (860 spans)',
+    oshWarm: '140.1 ms',
+    oshNoCache: '142.5 ms',
+    nativeMs: '145.2 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '3.5% faster',
+  },
+];
+
+export const HOME_PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = PLUGIN_BENCH_ROWS.filter(
+  (row) => row.featured,
+);
+
 export const HOST_BENCH_METHOD =
   'Linux x86-64, 16 cores. osh 0.1.0 release vs /usr/bin/zsh 5.9.3, /usr/bin/bash 5.3.20, /usr/bin/dash. Median of 9 interleaved runs after 2 warmups; identical stdout verified.';
 
@@ -130,21 +257,25 @@ export const HERO_BENCHMARKS: readonly HeadToHeadBench[] = [
       'i=0; c=0; while (( i < 50000 )); do s="crates/osh-$i/src/emit.rs"; [[ $s == crates/osh-*/*.rs ]] && (( c++ )); (( i++ )); done; echo $c',
   },
   {
-    id: 'startup',
-    tabLabel: 'Startup',
-    title: 'Interactive ~/.zshrc startup',
-    subtitle: 'Real config p50 with warm rkyv cache, lower is better',
-    headlineRatio: '11.3 ms saved',
-    headlineNote: 'warm rkyv cache vs uncached osh',
+    id: 'plugins',
+    tabLabel: 'Plugins',
+    title: 'Pure-script shell plugins',
+    subtitle: 'Unmodified plugins with warm rkyv cache, lower is better',
+    headlineRatio: 'Up to 1.82x faster',
+    headlineNote: 'live zsh-autosuggestions and plugin loads',
     bars: [
-      { label: 'osh warm cache', sublabel: 'bc-v1 (OSHB v8, 34 files)', ms: 89.447, display: '89.4 ms', tone: 'primary' },
-      { label: 'osh no cache', sublabel: 'OSH_NO_CACHE=1', ms: 100.764, display: '100.8 ms', tone: 'muted' },
-      { label: '/usr/bin/zsh', sublabel: '-ic exit (max 694.3 ms)', ms: 103.943, display: '103.9 ms', tone: 'dark' },
-      { label: 'osh cold cache', sublabel: 'fresh XDG_CACHE_HOME', ms: 110.529, display: '110.5 ms', tone: 'muted' },
+      { label: 'autosuggest (200x)', sublabel: 'osh warm rkyv', ms: 6.56, display: '6.56 ms', tone: 'primary', callout: '1.82x' },
+      { label: 'autosuggest (200x)', sublabel: 'zsh 5.9.3', ms: 11.97, display: '11.97 ms', tone: 'dark' },
+      { label: 'syntax-hl (load)', sublabel: 'osh warm rkyv', ms: 4.24, display: '4.24 ms', tone: 'primary', callout: '24%' },
+      { label: 'syntax-hl (load)', sublabel: 'zsh 5.9.3', ms: 5.59, display: '5.59 ms', tone: 'dark' },
+      { label: 'bash-completion', sublabel: 'osh warm rkyv', ms: 4.21, display: '4.21 ms', tone: 'primary', callout: '24%' },
+      { label: 'bash-completion', sublabel: 'bash 5.3.20', ms: 5.55, display: '5.55 ms', tone: 'dark' },
+      { label: 'compinit -C', sublabel: 'osh warm rkyv', ms: 3.93, display: '3.93 ms', tone: 'primary', callout: '24%' },
+      { label: 'compinit -C', sublabel: 'zsh 5.9.3', ms: 5.14, display: '5.14 ms', tone: 'dark' },
     ],
-    methodology:
-      'Measured on target/forge/release/osh (12,006,408 bytes) loading real ~/.zshrc, 2 warmups plus 15 runs p50.',
-    reproduceCmd: 'hyperfine "osh zsh -ic exit" "OSH_NO_CACHE=1 osh zsh -ic exit" "/usr/bin/zsh -ic exit"',
+    methodology: PLUGIN_BENCH_METHOD,
+    reproduceCmd:
+      'fc -R hist; source zsh-autosuggestions.zsh; _zsh_autosuggest_strategy_history "cargo clip"\nsource zsh-syntax-highlighting.zsh; print ${ZSH_HIGHLIGHT_HIGHLIGHTERS[@]}',
   },
 ];
 

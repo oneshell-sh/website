@@ -2,16 +2,15 @@
 import { SHOWCASE_TOOLS } from '../data/tools';
 import {
   BASH_MATRIX_ROWS,
-  BENCHMARK_METHOD,
+  HOME_PLUGIN_BENCH_ROWS,
   JIT_VS_INTERPRETER_ROWS,
+  PLUGIN_BENCH_METHOD,
   POSIX_LOOP_BENCH,
-  STARTUP_MEASUREMENTS,
   TLA_SPECS,
 } from '../data/benchmarks';
 import { SUITE_METRICS } from '../data/compatibility';
 
 const posixMax = Math.max(...POSIX_LOOP_BENCH.map((b) => b.ms));
-const startupMax = Math.max(...STARTUP_MEASUREMENTS.map((s) => s.p50Ms));
 ---
 
 <section id="tools" class="section tools-section">
@@ -184,25 +183,31 @@ const startupMax = Math.max(...STARTUP_MEASUREMENTS.map((s) => s.p50Ms));
 
               {tool.id === 'cache' && (
                 <div class="proof-body">
-                  <p class="type-subheading proof-title">Interactive ~/.zshrc startup (p50)</p>
-                  <p class="type-sm muted proof-sub">bc-v1 (OSHB v8), 34 cached files, 2.06 MB</p>
-                  <div class="mini-bars is-tall">
-                    {STARTUP_MEASUREMENTS.map((m) => (
-                      <div class="mini-bar-row">
-                        <span class="type-sm">{m.label.replace('osh ', '')}</span>
-                        <div class="mini-track">
-                          <div
-                            class:list={['mini-fill', m.isPrimary ? 'is-accent' : m.isReference ? 'is-dark' : 'is-slate']}
-                            style={`width: ${((m.p50Ms / startupMax) * 100).toFixed(2)}%;`}
-                          />
-                        </div>
-                        <span class:list={['type-sm mono tabular', { 'is-bold': m.isPrimary }]}>
-                          {m.p50Ms.toFixed(1)} ms
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <p class="type-sm muted proof-foot">{BENCHMARK_METHOD}</p>
+                  <p class="type-subheading proof-title">Pure-script plugin performance</p>
+                  <p class="type-sm muted proof-sub">Unmodified upstream plugins, lower is better</p>
+                  <table class="proof-matrix proof-matrix-plugins">
+                    <thead>
+                      <tr>
+                        <th>Plugin</th>
+                        <th class="num-col">osh</th>
+                        <th class="num-col col-nocache">no cache</th>
+                        <th class="num-col">native</th>
+                      </tr>
+                    </thead>
+                    <tbody class="tabular mono">
+                      {HOME_PLUGIN_BENCH_ROWS.map((row) => (
+                        <tr>
+                          <td class="sans-cell">{row.plugin}</td>
+                          <td class="accent-cell num-col">{row.oshWarm}</td>
+                          <td class="muted num-col col-nocache">{row.oshNoCache}</td>
+                          <td class="bold-cell num-col">{row.nativeMs}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p class="type-sm muted proof-foot">
+                    {PLUGIN_BENCH_METHOD} Real ~/.zshrc p50: 89.4 ms warm cache vs 103.9 ms /usr/bin/zsh.
+                  </p>
                 </div>
               )}
 
@@ -667,6 +672,21 @@ const startupMax = Math.max(...STARTUP_MEASUREMENTS.map((s) => s.p50Ms));
 
     .sans-cell {
       white-space: normal;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .col-nocache {
+      display: none;
+    }
+
+    .proof-matrix-plugins th,
+    .proof-matrix-plugins td {
+      padding-right: 0.5rem;
+    }
+
+    .proof-matrix-plugins .num-col {
+      white-space: nowrap;
     }
   }
 </style>

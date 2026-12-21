@@ -18,6 +18,19 @@
 - POSIX arithmetic loop (100k iters): osh sh (JIT) 1.83 ms, osh dash (JIT) 2.50 ms, dash 81.62 ms, zsh 5.9.3 160.43 ms, bash 5.3.20 221.56 ms (45x vs dash)
 - Interactive ~/.zshrc startup (p50): warm rkyv cache 89.447 ms, no cache 100.764 ms, /usr/bin/zsh -ic exit 103.943 ms, cold cache write 110.529 ms
 
+## Pure-Script Plugin Performance (isolated ZSH_COMPDUMP, median of 9 interleaved runs after 2 warmups)
+- zsh-autosuggestions (200 live lookups over 502 history): osh warm rkyv 6.56 ms, no cache 7.22 ms, zsh 5.9.3 11.97 ms (1.82x faster)
+- rupa/z (z.sh load): osh warm rkyv 1.00 ms, no cache 1.26 ms, zsh 5.9.3 1.46 ms (32% faster)
+- zsh-autosuggestions (source load): osh warm rkyv 1.60 ms, no cache 2.17 ms, zsh 5.9.3 1.93 ms (17% faster)
+- compinit -C (1,815 comps): osh warm rkyv 3.93 ms, no cache 4.94 ms, zsh 5.9.3 5.14 ms (24% faster)
+- bash-completion (source load): osh warm rkyv 4.21 ms, no cache 7.29 ms, bash 5.3.20 5.55 ms (24% faster)
+- zsh-syntax-highlighting (source load): osh warm rkyv 4.24 ms, no cache 6.27 ms, zsh 5.9.3 5.59 ms (24% faster)
+- fast-syntax-highlighting (source load): osh warm rkyv 6.39 ms, no cache 6.91 ms, zsh 5.9.3 7.17 ms (11% faster)
+- Powerlevel10k (source load): osh warm rkyv 15.4 ms, no cache 21.2 ms, zsh 5.9.3 17.0 ms (10% faster)
+- Oh My Zsh (4 plugins, warm dump): osh warm rkyv 37.5 ms, no cache 46.3 ms, zsh 5.9.3 38.9 ms (1.5 ms faster)
+- OMZ + Powerlevel10k + 3 plugins: osh warm rkyv 47.2 ms, no cache 60.9 ms, zsh 5.9.3 47.6 ms (13.7 ms cache win)
+- zsh-syntax-highlighting (100 live highlights, 860 spans): osh warm rkyv 140.1 ms, no cache 142.5 ms, zsh 5.9.3 145.2 ms (3.5% faster)
+
 ## Compatibility
 - Zsh 5.9.2 upstream .ztst differential suite: 1,443/1,443 (100.0%, 0 timeouts)
 - Upstream Test/ztst.zsh harness: 59 pass, 1 skip (P01privileged.ztst, root-only) across 65 files
