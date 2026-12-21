@@ -1,0 +1,327 @@
+---
+import { SAFETY_GUARDS, TLA_SPECS } from '../data/benchmarks';
+---
+
+<section id="verification" class="section section-surface">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="type-heading">Memory safety and seven TLA+ specifications</h2>
+      <p class="type-body muted">
+        Unsafe Rust stays confined to two boundary crates, checked under Miri Tree Borrows. Seven state-machine invariants are model-checked with negative-control mutants and runtime trace conformance.
+      </p>
+    </div>
+
+    <div class="guards-row">
+      {SAFETY_GUARDS.map((guard) => (
+        <div class="guard-item">
+          <span class="type-sm muted guard-label">{guard.label}</span>
+          <h3 class="type-subheading guard-value">{guard.value}</h3>
+          <p class="type-sm muted guard-detail">{guard.detail}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="tla-split" data-tla-explorer>
+      <div
+        class="tla-list"
+        role="tablist"
+        aria-orientation="vertical"
+        aria-label="TLA+ specifications"
+      >
+        {TLA_SPECS.map((spec, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tla-tab-${spec.id}`}
+            class="tla-tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`tla-panel-${spec.id}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-tla-tab={spec.id}
+          >
+            <span class="mono tla-tab-name">{spec.name}</span>
+            <span class="type-sm muted tabular tla-tab-count">
+              {spec.mutantsCount} {spec.mutantsCount === 1 ? 'mutant' : 'mutants'}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div class="tla-detail-wrap">
+        {TLA_SPECS.map((spec, idx) => (
+          <div
+            role="tabpanel"
+            id={`tla-panel-${spec.id}`}
+            aria-labelledby={`tla-tab-${spec.id}`}
+            hidden={idx !== 0}
+            class="tla-panel"
+            data-tla-panel={spec.id}
+          >
+            <h3 class="type-subheading mono tla-panel-title">{spec.name}</h3>
+
+            <dl class="tla-dl">
+              <div class="tla-dl-row">
+                <dt class="type-sm muted">Specification file</dt>
+                <dd class="mono type-sm">{spec.file}</dd>
+              </div>
+              <div class="tla-dl-row">
+                <dt class="type-sm muted">Target Rust modules</dt>
+                <dd class="mono type-sm">{spec.target}</dd>
+              </div>
+            </dl>
+
+            <div class="tla-block">
+              <span class="type-sm muted tla-block-label">Invariant</span>
+              <p class="type-body tla-invariant">{spec.invariant}</p>
+            </div>
+
+            <div class="tla-block">
+              <span class="type-sm muted tla-block-label">
+                Caught negative-control mutants ({spec.mutantsCount})
+              </span>
+              <ul class="mutant-list">
+                {spec.mutants.map((mutant) => (
+                  <li class="mutant-row mono type-sm">{mutant}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .guards-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .guard-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .guard-label {
+    color: var(--ink-muted);
+  }
+
+  .guard-value {
+    color: var(--ink-primary);
+  }
+
+  .guard-detail {
+    margin: 0;
+  }
+
+  .tla-split {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.45fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .tla-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+
+  .tla-tab {
+    appearance: none;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.85rem 0.9rem 0.85rem 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-left: 2px solid transparent;
+    background: transparent;
+    text-align: left;
+    transition: background-color var(--t-fast) var(--ease-out),
+      border-left-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out);
+  }
+
+  .tla-tab:hover {
+    background-color: rgba(14, 17, 22, 0.035);
+  }
+
+  .tla-tab[aria-selected='true'] {
+    background-color: var(--bg-elevated);
+    border-left-color: var(--accent);
+  }
+
+  .tla-tab-name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .tla-tab[aria-selected='true'] .tla-tab-name {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .tla-tab-count {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tla-detail-wrap {
+    min-width: 0;
+  }
+
+  .tla-panel[hidden] {
+    display: none;
+  }
+
+  .tla-panel:not([hidden]) {
+    animation: tlaPanelIn var(--t-med) var(--ease-out);
+  }
+
+  @keyframes tlaPanelIn {
+    from {
+      opacity: 0.45;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .tla-panel-title {
+    margin-bottom: 1.25rem;
+    color: var(--ink-primary);
+  }
+
+  .tla-dl {
+    margin: 0 0 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .tla-dl-row {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr);
+    gap: 0.75rem 1.25rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tla-dl-row dt {
+    margin: 0;
+  }
+
+  .tla-dl-row dd {
+    margin: 0;
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .tla-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tla-block:last-child {
+    margin-bottom: 0;
+  }
+
+  .tla-block-label {
+    font-weight: 600;
+  }
+
+  .tla-invariant {
+    color: var(--ink-primary);
+  }
+
+  .mutant-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .mutant-row {
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-primary);
+  }
+
+  @media (max-width: 960px) {
+    .guards-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 780px) {
+    .tla-split {
+      grid-template-columns: 1fr;
+    }
+
+    .tla-dl-row {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .guards-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tla-explorer]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tla-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-tla-panel]'));
+
+    const activate = (targetTab: HTMLButtonElement, moveFocus: boolean) => {
+      const id = targetTab.dataset.tlaTab;
+      tabs.forEach((tab) => {
+        const selected = tab === targetTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.tlaPanel !== id;
+      });
+      if (moveFocus) {
+        targetTab.focus();
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab, false));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = -1;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          nextIndex = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          nextIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = tabs.length - 1;
+        }
+        if (nextIndex !== -1) {
+          event.preventDefault();
+          activate(tabs[nextIndex], true);
+        }
+      });
+    });
+  });
+</script>

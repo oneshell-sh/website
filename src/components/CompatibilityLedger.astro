@@ -1,0 +1,284 @@
+---
+import {
+  BASH_PARITY,
+  SUITE_METRICS,
+  ZSH_MODULES,
+  ZSH_PRECOMMAND_PARITY,
+} from '../data/compatibility';
+---
+
+<section id="compatibility" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="type-heading">Compatibility verified against upstream suites</h2>
+      <p class="type-body muted">
+        Every dialect runs through one shared HIR, bytecode VM, and syscall boundary. Results below come directly from upstream Zsh 5.9.2 and GNU Bash 5.3 conformance runs.
+      </p>
+    </div>
+
+    <div class="data-table-wrap suite-ledger">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Test suite</th>
+            <th scope="col" class="col-result">Result</th>
+            <th scope="col">Scope</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SUITE_METRICS.map((metric) => (
+            <tr>
+              <td class="suite-name">{metric.suite}</td>
+              <td class="suite-result tabular col-result">{metric.result}</td>
+              <td class="muted">{metric.detail}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="parity-explorer" data-compat-explorer>
+      <div class="segmented" role="tablist" aria-label="Module and parity details">
+        <button
+          type="button"
+          role="tab"
+          id="compat-tab-zsh"
+          class="segmented-tab"
+          aria-selected="true"
+          aria-controls="compat-panel-zsh"
+          tabindex={0}
+          data-compat-tab="zsh"
+        >
+          Zsh modules ({ZSH_MODULES.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="compat-tab-bash"
+          class="segmented-tab"
+          aria-selected="false"
+          aria-controls="compat-panel-bash"
+          tabindex={-1}
+          data-compat-tab="bash"
+        >
+          Bash 5.3 parity ({BASH_PARITY.length})
+        </button>
+      </div>
+
+      <div
+        role="tabpanel"
+        id="compat-panel-zsh"
+        aria-labelledby="compat-tab-zsh"
+        class="compat-panel"
+        data-compat-panel="zsh"
+      >
+        <ul class="module-grid">
+          {ZSH_MODULES.map((mod) => (
+            <li class="module-row">
+              <div class="module-head">
+                <code class="module-name">{mod.name}</code>
+                <span class="type-sm muted module-group">{mod.group}</span>
+              </div>
+              <p class="type-sm muted module-provides">{mod.provides}</p>
+            </li>
+          ))}
+        </ul>
+
+        <p class="type-body muted precommand-note">
+          Precommand and builtin parity also covers {ZSH_PRECOMMAND_PARITY}.
+        </p>
+      </div>
+
+      <div
+        role="tabpanel"
+        id="compat-panel-bash"
+        aria-labelledby="compat-tab-bash"
+        hidden
+        class="compat-panel"
+        data-compat-panel="bash"
+      >
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Scope</th>
+                <th scope="col">Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              {BASH_PARITY.map((item) => (
+                <tr>
+                  <td class="mono parity-cap">{item.capability}</td>
+                  <td class="muted parity-scope">{item.scope}</td>
+                  <td class="muted">{item.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .suite-ledger {
+    margin-bottom: clamp(2.5rem, 5vw, 3.75rem);
+  }
+
+  .suite-name {
+    font-weight: 600;
+    color: var(--ink-primary);
+    width: 32%;
+  }
+
+  .col-result {
+    white-space: nowrap;
+    padding-right: 2rem;
+  }
+
+  .suite-result {
+    font-weight: 650;
+    color: var(--ink-primary);
+  }
+
+  .parity-explorer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .compat-panel {
+    width: 100%;
+  }
+
+  .compat-panel[hidden] {
+    display: none;
+  }
+
+  .compat-panel:not([hidden]) {
+    animation: compatFade var(--t-med) var(--ease-out);
+  }
+
+  @keyframes compatFade {
+    from {
+      opacity: 0.45;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .module-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .module-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .module-name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-primary);
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .module-group {
+    text-transform: capitalize;
+    white-space: nowrap;
+  }
+
+  .module-provides {
+    margin: 0;
+  }
+
+  .precommand-note {
+    margin-top: 1.5rem;
+    max-width: 72ch;
+  }
+
+  .parity-cap {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-primary);
+    width: 28%;
+  }
+
+  .parity-scope {
+    white-space: nowrap;
+    width: 16%;
+  }
+
+  @media (max-width: 780px) {
+    .module-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .suite-name,
+    .parity-cap,
+    .parity-scope {
+      width: auto;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-compat-explorer]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-compat-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-compat-panel]'));
+
+    const activate = (targetTab: HTMLButtonElement, moveFocus: boolean) => {
+      const id = targetTab.dataset.compatTab;
+      tabs.forEach((tab) => {
+        const selected = tab === targetTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.compatPanel !== id;
+      });
+      if (moveFocus) {
+        targetTab.focus();
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab, false));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = -1;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex !== -1) {
+          event.preventDefault();
+          activate(tabs[nextIndex], true);
+        }
+      });
+    });
+  });
+</script>
