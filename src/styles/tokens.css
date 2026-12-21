@@ -17,15 +17,6 @@
   --accent-soft: #F79A82;
   --accent-tint: rgba(217, 67, 31, 0.09);
 
-  /* Chromatic tool blocks (high-contrast pairings with #0E1116 ink) */
-  --block-coral: #FF7E61;
-  --block-mint: #56E0B8;
-  --block-sky: #74C0FC;
-  --block-gold: #FFD24C;
-  --block-violet: #B8A8FF;
-  --block-lime: #B4EC51;
-  --block-proof-bg: #F4F5F7;
-
   /* Obsidian terminal & stage surfaces */
   --stage-bg: #0D1014;
   --stage-surface: #141920;
@@ -51,9 +42,9 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --space-section: clamp(4.5rem, 8vw, 7.5rem);
-  --container-max: 1180px;
-  --container-wide: 1280px;
+  --space-section: clamp(3.75rem, 7vw, 6rem);
+  --container-max: 1120px;
+  --container-wide: 1200px;
   --gutter: clamp(1.25rem, 3.5vw, 2.5rem);
   --header-h: 64px;
 

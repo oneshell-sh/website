@@ -1,0 +1,264 @@
+---
+const pluginRows = [
+  { name: 'zsh-autosuggestions (200x)', osh: '6.56 ms', native: '11.97 ms' },
+  { name: 'zsh-syntax-highlighting', osh: '4.24 ms', native: '5.59 ms' },
+  { name: 'bash-completion', osh: '4.21 ms', native: '5.55 ms' },
+  { name: 'Modern Zsh (5 plugins)', osh: '20.5 ms', native: '24.7 ms' },
+  { name: 'Oh My Zsh (4 plugins)', osh: '37.5 ms', native: '38.9 ms' },
+] as const;
+
+const compatRows = [
+  { label: 'Zsh 5.9.2 .ztst suite', value: '1,443 / 1,443' },
+  { label: 'GNU Bash 5.3 official suite', value: '86 / 86 (0 diffs)' },
+  { label: 'Built-in Zsh modules', value: '26 standard modules' },
+  { label: 'Missing $builtins vs /usr/bin/zsh', value: '0' },
+] as const;
+
+const jitRows = [
+  { label: '200k arithmetic loop', osh: '2.41 ms', ref: '92.0 ms --no-jit' },
+  { label: '50k function calls', osh: '2.60 ms', ref: '76.1 ms --no-jit' },
+  { label: '100k POSIX loop', osh: '1.83 ms', ref: '81.6 ms dash' },
+] as const;
+
+const safetyRows = [
+  { label: 'Unsafe isolation', value: '9 / 11 crates forbid unsafe' },
+  { label: 'Miri Tree Borrows', value: '0 UB' },
+  { label: 'TLA+ models', value: '7 / 7 specs, 20 / 20 mutants' },
+  { label: 'Production .unwrap()', value: '0' },
+] as const;
+---
+
+<section id="advantages" class="section highlights-section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="type-heading">One binary. Four reasons to switch.</h2>
+      <p class="type-body muted">
+        Drop-in dialect parity, faster unmodified plugins, native Forge JIT execution, and verified memory safety.
+      </p>
+    </div>
+
+    <div class="rows">
+      <div class="row">
+        <div class="row-copy">
+          <h3 class="row-title">Drop-in Zsh, Bash, and POSIX</h3>
+          <p class="type-body muted">
+            One multicall binary dispatches <code>zsh</code>, <code>bash</code>, <code>sh</code>, and <code>dash</code> without touching <code>/bin</code>.
+          </p>
+          <a href="/docs#compatibility" class="text-link type-sm">View full compatibility tables</a>
+        </div>
+        <div class="row-proof">
+          {compatRows.map((item) => (
+            <div class="kv-row">
+              <span class="type-sm muted">{item.label}</span>
+              <span class="type-sm mono tabular kv-val">{item.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-copy">
+          <h3 class="row-title">Faster pure-script plugins</h3>
+          <p class="type-body muted">
+            Lazy <code>rkyv</code> bytecode caching speeds up unmodified Oh My Zsh, Powerlevel10k, highlighting, and completion loads.
+          </p>
+          <a href="/docs#compatibility" class="text-link type-sm">See all 11 plugin benchmarks</a>
+        </div>
+        <div class="row-proof">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Plugin</th>
+                <th class="num">osh</th>
+                <th class="num">native</th>
+              </tr>
+            </thead>
+            <tbody class="tabular mono">
+              {pluginRows.map((item) => (
+                <tr>
+                  <td class="sans">{item.name}</td>
+                  <td class="num accent">{item.osh}</td>
+                  <td class="num muted">{item.native}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-copy">
+          <h3 class="row-title">Built-in Forge JIT, zero LLVM</h3>
+          <p class="type-body muted">
+            Hot loops and functions compile to native x86-64 or AArch64 machine code in page-sealed memory.
+          </p>
+          <a href="/architecture#execution" class="text-link type-sm">Read the execution pipeline</a>
+        </div>
+        <div class="row-proof">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Workload</th>
+                <th class="num">osh JIT</th>
+                <th class="num">Baseline</th>
+              </tr>
+            </thead>
+            <tbody class="tabular mono">
+              {jitRows.map((item) => (
+                <tr>
+                  <td class="sans">{item.label}</td>
+                  <td class="num accent">{item.osh}</td>
+                  <td class="num muted">{item.ref}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-copy">
+          <h3 class="row-title">Memory-safe and formally verified</h3>
+          <p class="type-body muted">
+            Unsafe Rust stays confined to <code>osh-sys</code> and <code>osh-jit</code>, verified with Miri and TLA+ trace conformance.
+          </p>
+          <a href="/architecture#formal" class="text-link type-sm">Inspect architecture and specs</a>
+        </div>
+        <div class="row-proof">
+          {safetyRows.map((item) => (
+            <div class="kv-row">
+              <span class="type-sm muted">{item.label}</span>
+              <span class="type-sm mono tabular kv-val">{item.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .highlights-section {
+    background-color: var(--bg-canvas);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rows {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.5rem clamp(2rem, 5vw, 4rem);
+    align-items: start;
+    padding-block: clamp(2rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+
+  .row-title {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+  }
+
+  .row-proof {
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.25rem 1.1rem;
+    min-width: 0;
+  }
+
+  .kv-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.78rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kv-row:last-child {
+    border-bottom: 0;
+  }
+
+  .kv-val {
+    color: var(--ink-primary);
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--text-sm);
+  }
+
+  .mini-table th {
+    padding: 0.72rem 0.5rem 0.65rem 0;
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--ink-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .mini-table td {
+    padding: 0.75rem 0.5rem 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mini-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .sans {
+    font-family: var(--font-sans);
+    color: var(--ink-primary);
+  }
+
+  .num {
+    text-align: right;
+    padding-right: 0;
+    white-space: nowrap;
+  }
+
+  .accent {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  @media (max-width: 860px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  @media (max-width: 460px) {
+    .row-proof {
+      padding: 0.15rem 0.9rem;
+    }
+
+    .kv-row {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .kv-val {
+      text-align: left;
+    }
+  }
+</style>

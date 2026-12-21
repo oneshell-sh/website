@@ -24,9 +24,6 @@ export const SITE = {
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Benchmarks', href: '/#benchmarks' },
-  { label: 'Tools', href: '/#tools' },
-  { label: 'Modules', href: '/#modules' },
   { label: 'Docs', href: '/docs' },
   { label: 'Architecture', href: '/architecture' },
 ];
@@ -35,9 +32,8 @@ export const FOOTER_COLUMNS = [
   {
     heading: 'Product',
     links: [
-      { label: 'Head-to-head benchmarks', href: '/#benchmarks' },
-      { label: 'Six tools, one binary', href: '/#tools' },
-      { label: 'Baked-in modules', href: '/#modules' },
+      { label: 'Benchmarks', href: '/#benchmarks' },
+      { label: 'Key advantages', href: '/#advantages' },
       { label: 'Install osh', href: '/#install' },
     ],
   },
@@ -46,7 +42,6 @@ export const FOOTER_COLUMNS = [
     links: [
       { label: 'Documentation', href: '/docs' },
       { label: 'Architecture', href: '/architecture' },
-      { label: 'Formal verification', href: '/#tool-verify' },
       { label: 'Install script', href: '/install.sh' },
     ],
   },

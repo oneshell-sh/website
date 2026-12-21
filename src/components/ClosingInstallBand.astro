@@ -1,186 +1,94 @@
 ---
-import { INSTALL_METHODS } from '../data/dialects';
-import { RELEASE_TARGETS } from '../data/site';
+const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 ---
 
-<section id="install" class="section section-stage">
+<section id="install" class="section section-stage install-section">
   <div class="container">
-    <div class="install-head">
-      <div class="section-head install-head-copy">
-        <h2 class="type-heading">Install osh in one command.</h2>
-        <p class="type-body stage-muted">
-          Download the prebuilt binary with SHA256 verification and isolated multicall shims, or compile locally with native CPU tuning.
-        </p>
-      </div>
-      <div class="install-links">
-        <a href="/docs" class="btn-primary">Read the docs</a>
-      </div>
-    </div>
+    <div class="closing-inner">
+      <h2 class="type-heading">Install osh in one command.</h2>
 
-    <div class="install-workbench" data-closing-install>
-      <div class="segmented segmented-dark" role="tablist" aria-label="Installation options">
-        {INSTALL_METHODS.map((method, idx) => (
-          <button
-            type="button"
-            role="tab"
-            id={`closing-tab-${method.id}`}
-            class="segmented-tab"
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            aria-controls={`closing-panel-${method.id}`}
-            tabindex={idx === 0 ? 0 : -1}
-            data-closing-tab={method.id}
-          >
-            {method.label}
-          </button>
-        ))}
-      </div>
-
-      {INSTALL_METHODS.map((method, idx) => (
-        <div
-          role="tabpanel"
-          id={`closing-panel-${method.id}`}
-          aria-labelledby={`closing-tab-${method.id}`}
-          hidden={idx !== 0}
-          class="closing-panel"
-          data-closing-panel={method.id}
-        >
-          <p class="type-sm stage-muted closing-summary">{method.summary}</p>
-          <div class="code-panel">
-            <div class="code-panel-bar">
-              <span>{method.label}</span>
-              <button
-                type="button"
-                class="copy-btn"
-                data-closing-copy={method.id}
-                data-copy-text={method.command}
-              >
-                Copy
-              </button>
-            </div>
-            <pre><code>{method.command}</code></pre>
-          </div>
-          <p class="type-sm stage-muted closing-note">{method.notes}</p>
+      <div class="closing-bar" data-closing-install>
+        <div class="closing-scroll">
+          <span class="closing-sigil mono" aria-hidden="true">$</span>
+          <code class="closing-cmd mono" data-closing-cmd>{installCmd}</code>
         </div>
-      ))}
-      <span class="sr-only" aria-live="polite" data-closing-status></span>
-    </div>
-
-    <div class="targets-wrap">
-      <h3 class="type-subheading targets-heading">Release targets</h3>
-      <div class="targets-table-scroll">
-        <table class="targets-table">
-          <thead>
-            <tr>
-              <th>Target triple</th>
-              <th>Platform</th>
-              <th>Archive</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RELEASE_TARGETS.map((item) => (
-              <tr>
-                <td class="mono type-sm">{item.target}</td>
-                <td>{item.platform}</td>
-                <td class="mono type-sm stage-muted">{item.archive}</td>
-                <td class="stage-muted">{item.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <button type="button" class="copy-btn" data-closing-copy>Copy</button>
+        <span class="sr-only" aria-live="polite" data-closing-status></span>
       </div>
-      <div class="closing-ref-links type-sm">
-        <a href="/architecture" class="stage-link">Explore the 11-crate architecture</a>
-        <a href="/install.sh" class="stage-link">Inspect install.sh source</a>
+
+      <p class="type-sm stage-muted closing-meta">
+        Linux x86-64 · Linux ARM64 · macOS Apple Silicon · SHA256 verified
+      </p>
+
+      <div class="closing-links type-sm">
+        <a href="/docs" class="stage-link">Documentation</a>
+        <a href="/architecture" class="stage-link">Architecture</a>
+        <a href="/install.sh" class="stage-link">View install.sh</a>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .install-head {
+  .closing-inner {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    max-width: 680px;
+  }
+
+  .closing-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 1.5rem 2.5rem;
-    margin-bottom: 2.25rem;
-  }
-
-  .install-head-copy {
-    margin-bottom: 0;
-  }
-
-  .install-workbench {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    max-width: 820px;
-  }
-
-  .closing-panel {
-    display: flex;
-    flex-direction: column;
     gap: 0.75rem;
+    padding: 0.6rem 0.7rem 0.6rem 1rem;
+    border: 1px solid var(--stage-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--stage-surface);
+    min-width: 0;
   }
 
-  .closing-panel[hidden] {
+  .closing-scroll {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .closing-scroll::-webkit-scrollbar {
     display: none;
   }
 
-  .closing-summary,
-  .closing-note {
+  .closing-sigil {
+    color: var(--syn-prompt);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .closing-cmd {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--stage-ink);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  .closing-meta {
     margin: 0;
   }
 
-  .targets-wrap {
-    margin-top: clamp(2.5rem, 5vw, 3.75rem);
-    padding-top: 2rem;
-    border-top: 1px solid var(--stage-border);
-  }
-
-  .targets-heading {
-    margin-bottom: 0.9rem;
-    color: var(--stage-ink);
-  }
-
-  .targets-table-scroll {
-    width: 100%;
-    overflow-x: auto;
-    border-block: 1px solid var(--stage-border);
-  }
-
-  .targets-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: var(--text-body);
-  }
-
-  .targets-table th {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--stage-muted);
-    padding: 0.75rem 1rem 0.75rem 0;
-    border-bottom: 1px solid var(--stage-border-strong);
-    white-space: nowrap;
-  }
-
-  .targets-table td {
-    padding: 0.8rem 1rem 0.8rem 0;
-    border-bottom: 1px solid var(--stage-border);
-    white-space: nowrap;
-  }
-
-  .targets-table tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .closing-ref-links {
+  .closing-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 1.75rem;
-    margin-top: 1.5rem;
+    gap: 0.75rem 1.5rem;
   }
 
   .stage-link {
@@ -202,69 +110,44 @@ import { RELEASE_TARGETS } from '../data/site';
 <script>
   const root = document.querySelector<HTMLElement>('[data-closing-install]');
   if (root) {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-closing-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-closing-panel]'));
+    const cmd = root.querySelector<HTMLElement>('[data-closing-cmd]');
+    const btn = root.querySelector<HTMLButtonElement>('[data-closing-copy]');
     const status = root.querySelector<HTMLElement>('[data-closing-status]');
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => {
-        const id = tab.dataset.closingTab;
-        tabs.forEach((t) => {
-          const active = t === tab;
-          t.setAttribute('aria-selected', String(active));
-          t.tabIndex = active ? 0 : -1;
-        });
-        panels.forEach((p) => {
-          p.hidden = p.dataset.closingPanel !== id;
-        });
-      });
-      tab.addEventListener('keydown', (event) => {
-        let next = -1;
-        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-        if (next !== -1) {
-          event.preventDefault();
-          tabs[next].click();
-          tabs[next].focus();
+    btn?.addEventListener('click', async () => {
+      const text = cmd?.textContent?.trim() ?? '';
+      if (!text) return;
+      let ok = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          // fallback below
         }
-      });
-    });
-
-    root.querySelectorAll<HTMLButtonElement>('[data-closing-copy]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const text = btn.dataset.copyText ?? '';
-        let ok = false;
-        if (navigator.clipboard && window.isSecureContext) {
-          try {
-            await navigator.clipboard.writeText(text);
-            ok = true;
-          } catch {
-            // fallback below
-          }
+      }
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          const legacy = document as unknown as { execCommand?: (cmd: string) => boolean };
+          ok = legacy.execCommand?.('copy') ?? false;
+        } finally {
+          ta.remove();
         }
-        if (!ok) {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          try {
-            const legacy = document as unknown as { execCommand?: (cmd: string) => boolean };
-            ok = legacy.execCommand?.('copy') ?? false;
-          } finally {
-            ta.remove();
-          }
-        }
-        btn.dataset.copied = String(ok);
-        btn.textContent = ok ? 'Copied' : 'Failed';
-        if (status) status.textContent = ok ? 'Install command copied.' : 'Copy failed.';
-        window.setTimeout(() => {
-          btn.dataset.copied = 'false';
-          btn.textContent = 'Copy';
-        }, 1800);
-      });
+      }
+      btn.dataset.copied = String(ok);
+      btn.textContent = ok ? 'Copied' : 'Failed';
+      if (status) status.textContent = ok ? 'Command copied.' : 'Copy failed.';
+      window.setTimeout(() => {
+        btn.dataset.copied = 'false';
+        btn.textContent = 'Copy';
+      }, 1800);
     });
   }
 </script>
