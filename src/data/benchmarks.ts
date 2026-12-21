@@ -87,7 +87,6 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     nativeMs: '1.46 ms',
     nativeShell: 'zsh 5.9.3',
     delta: '32% faster',
-    featured: true,
   },
   {
     plugin: 'zsh-autosuggestions',
@@ -148,14 +147,33 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     featured: true,
   },
   {
+    plugin: 'Modern Zsh (5 plugins)',
+    workload: 'compinit + P10k + autosuggest + syntax-hl + rupa/z',
+    oshWarm: '20.5 ms',
+    oshNoCache: '30.6 ms',
+    nativeMs: '24.7 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '17% faster',
+    featured: true,
+  },
+  {
     plugin: 'Oh My Zsh (4 plugins)',
-    workload: 'Startup, warm dump',
+    workload: 'git, autosuggest, syntax-hl, you-should-use',
     oshWarm: '37.5 ms',
     oshNoCache: '46.3 ms',
     nativeMs: '38.9 ms',
     nativeShell: 'zsh 5.9.3',
     delta: '1.5 ms faster',
     featured: true,
+  },
+  {
+    plugin: 'OMZ + fast-syntax-hl',
+    workload: 'git, autosuggest, fast-syntax-hl, zsh-completions',
+    oshWarm: '37.7 ms',
+    oshNoCache: '42.7 ms',
+    nativeMs: '37.0 ms',
+    nativeShell: 'zsh 5.9.3',
+    delta: '5.0 ms cache win',
   },
   {
     plugin: 'OMZ + P10k + 3 plugins',
@@ -259,23 +277,23 @@ export const HERO_BENCHMARKS: readonly HeadToHeadBench[] = [
   {
     id: 'plugins',
     tabLabel: 'Plugins',
-    title: 'Pure-script shell plugins',
+    title: 'Pure-script shell plugins & stacks',
     subtitle: 'Unmodified plugins with warm rkyv cache, lower is better',
     headlineRatio: 'Up to 1.82x faster',
-    headlineNote: 'live zsh-autosuggestions and plugin loads',
+    headlineNote: 'autosuggest, 5-plugin stack, and loads',
     bars: [
+      { label: '5-plugin Zsh stack', sublabel: 'osh warm rkyv', ms: 20.52, display: '20.5 ms', tone: 'primary', callout: '17%' },
+      { label: '5-plugin Zsh stack', sublabel: 'zsh 5.9.3', ms: 24.66, display: '24.7 ms', tone: 'dark' },
       { label: 'autosuggest (200x)', sublabel: 'osh warm rkyv', ms: 6.56, display: '6.56 ms', tone: 'primary', callout: '1.82x' },
       { label: 'autosuggest (200x)', sublabel: 'zsh 5.9.3', ms: 11.97, display: '11.97 ms', tone: 'dark' },
       { label: 'syntax-hl (load)', sublabel: 'osh warm rkyv', ms: 4.24, display: '4.24 ms', tone: 'primary', callout: '24%' },
       { label: 'syntax-hl (load)', sublabel: 'zsh 5.9.3', ms: 5.59, display: '5.59 ms', tone: 'dark' },
       { label: 'bash-completion', sublabel: 'osh warm rkyv', ms: 4.21, display: '4.21 ms', tone: 'primary', callout: '24%' },
       { label: 'bash-completion', sublabel: 'bash 5.3.20', ms: 5.55, display: '5.55 ms', tone: 'dark' },
-      { label: 'compinit -C', sublabel: 'osh warm rkyv', ms: 3.93, display: '3.93 ms', tone: 'primary', callout: '24%' },
-      { label: 'compinit -C', sublabel: 'zsh 5.9.3', ms: 5.14, display: '5.14 ms', tone: 'dark' },
     ],
     methodology: PLUGIN_BENCH_METHOD,
     reproduceCmd:
-      'fc -R hist; source zsh-autosuggestions.zsh; _zsh_autosuggest_strategy_history "cargo clip"\nsource zsh-syntax-highlighting.zsh; print ${ZSH_HIGHLIGHT_HIGHLIGHTERS[@]}',
+      'compinit -C -d /tmp/zcd; source powerlevel10k.zsh-theme; source zsh-autosuggestions.zsh; source zsh-syntax-highlighting.zsh; source z.sh',
   },
 ];
 
@@ -308,34 +326,34 @@ export const JIT_VS_INTERPRETER_ROWS: readonly {
 ];
 
 export const BENCHMARK_METHOD =
-  'Measured on target/forge/release/osh (12,006,408 bytes) loading real ~/.zshrc, 2 warmups plus 15 runs p50. Host reference is /usr/bin/zsh -ic exit.';
+  'Linux x86-64, 16 cores. Standardized 5-plugin Zsh stack (compinit -C, Powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting, rupa/z). Isolated ZSH_COMPDUMP per arm; median of 9 interleaved runs after 2 warmups; identical stdout verified.';
 
 export const STARTUP_MEASUREMENTS: readonly StartupMeasurement[] = [
   {
     id: 'warm-cache',
     label: 'osh warm rkyv cache',
-    p50Ms: 89.447,
-    note: 'bc-v1 (OSHB v8), 34 cached files, 2.06 MB. 11.317 ms faster than uncached.',
+    p50Ms: 20.52,
+    note: 'bc-v1 (OSHB v8) warm cache. 10.07 ms faster than uncached, 17% faster than zsh 5.9.3.',
     isPrimary: true,
   },
   {
-    id: 'no-cache',
-    label: 'osh without cache',
-    p50Ms: 100.764,
-    note: 'OSH_NO_CACHE=1, pure osh-parse plus Tier-1 compile.',
-  },
-  {
     id: 'host-zsh',
-    label: '/usr/bin/zsh -ic exit',
-    p50Ms: 103.943,
-    note: 'Host reference binary (observed max 694.297 ms).',
+    label: '/usr/bin/zsh 5.9.3',
+    p50Ms: 24.66,
+    note: 'Host reference binary (range 24.03 to 25.98 ms).',
     isReference: true,
   },
   {
     id: 'cold-cache',
     label: 'osh cold rkyv cache',
-    p50Ms: 110.529,
-    note: 'Fresh XDG_CACHE_HOME run paying parse plus atomic cache write.',
+    p50Ms: 27.34,
+    note: 'Fresh XDG_CACHE_HOME per run paying parse plus atomic cache write.',
+  },
+  {
+    id: 'no-cache',
+    label: 'osh without cache',
+    p50Ms: 30.59,
+    note: 'OSH_NO_CACHE=1, pure osh-parse plus Tier-1 compile.',
   },
 ];
 
