@@ -27,6 +27,7 @@ export function initHeroInstrument() {
     const deckCaption = root.querySelector<HTMLElement>('[data-deck-caption]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
     const ratioDelta = root.querySelector<HTMLElement>('[data-ratio-delta]');
+    const stageStats = root.querySelector<HTMLElement>('[data-stage-stats]');
     const replayBtn = root.querySelector<HTMLButtonElement>('[data-replay-btn]');
 
     let activeShell: ShellId = 'zsh';
@@ -155,16 +156,22 @@ export function initHeroInstrument() {
       rafId = requestAnimationFrame(tick);
     }
 
-    function applyShell(id: ShellId, broadcast: boolean) {
+    function applyShell(id: ShellId) {
       activeShell = id;
       const data = shellData[id];
 
       root?.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
         btn.setAttribute('aria-selected', String(btn.dataset.shellBtn === id));
       });
-      root?.querySelectorAll<SVGPathElement>('[data-trace]').forEach((path) => {
-        path.classList.toggle('active', path.dataset.trace === id);
-      });
+
+      if (stageStats) {
+        stageStats.innerHTML = data.stageStats
+          .map(
+            (s) =>
+              `<div class="stat-item"><strong class="mono tabular">${escapeHtml(s.val)}</strong><span>${escapeHtml(s.label)}</span></div>`
+          )
+          .join('');
+      }
 
       if (sceneTabs) {
         sceneTabs.innerHTML = data.scenes
@@ -176,28 +183,17 @@ export function initHeroInstrument() {
       }
 
       runScene(data.defaultScene);
-      if (broadcast) {
-        window.dispatchEvent(new CustomEvent<ShellId>('osh:shell-change', { detail: id }));
-      }
     }
 
     root.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.shellBtn as ShellId | undefined;
-        if (id && id in shellData) applyShell(id, true);
+        if (id && id in shellData) applyShell(id);
       });
     });
 
     replayBtn?.addEventListener('click', () => runScene(activeSceneId));
-
-    window.addEventListener('osh:shell-change', (ev) => {
-      const id = (ev as CustomEvent<ShellId>).detail;
-      if (id && id in shellData && id !== activeShell) {
-        applyShell(id, false);
-      }
-    });
-
-    applyShell('zsh', false);
+    applyShell('zsh');
   }
 
   const installBar = document.querySelector<HTMLElement>('[data-install-bar]');

@@ -163,19 +163,19 @@ samp {
   font-family: var(--font-mono);
 }
 
-/* Primary button (single CTA per section) */
+/* Primary button (monochrome obsidian pill) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 1.25rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background-color: var(--accent);
-  color: #FFFFFF;
-  font-size: var(--text-body);
+  border: 1px solid #18181B;
+  border-radius: 9999px;
+  background-color: #18181B;
+  color: #FAFAFA;
+  font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1;
   transition: background-color var(--t-fast) var(--ease-out),
@@ -184,8 +184,8 @@ samp {
 }
 
 .btn-primary:hover {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background-color: #27272A;
+  border-color: #27272A;
 }
 
 .btn-primary:active {
@@ -197,7 +197,7 @@ samp {
   color: var(--accent);
   font-weight: 550;
   text-decoration: underline;
-  text-decoration-color: rgba(217, 67, 31, 0.35);
+  text-decoration-color: rgba(37, 99, 235, 0.35);
   text-underline-offset: 3px;
   transition: text-decoration-color var(--t-fast) var(--ease-out),
     color var(--t-fast) var(--ease-out);

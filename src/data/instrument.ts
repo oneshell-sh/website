@@ -21,50 +21,33 @@ export interface RaceScene {
   diffLines?: readonly string[];
 }
 
-export interface InstrumentBenchRow {
+export interface StageStat {
+  val: string;
   label: string;
-  sub: string;
-  osh: number;
-  oshStr: string;
-  nat: number;
-  natStr: string;
-  delta: string;
-}
-
-export interface EcoEntry {
-  name: string;
-  detail: string;
 }
 
 export interface ShellInstrumentData {
   id: ShellId;
   rcFile: string;
   symlink: string;
-  benchTitle: string;
-  benchSub: string;
   defaultScene: string;
+  stageStats: readonly StageStat[];
   scenes: readonly RaceScene[];
-  rows: readonly InstrumentBenchRow[];
-  eco: readonly EcoEntry[];
 }
 
 export const SHELL_ORDER: readonly ShellId[] = ['zsh', 'bash', 'sh', 'dash'];
-
-export const TERMINAL_UX_ITEMS: readonly EcoEntry[] = [
-  { name: 'Zero-flicker redraws', detail: 'Synchronized frame updates on fast typing and menus.' },
-  { name: 'Prompt jump marks', detail: 'Jump cleanly between commands and exit codes.' },
-  { name: 'Multiline input', detail: 'Shift+Enter or Alt+Enter inserts a literal newline.' },
-  { name: 'osh doctor & cache', detail: 'Inspect symlinks, terminal status, and cache health.' },
-];
 
 export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
   zsh: {
     id: 'zsh',
     rcFile: '~/.zshrc',
     symlink: '/usr/local/bin/zsh',
-    benchTitle: 'More Zsh measurements',
-    benchSub: 'Additional warm runs of osh zsh against zsh 5.9.2 on unmodified scripts and plugins.',
     defaultScene: 'calls50k',
+    stageStats: [
+      { val: '118x', label: 'compute loops' },
+      { val: '2.04x', label: 'live highlighting' },
+      { val: '0', label: 'config lines changed' },
+    ],
     scenes: [
       {
         id: 'calls50k',
@@ -123,35 +106,20 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
           'source "$ZSH/oh-my-zsh.sh"',
           'eval "$(starship init zsh)"',
           'eval "$(direnv hook zsh)"',
-          'eval "$(atuin init zsh --disable-up-arrow)"',
-          'source /usr/share/fzf/key-bindings.zsh',
         ],
       },
-    ],
-    rows: [
-      { label: 'Subshells (2,000x)', sub: 'Command substitution', osh: 19.5, oshStr: '19.5 ms', nat: 701.6, natStr: '701.6 ms', delta: '36x faster' },
-      { label: 'zsh-autosuggestions', sub: '200 live lookups', osh: 6.41, oshStr: '6.41 ms', nat: 10.9, natStr: '10.9 ms', delta: '1.70x faster' },
-      { label: 'fast-syntax-highlighting', sub: 'Source load', osh: 7.04, oshStr: '7.04 ms', nat: 9.66, natStr: '9.66 ms', delta: '27% faster' },
-      { label: 'compinit -C', sub: '1,810 completions', osh: 5.52, oshStr: '5.52 ms', nat: 6.46, natStr: '6.46 ms', delta: '15% faster' },
-      { label: 'Powerlevel10k', sub: 'Source load', osh: 3.4, oshStr: '3.40 ms', nat: 3.62, natStr: '3.62 ms', delta: '6% faster' },
-    ],
-    eco: [
-      { name: 'Oh My Zsh', detail: 'Themes, aliases, and plugins' },
-      { name: 'Powerlevel10k', detail: 'Instant prompt and compiled scripts' },
-      { name: 'Starship', detail: 'Prompt segments and status indicators' },
-      { name: 'fzf + fzf-tab', detail: 'Ctrl-R history and Tab completion picker' },
-      { name: 'Atuin', detail: 'History search and Esc recovery' },
-      { name: 'direnv + zoxide', detail: 'Directory env loading and fast cd jump' },
-      { name: 'tmux', detail: 'Interactive panes and sessions' },
     ],
   },
   bash: {
     id: 'bash',
     rcFile: '~/.bashrc',
     symlink: '/usr/local/bin/bash',
-    benchTitle: 'More Bash measurements',
-    benchSub: 'Additional warm runs of osh bash against bash 5.3 on unmodified scripts and startups.',
     defaultScene: 'loop200k',
+    stageStats: [
+      { val: '100x', label: 'arithmetic loops' },
+      { val: '28%', label: 'Oh My Bash startup' },
+      { val: '86 / 86', label: 'Bash 5.3 suite' },
+    ],
     scenes: [
       {
         id: 'loop200k',
@@ -209,32 +177,20 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
           'source "$OSH/oh-my-bash.sh"',
           'eval "$(starship init bash)"',
           'eval "$(direnv hook bash)"',
-          'eval "$(atuin init bash --disable-up-arrow)"',
-          'source /usr/share/fzf/key-bindings.bash',
         ],
       },
-    ],
-    rows: [
-      { label: 'Function calls (50k)', sub: 'Compute loop', osh: 2.68, oshStr: '2.68 ms', nat: 164.4, natStr: '164.4 ms', delta: '61x faster' },
-      { label: 'Subshells (2,000x)', sub: 'Command substitution', osh: 20.4, oshStr: '20.4 ms', nat: 860.7, natStr: '860.7 ms', delta: '42x faster' },
-      { label: 'Oh My Bash (200 prompts)', sub: 'Prompt loop', osh: 1053.1, oshStr: '1053.1 ms', nat: 1217.0, natStr: '1217.0 ms', delta: '13% faster' },
-    ],
-    eco: [
-      { name: 'Oh My Bash', detail: 'Default theme, git, and aliases' },
-      { name: 'bash-completion', detail: 'System and tool completions' },
-      { name: 'fzf', detail: 'Ctrl-R and file search via bind -x' },
-      { name: 'Atuin', detail: 'History search and Esc recovery' },
-      { name: 'Starship', detail: 'Prompt segments and status indicators' },
-      { name: 'direnv + zoxide', detail: 'Directory env loading and fast cd jump' },
     ],
   },
   sh: {
     id: 'sh',
     rcFile: '#!/bin/sh',
     symlink: '/usr/local/bin/sh',
-    benchTitle: 'POSIX measurements',
-    benchSub: 'Warm runs of osh sh against dash on identical POSIX workloads.',
     defaultScene: 'ploop',
+    stageStats: [
+      { val: '39x', label: 'arithmetic loops' },
+      { val: '30x', label: 'function calls' },
+      { val: '0', label: 'script edits needed' },
+    ],
     scenes: [
       {
         id: 'ploop',
@@ -282,24 +238,17 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         ],
       },
     ],
-    rows: [
-      { label: 'Arithmetic loop (100k)', sub: 'POSIX integer math', osh: 2.4, oshStr: '2.40 ms', nat: 94.6, natStr: '94.6 ms', delta: '39x faster' },
-      { label: 'Function calls (50k)', sub: 'POSIX call loop', osh: 2.33, oshStr: '2.33 ms', nat: 69.3, natStr: '69.3 ms', delta: '30x faster' },
-      { label: 'Subshells (2,000x)', sub: 'Command substitution', osh: 19.2, oshStr: '19.2 ms', nat: 371.7, natStr: '371.7 ms', delta: '19x faster' },
-    ],
-    eco: [
-      { name: '#!/bin/sh scripts', detail: 'Selected automatically from argv[0]' },
-      { name: 'Build and CI hooks', detail: 'Faster shell loops with zero edits' },
-      { name: 'Single binary', detail: 'Shared install with zsh, bash, and dash' },
-    ],
   },
   dash: {
     id: 'dash',
     rcFile: '#!/bin/dash',
     symlink: '/usr/local/bin/dash',
-    benchTitle: 'dash measurements',
-    benchSub: 'Warm runs of osh dash against dash on identical POSIX workloads.',
     defaultScene: 'ploop',
+    stageStats: [
+      { val: '39x', label: 'arithmetic loops' },
+      { val: '30x', label: 'function calls' },
+      { val: '0', label: 'script edits needed' },
+    ],
     scenes: [
       {
         id: 'ploop',
@@ -346,16 +295,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
           'run_hook "ready"',
         ],
       },
-    ],
-    rows: [
-      { label: 'Arithmetic loop (100k)', sub: 'POSIX integer math', osh: 2.4, oshStr: '2.40 ms', nat: 94.6, natStr: '94.6 ms', delta: '39x faster' },
-      { label: 'Function calls (50k)', sub: 'POSIX call loop', osh: 2.33, oshStr: '2.33 ms', nat: 69.3, natStr: '69.3 ms', delta: '30x faster' },
-      { label: 'Subshells (2,000x)', sub: 'Command substitution', osh: 19.2, oshStr: '19.2 ms', nat: 371.7, natStr: '371.7 ms', delta: '19x faster' },
-    ],
-    eco: [
-      { name: '#!/bin/dash scripts', detail: 'Selected automatically from argv[0]' },
-      { name: 'Build and CI hooks', detail: 'Faster shell loops with zero edits' },
-      { name: 'Single binary', detail: 'Shared install with zsh, bash, and sh' },
     ],
   },
 };
