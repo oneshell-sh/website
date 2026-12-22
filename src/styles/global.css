@@ -105,6 +105,12 @@ samp {
   border-block: 1px solid var(--border);
 }
 
+.paper-grid {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
 .section-stage {
   background-color: var(--stage-bg);
   color: var(--stage-ink);

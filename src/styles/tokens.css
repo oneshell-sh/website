@@ -6,6 +6,8 @@
   --bg-elevated: #FFFFFF;
   --border: #D6D6CE;
   --border-strong: #111214;
+  --dot-grid: rgba(17, 18, 20, 0.085);
+  --card-shadow: 0 1px 0 #DFDFD6;
 
   /* Ink */
   --ink-primary: #111214;

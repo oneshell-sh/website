@@ -21,6 +21,7 @@ function walk(dir, out = []) {
 // 1. Required dist artifacts
 const requiredDist = [
   'index.html',
+  'benchmarks/index.html',
   'docs/index.html',
   '404.html',
   'install.sh',

@@ -8,7 +8,7 @@ const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 const serializedData = JSON.stringify(SHELL_DATA);
 ---
 
-<section class="hero">
+<section class="hero paper-grid">
   <div class="container">
     <h1 class="hero-title">Change your shell. Change <strong>nothing</strong> else.</h1>
 
@@ -154,6 +154,7 @@ done {initialScene.output}</pre>
     gap: 0.75rem;
     border: 1px solid var(--border-strong);
     background-color: var(--bg-paper);
+    box-shadow: var(--card-shadow);
     padding: 0.35rem 0.35rem 0.35rem 0.85rem;
     max-width: 100%;
     scroll-margin-top: calc(var(--header-h) + 1rem);
@@ -194,6 +195,7 @@ done {initialScene.output}</pre>
     margin-top: clamp(1.35rem, 2.8vw, 2rem);
     border: 1px solid var(--border-strong);
     background-color: var(--bg-paper);
+    box-shadow: var(--card-shadow);
   }
 
   .shell-rail {

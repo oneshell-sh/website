@@ -23,6 +23,7 @@ export const SITE = {
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
+  { label: 'Benchmarks', href: '/benchmarks' },
   { label: 'Docs', href: '/docs' },
 ];
 
@@ -30,7 +31,7 @@ export const FOOTER_COLUMNS = [
   {
     heading: 'Product',
     links: [
-      { label: 'Benchmarks', href: '/#benchmarks' },
+      { label: 'Benchmarks', href: '/benchmarks' },
       { label: 'Install osh', href: '/#install' },
     ],
   },
