@@ -1,3 +1,12 @@
+import {
+  getComputeGroup,
+  getPluginRow,
+  parseMs,
+  shortSpeedup,
+  type BenchGroup,
+  type PluginBenchRow,
+} from './benchmarks';
+
 export interface BenchMiniBar {
   label: string;
   oshPct: number;
@@ -5,7 +14,6 @@ export interface BenchMiniBar {
 }
 
 export interface BenchSummaryCard {
-  id: string;
   title: string;
   tag: string;
   question: string;
@@ -21,71 +29,107 @@ export interface BenchSummaryCard {
   bars: readonly BenchMiniBar[];
 }
 
+function pctFromMs(oshMs: number, nativeMs: number): number {
+  if (nativeMs <= 0) return 100;
+  return Number(((oshMs / nativeMs) * 100).toFixed(2));
+}
+
+function barFromGroup(label: string, group: BenchGroup): BenchMiniBar {
+  return {
+    label,
+    oshPct: pctFromMs(group.oshMs, group.nativeMs),
+    speedLabel: shortSpeedup(group.speedup),
+  };
+}
+
+function barFromPlugin(label: string, row: PluginBenchRow): BenchMiniBar {
+  return {
+    label,
+    oshPct: pctFromMs(parseMs(row.oshWarm), parseMs(row.nativeMs)),
+    speedLabel: shortSpeedup(row.delta),
+  };
+}
+
+const zshCalls = getComputeGroup('zsh', 0);
+const zshLoop = getComputeGroup('zsh', 1);
+const bashLoop = getComputeGroup('bash', 0);
+const bashSub = getComputeGroup('bash', 2);
+const dashLoop = getComputeGroup('posix', 0);
+
+const zshSyntaxLive = getPluginRow('zsh-syntax-highlighting', '100 live highlights');
+const zshAutoLive = getPluginRow('zsh-autosuggestions', '200 live lookups');
+const fastSyntaxLoad = getPluginRow('fast-syntax-highlighting', 'Source load');
+const zshSyntaxLoad = getPluginRow('zsh-syntax-highlighting', 'Source load');
+const p10kLoad = getPluginRow('Powerlevel10k', 'Source load');
+
+const ombDefault = getPluginRow('Oh My Bash (default)', 'font theme');
+const omzFour = getPluginRow('Oh My Zsh (4 plugins)', 'git, autosuggest');
+const bashComp = getPluginRow('bash-completion', 'Source load');
+const omzP10k = getPluginRow('OMZ + P10k + 3 plugins', 'Startup');
+const compinitC = getPluginRow('compinit -C', 'Warm dump');
+
 export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
   {
-    id: 'compute',
     title: 'Script compute',
     tag: 'zsh / bash / dash',
     question: 'How fast are hot loops, calls, and subshells?',
-    oshValue: '2.92 ms',
+    oshValue: zshCalls.oshDisplay,
     oshCaption: 'osh zsh, 50k calls',
-    badge: '118x faster',
-    nativeValue: '344.2 ms',
-    nativeCaption: 'zsh 5.9.2',
+    badge: zshCalls.speedup,
+    nativeValue: zshCalls.nativeDisplay,
+    nativeCaption: zshCalls.nativeLabel,
     summary: '19x to 118x faster across all 9 compute workloads in Zsh, Bash, and POSIX.',
     meta: '3 dialects · 9 workloads',
     href: '#compute',
     linkLabel: 'See compute',
     bars: [
-      { label: 'zsh 50k calls', oshPct: 0.85, speedLabel: '118x' },
-      { label: 'bash 200k loop', oshPct: 0.99, speedLabel: '100x' },
-      { label: 'zsh 200k loop', oshPct: 1.7, speedLabel: '59x' },
-      { label: 'bash subshells', oshPct: 2.37, speedLabel: '42x' },
-      { label: 'dash 100k loop', oshPct: 2.54, speedLabel: '39x' },
+      barFromGroup('zsh 50k calls', zshCalls),
+      barFromGroup('bash 200k loop', bashLoop),
+      barFromGroup('zsh 200k loop', zshLoop),
+      barFromGroup('bash subshells', bashSub),
+      barFromGroup('dash 100k loop', dashLoop),
     ],
   },
   {
-    id: 'plugins',
     title: 'Interactive plugins',
     tag: 'osh zsh vs zsh 5.9.2',
     question: 'How fast do unmodified Zsh plugins respond and load?',
-    oshValue: '116.9 ms',
+    oshValue: zshSyntaxLive.oshWarm,
     oshCaption: '100 live highlights',
-    badge: '2.04x faster',
-    nativeValue: '238.4 ms',
-    nativeCaption: 'zsh 5.9.2',
+    badge: zshSyntaxLive.delta,
+    nativeValue: zshSyntaxLive.nativeMs,
+    nativeCaption: zshSyntaxLive.nativeShell,
     summary: 'Faster on every tested Zsh plugin, including 2.04x on live syntax highlighting.',
     meta: '6 Zsh plugin workloads',
     href: '#plugins',
     linkLabel: 'See plugins',
     bars: [
-      { label: 'syntax-hl (live)', oshPct: 49.0, speedLabel: '2.04x' },
-      { label: 'autosuggest (live)', oshPct: 58.8, speedLabel: '1.70x' },
-      { label: 'fast-syntax-hl', oshPct: 72.9, speedLabel: '27%' },
-      { label: 'syntax-hl (load)', oshPct: 73.9, speedLabel: '26%' },
-      { label: 'Powerlevel10k', oshPct: 93.9, speedLabel: '6%' },
+      barFromPlugin('syntax-hl (live)', zshSyntaxLive),
+      barFromPlugin('autosuggest (live)', zshAutoLive),
+      barFromPlugin('fast-syntax-hl', fastSyntaxLoad),
+      barFromPlugin('syntax-hl (load)', zshSyntaxLoad),
+      barFromPlugin('Powerlevel10k', p10kLoad),
     ],
   },
   {
-    id: 'startup',
     title: 'Frameworks & startup',
     tag: 'osh vs zsh / bash',
     question: 'How much faster do full setups and completions load?',
-    oshValue: '25.8 ms',
+    oshValue: ombDefault.oshWarm,
     oshCaption: 'Oh My Bash default',
-    badge: '28% faster',
-    nativeValue: '35.8 ms',
-    nativeCaption: 'bash 5.3.20',
+    badge: ombDefault.delta,
+    nativeValue: ombDefault.nativeMs,
+    nativeCaption: ombDefault.nativeShell,
     summary: '13% to 28% faster warm startup across Oh My Bash, Oh My Zsh, and completions.',
     meta: '8 startup workloads',
     href: '#plugins',
     linkLabel: 'See startup',
     bars: [
-      { label: 'Oh My Bash', oshPct: 72.1, speedLabel: '28%' },
-      { label: 'Oh My Zsh (4)', oshPct: 78.9, speedLabel: '21%' },
-      { label: 'bash-completion', oshPct: 79.6, speedLabel: '20%' },
-      { label: 'OMZ + P10k', oshPct: 84.8, speedLabel: '15%' },
-      { label: 'compinit -C', oshPct: 85.4, speedLabel: '15%' },
+      barFromPlugin('Oh My Bash', ombDefault),
+      barFromPlugin('Oh My Zsh (4)', omzFour),
+      barFromPlugin('bash-completion', bashComp),
+      barFromPlugin('OMZ + P10k', omzP10k),
+      barFromPlugin('compinit -C', compinitC),
     ],
   },
 ];

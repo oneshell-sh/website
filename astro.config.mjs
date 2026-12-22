@@ -4,9 +4,14 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://oneshell.sh',
   output: 'static',
-  trailingSlash: 'ignore',
+  trailingSlash: 'never',
   integrations: [sitemap()],
   build: {
     inlineStylesheets: 'auto',
+  },
+  vite: {
+    build: {
+      assetsInlineLimit: 0,
+    },
   },
 });

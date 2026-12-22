@@ -1,20 +1,21 @@
 # OneShell (osh)
 
-> Change your shell. Change nothing else. Drop-in Zsh 5.9.3, GNU Bash 5.3, and POSIX sh in one 12 MB binary.
+> Keep your dotfiles. Lose the lag. One fast, drop-in binary for Zsh 5.9.3, GNU Bash 5.3, and POSIX sh/dash.
 
 ## Release
 - Version: 0.1.0 (tag v0.1.0)
+- Prebuilt assets in v0.1.0: x86_64-unknown-linux-gnu (Linux ARM64 and macOS Apple Silicon queued for next release; Intel macOS builds from source)
 - License: MIT OR Apache-2.0
 - Binary size: ~12 MB
 - Source and internals: https://github.com/oneshell-sh/osh
-- Installer: https://oneshell.sh/install.sh
+- Installer: https://oneshell.sh/install.sh (supports --uninstall and --dry-run)
 
 ## Benchmarks (Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
 - osh zsh vs zsh 5.9.2:
   - Function calls (50k): 2.92 ms vs 344.2 ms (118x faster)
   - Arithmetic loop (200k): 2.18 ms vs 128.2 ms (59x faster)
   - Subshells $(echo) (2,000x): 19.5 ms vs 701.6 ms (36x faster)
-- osh bash vs bash 5.3.20:
+- osh bash vs bash 5.3:
   - Arithmetic loop (200k): 2.62 ms vs 263.5 ms (100x faster)
   - Function calls (50k): 2.68 ms vs 164.4 ms (61x faster)
   - Subshells $(echo) (2,000x): 20.4 ms vs 860.7 ms (42x faster)
@@ -35,16 +36,18 @@
   - OMZ + fast-syntax-hl: osh zsh 38.4 ms vs zsh 5.9.2 45.1 ms (15% faster)
   - compinit -C (warm dump, 1,810 comps): osh zsh 5.52 ms vs zsh 5.9.2 6.46 ms (15% faster)
   - Oh My Bash (200 prompt renders): osh bash 1053.1 ms vs bash 5.3.20 1217.0 ms (13% faster)
+  - Powerlevel10k (source load): osh zsh 3.40 ms vs zsh 5.9.2 3.62 ms (6% faster)
   - zsh-autosuggestions (source load): osh zsh 2.79 ms vs zsh 5.9.2 2.88 ms (3% faster)
-  - Powerlevel10k (source load): osh zsh 3.92 ms vs zsh 5.9.2 3.57 ms (0.3 ms slower)
 
 ## Compatibility
-- Zsh 5.9.3 test suite: 1,454/1,454 pass
+- Zsh 5.9.3 differential suite (main): 1,454/1,454 pass (v0.1.0 release verified 1,443/1,443 on Zsh 5.9.2)
+- Upstream Test/ztst.zsh runner (65 files): 59 pass, 1 skip (P01privileged), 1 known gap (A05execution), 4 xpass_only files
 - GNU Bash 5.3 official suite: 86/86 pass
 - 26 standard Zsh modules built in
 - Interactive PTY verified tools: Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, tmux
-- Management commands: osh doctor, osh cache status, osh cache clear (OSH_TERM_INTEGRATION=0 disables terminal sync frames and prompt markers)
+- Management commands (main / next release): osh doctor, osh cache status, osh cache clear (OSH_TERM_INTEGRATION=0 disables terminal sync frames and prompt markers)
 
 ## Pages
 - https://oneshell.sh/
+- https://oneshell.sh/benchmarks
 - https://oneshell.sh/docs

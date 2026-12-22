@@ -100,21 +100,10 @@ samp {
   padding-block: var(--space-section);
 }
 
-.section-surface {
-  background-color: var(--bg-surface);
-  border-block: 1px solid var(--border);
-}
-
 .paper-grid {
   background-color: var(--bg-canvas);
   background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 22px 22px;
-}
-
-.section-stage {
-  background-color: var(--stage-bg);
-  color: var(--stage-ink);
-  border-block: 1px solid var(--stage-border);
 }
 
 /* Strict 3-size body typography utilities */
@@ -149,10 +138,6 @@ samp {
 
 .muted {
   color: var(--ink-muted);
-}
-
-.stage-muted {
-  color: var(--stage-muted);
 }
 
 .tabular {
@@ -208,7 +193,7 @@ samp {
   text-decoration-color: var(--accent-hover);
 }
 
-/* Connected segmented control (tablist / tab) */
+/* Connected segmented control (button group) */
 .segmented {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -246,39 +231,10 @@ samp {
   color: var(--ink-primary);
 }
 
-.segmented-tab[aria-selected='true'] {
+.segmented-tab[aria-pressed='true'] {
   background-color: var(--bg-elevated);
   color: var(--ink-primary);
   box-shadow: 0 1px 2px rgba(14, 17, 22, 0.08);
-}
-
-/* Dark variant for obsidian stage */
-.segmented-dark {
-  border-color: var(--stage-border);
-  background-color: var(--stage-bg);
-}
-
-.segmented-dark .segmented-tab {
-  color: var(--stage-muted);
-}
-
-.segmented-dark .segmented-tab:hover {
-  color: var(--stage-ink);
-}
-
-.segmented-dark .segmented-tab[aria-selected='true'] {
-  background-color: var(--stage-surface);
-  color: var(--stage-ink);
-  box-shadow: inset 0 0 0 1px var(--stage-border-strong);
-}
-
-/* Section header stack (no eyebrows, direct h2) */
-.section-head {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  max-width: 68ch;
-  margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 
 /* Copy control */
@@ -393,12 +349,6 @@ samp {
   border-radius: 4px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border);
-}
-
-.section-stage :not(pre) > code {
-  background-color: var(--stage-surface);
-  border-color: var(--stage-border);
-  color: var(--stage-ink);
 }
 
 /* Subtle panel reveal */

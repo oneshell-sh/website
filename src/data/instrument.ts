@@ -1,10 +1,13 @@
-export type ShellId = 'zsh' | 'bash' | 'sh' | 'dash';
+import { getComputeGroup, getPluginRow, parseMs, shortSpeedup } from './benchmarks';
+
+export type ShellId = 'zsh' | 'bash' | 'dash';
 
 export interface RaceScene {
   id: string;
   label: string;
   ratio: string;
   delta: string;
+  meta: string;
   leftName: string;
   rightName: string;
   leftMs: number;
@@ -19,7 +22,19 @@ export interface ShellInstrumentData {
   scenes: readonly RaceScene[];
 }
 
-export const SHELL_ORDER: readonly ShellId[] = ['zsh', 'bash', 'sh', 'dash'];
+export const SHELL_ORDER: readonly ShellId[] = ['zsh', 'bash', 'dash'];
+
+const zshCalls = getComputeGroup('zsh', 0);
+const zshSyntaxLive = getPluginRow('zsh-syntax-highlighting', '100 live highlights');
+const omzFour = getPluginRow('Oh My Zsh (4 plugins)', 'git, autosuggest');
+
+const bashLoop = getComputeGroup('bash', 0);
+const ombDefault = getPluginRow('Oh My Bash (default)', 'font theme');
+const bashComp = getPluginRow('bash-completion', 'Source load');
+
+const dashLoop = getComputeGroup('posix', 0);
+const dashCalls = getComputeGroup('posix', 1);
+const dashSub = getComputeGroup('posix', 2);
 
 export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
   zsh: {
@@ -30,34 +45,37 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'calls50k',
         label: '50k Calls',
-        ratio: '118x',
-        delta: 'faster than zsh 5.9.2',
-        leftName: 'zsh 5.9.2',
-        rightName: 'osh zsh',
-        leftMs: 344.2,
-        rightMs: 2.92,
+        ratio: shortSpeedup(zshCalls.speedup),
+        delta: `faster than ${zshCalls.nativeLabel}`,
+        meta: 'identical stdout · warm',
+        leftName: zshCalls.nativeLabel,
+        rightName: zshCalls.oshLabel,
+        leftMs: parseMs(zshCalls.nativeDisplay),
+        rightMs: parseMs(zshCalls.oshDisplay),
         output: '1250975000',
       },
       {
         id: 'highlight',
         label: 'Live Highlight',
-        ratio: '2.04x',
-        delta: 'faster than zsh 5.9.2',
-        leftName: 'zsh 5.9.2',
+        ratio: shortSpeedup(zshSyntaxLive.delta),
+        delta: `faster than ${zshSyntaxLive.nativeShell}`,
+        meta: 'unmodified plugin · warm',
+        leftName: zshSyntaxLive.nativeShell,
         rightName: 'osh zsh',
-        leftMs: 238.4,
-        rightMs: 116.9,
+        leftMs: parseMs(zshSyntaxLive.nativeMs),
+        rightMs: parseMs(zshSyntaxLive.oshWarm),
         output: '100 redraws',
       },
       {
         id: 'omz',
         label: 'Oh My Zsh',
-        ratio: '21%',
-        delta: 'faster than zsh 5.9.2',
-        leftName: 'zsh 5.9.2',
+        ratio: shortSpeedup(omzFour.delta),
+        delta: `faster than ${omzFour.nativeShell}`,
+        meta: 'warm startup · default JIT',
+        leftName: omzFour.nativeShell,
         rightName: 'osh zsh',
-        leftMs: 51.2,
-        rightMs: 40.4,
+        leftMs: parseMs(omzFour.nativeMs),
+        rightMs: parseMs(omzFour.oshWarm),
         output: 'prompt ready',
       },
     ],
@@ -70,75 +88,38 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'loop200k',
         label: '200k Loop',
-        ratio: '100x',
-        delta: 'faster than bash 5.3',
-        leftName: 'bash 5.3',
-        rightName: 'osh bash',
-        leftMs: 263.5,
-        rightMs: 2.62,
-        output: '200000 iters',
+        ratio: shortSpeedup(bashLoop.speedup),
+        delta: `faster than ${bashLoop.nativeLabel}`,
+        meta: 'identical stdout · warm',
+        leftName: bashLoop.nativeLabel,
+        rightName: bashLoop.oshLabel,
+        leftMs: parseMs(bashLoop.nativeDisplay),
+        rightMs: parseMs(bashLoop.oshDisplay),
+        output: '61320287008',
       },
       {
         id: 'omb',
         label: 'Oh My Bash',
-        ratio: '28%',
-        delta: 'faster than bash 5.3',
-        leftName: 'bash 5.3.20',
+        ratio: shortSpeedup(ombDefault.delta),
+        delta: `faster than ${ombDefault.nativeShell}`,
+        meta: 'warm startup · default JIT',
+        leftName: ombDefault.nativeShell,
         rightName: 'osh bash',
-        leftMs: 35.8,
-        rightMs: 25.8,
+        leftMs: parseMs(ombDefault.nativeMs),
+        rightMs: parseMs(ombDefault.oshWarm),
         output: 'prompt ready',
       },
       {
         id: 'bcomp',
         label: 'Completions',
-        ratio: '20%',
-        delta: 'faster than bash 5.3',
-        leftName: 'bash 5.3.20',
+        ratio: shortSpeedup(bashComp.delta),
+        delta: `faster than ${bashComp.nativeShell}`,
+        meta: 'warm startup · default JIT',
+        leftName: bashComp.nativeShell,
         rightName: 'osh bash',
-        leftMs: 9.8,
-        rightMs: 7.8,
+        leftMs: parseMs(bashComp.nativeMs),
+        rightMs: parseMs(bashComp.oshWarm),
         output: 'loaded',
-      },
-    ],
-  },
-  sh: {
-    id: 'sh',
-    shellLabel: 'osh sh',
-    defaultScene: 'ploop',
-    scenes: [
-      {
-        id: 'ploop',
-        label: '100k Loop',
-        ratio: '39x',
-        delta: 'faster than dash',
-        leftName: 'dash',
-        rightName: 'osh sh',
-        leftMs: 94.6,
-        rightMs: 2.4,
-        output: '4999950000',
-      },
-      {
-        id: 'pcalls',
-        label: '50k Calls',
-        ratio: '30x',
-        delta: 'faster than dash',
-        leftName: 'dash',
-        rightName: 'osh sh',
-        leftMs: 69.3,
-        rightMs: 2.33,
-        output: '50000 calls',
-      },
-      {
-        id: 'psub',
-        label: 'Subshells',
-        ratio: '19x',
-        delta: 'faster than dash',
-        leftName: 'dash',
-        rightName: 'osh sh',
-        leftMs: 371.7,
-        rightMs: 19.2,
-        output: '2000 subshells',
       },
     ],
   },
@@ -150,34 +131,37 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'ploop',
         label: '100k Loop',
-        ratio: '39x',
-        delta: 'faster than dash',
-        leftName: 'dash',
-        rightName: 'osh dash',
-        leftMs: 94.6,
-        rightMs: 2.4,
-        output: '4999950000',
+        ratio: shortSpeedup(dashLoop.speedup),
+        delta: `faster than ${dashLoop.nativeLabel}`,
+        meta: 'identical stdout · warm',
+        leftName: dashLoop.nativeLabel,
+        rightName: dashLoop.oshLabel,
+        leftMs: parseMs(dashLoop.nativeDisplay),
+        rightMs: parseMs(dashLoop.oshDisplay),
+        output: '15329963792',
       },
       {
         id: 'pcalls',
         label: '50k Calls',
-        ratio: '30x',
-        delta: 'faster than dash',
-        leftName: 'dash',
-        rightName: 'osh dash',
-        leftMs: 69.3,
-        rightMs: 2.33,
+        ratio: shortSpeedup(dashCalls.speedup),
+        delta: `faster than ${dashCalls.nativeLabel}`,
+        meta: 'identical stdout · warm',
+        leftName: dashCalls.nativeLabel,
+        rightName: dashCalls.oshLabel,
+        leftMs: parseMs(dashCalls.nativeDisplay),
+        rightMs: parseMs(dashCalls.oshDisplay),
         output: '50000 calls',
       },
       {
         id: 'psub',
         label: 'Subshells',
-        ratio: '19x',
-        delta: 'faster than dash',
-        leftName: 'dash',
-        rightName: 'osh dash',
-        leftMs: 371.7,
-        rightMs: 19.2,
+        ratio: shortSpeedup(dashSub.speedup),
+        delta: `faster than ${dashSub.nativeLabel}`,
+        meta: 'identical stdout · warm',
+        leftName: dashSub.nativeLabel,
+        rightName: dashSub.oshLabel,
+        leftMs: parseMs(dashSub.nativeDisplay),
+        rightMs: parseMs(dashSub.oshDisplay),
         output: '2000 subshells',
       },
     ],

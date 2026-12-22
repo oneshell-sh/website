@@ -13,8 +13,7 @@
 
   /* Ink */
   --ink-primary: #09090B;
-  --ink-muted: #63636E;
-  --ink-faint: #8E8E98;
+  --ink-muted: #54545E;
 
   /* Cool cobalt signal accent */
   --accent: #2563EB;
@@ -31,8 +30,6 @@
   --stage-muted: #9F9FA9;
   --syn-prompt: #60A5FA;
   --syn-ok: #34D399;
-  --syn-flag: #93C5FD;
-  --syn-dim: #7F7F89;
 
   /* Two native-first font families (zero render-blocking webfont fetches) */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;

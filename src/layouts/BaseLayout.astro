@@ -29,7 +29,10 @@ const jsonLd = {
   url: SITE.url,
   downloadUrl: SITE.releasesUrl,
   softwareVersion: SITE.version,
-  license: 'https://opensource.org/licenses/MIT',
+  license: [
+    'https://opensource.org/licenses/MIT',
+    'https://opensource.org/licenses/Apache-2.0',
+  ],
   operatingSystem: 'Linux, macOS',
   applicationCategory: 'DeveloperApplication',
   description: SITE.description,

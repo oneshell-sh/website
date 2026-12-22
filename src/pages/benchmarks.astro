@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { BENCH_SUMMARY_CARDS } from '../data/benchOverview';
-import { DIALECT_BENCH_TABS, PLUGIN_BENCH_METHOD, PLUGIN_BENCH_ROWS } from '../data/benchmarks';
+import {
+  DIALECT_BENCH_TABS,
+  PLUGIN_BENCH_METHOD,
+  PLUGIN_BENCH_ROWS,
+  parseMs,
+} from '../data/benchmarks';
 
-const computeTabs = DIALECT_BENCH_TABS.filter((tab) => tab.id !== 'plugins');
-const parseMs = (value: string) => Number.parseFloat(value) || 0;
 const shellGroup = (shell: string) => (shell.toLowerCase().startsWith('bash') ? 'bash' : 'zsh');
 const zshCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 'zsh').length;
 const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 'bash').length;
@@ -26,79 +29,82 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
       </div>
 
       <div class="overview-grid">
-        {BENCH_SUMMARY_CARDS.map((card) => (
-          <article class="summary-card">
-            <div class="card-top">
-              <h2 class="card-title">{card.title}</h2>
-              <span class="card-tag mono">{card.tag}</span>
-            </div>
-            <p class="card-question">{card.question}</p>
-
-            <div class="card-metrics">
-              <div class="metric-col">
-                <span class="metric-role mono">osh</span>
-                <strong class="metric-num osh mono tabular">{card.oshValue}</strong>
-                <span class="metric-cap">{card.oshCaption}</span>
+        {BENCH_SUMMARY_CARDS.map((card) => {
+          const chartSummary = `${card.title}: osh ${card.oshValue} vs native ${card.nativeValue}, ${card.badge}. ${card.bars.map((b) => `${b.label} ${b.speedLabel}`).join(', ')}`;
+          return (
+            <article class="summary-card">
+              <div class="card-top">
+                <h2 class="card-title">{card.title}</h2>
+                <span class="card-tag mono">{card.tag}</span>
               </div>
-              <div class="metric-badge mono">&lsaquo; {card.badge}</div>
-              <div class="metric-col metric-right">
-                <span class="metric-role mono">native</span>
-                <strong class="metric-num mono tabular">{card.nativeValue}</strong>
-                <span class="metric-cap">{card.nativeCaption}</span>
+              <p class="card-question">{card.question}</p>
+
+              <div class="card-metrics">
+                <div class="metric-col">
+                  <span class="metric-role mono">osh</span>
+                  <strong class="metric-num osh mono tabular">{card.oshValue}</strong>
+                  <span class="metric-cap">{card.oshCaption}</span>
+                </div>
+                <div class="metric-badge mono">&lsaquo; {card.badge}</div>
+                <div class="metric-col metric-right">
+                  <span class="metric-role mono">native</span>
+                  <strong class="metric-num mono tabular">{card.nativeValue}</strong>
+                  <span class="metric-cap">{card.nativeCaption}</span>
+                </div>
               </div>
-            </div>
 
-            <svg
-              class="mini-chart"
-              viewBox="0 0 340 122"
-              role="img"
-              aria-label={`${card.title} comparison bars`}
-            >
-              {card.bars.map((bar, idx) => {
-                const rowY = 16 + idx * 23;
-                const oshW = Math.max(3, (bar.oshPct / 100) * 172);
-                return (
-                  <g>
-                    <text
-                      x="0"
-                      y={rowY + 2}
-                      font-size="10.5"
-                      fill="#545861"
-                      font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
-                    >
-                      {bar.label}
-                    </text>
-                    <rect x="122" y={rowY - 6} width={oshW.toFixed(1)} height="5" rx="1" fill="#2563EB" />
-                    <rect x="122" y={rowY + 1} width="172" height="5" rx="1" fill="#D4D4D8" />
-                    <text
-                      x="340"
-                      y={rowY + 2}
-                      font-size="10.5"
-                      font-weight="600"
-                      fill="#2563EB"
-                      text-anchor="end"
-                      font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
-                    >
-                      {bar.speedLabel}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+              <svg
+                class="mini-chart"
+                viewBox="0 0 340 128"
+                role="img"
+                aria-label={chartSummary}
+              >
+                {card.bars.map((bar, idx) => {
+                  const rowY = 17 + idx * 24;
+                  const oshW = Math.max(3, (bar.oshPct / 100) * 160);
+                  return (
+                    <g>
+                      <text
+                        x="0"
+                        y={rowY + 3}
+                        font-size="11.5"
+                        fill="#54545E"
+                        font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+                      >
+                        {bar.label}
+                      </text>
+                      <rect x="134" y={rowY - 6} width={oshW.toFixed(1)} height="5" rx="1" fill="#2563EB" />
+                      <rect x="134" y={rowY + 1} width="160" height="5" rx="1" fill="#D4D4D8" />
+                      <text
+                        x="340"
+                        y={rowY + 3}
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="#2563EB"
+                        text-anchor="end"
+                        font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+                      >
+                        {bar.speedLabel}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
 
-            <div class="chart-legend mono">
-              <span><i class="swatch osh"></i>osh</span>
-              <span><i class="swatch nat"></i>native (100%)</span>
-            </div>
+              <div class="chart-legend mono">
+                <span><i class="swatch osh"></i>osh</span>
+                <span><i class="swatch nat"></i>native (100%)</span>
+              </div>
 
-            <p class="card-summary">{card.summary}</p>
+              <p class="card-summary">{card.summary}</p>
 
-            <div class="card-foot">
-              <span class="mono">{card.meta}</span>
-              <a href={card.href} class="card-link">{card.linkLabel} &rarr;</a>
-            </div>
-          </article>
-        ))}
+              <div class="card-foot">
+                <span class="mono">{card.meta}</span>
+                <a href={card.href} class="card-link">{card.linkLabel} &rarr;</a>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -113,7 +119,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
       </div>
 
       <div class="compute-grid">
-        {computeTabs.map((tab) => (
+        {DIALECT_BENCH_TABS.map((tab) => (
           <article class="compute-card">
             <div class="compute-head">
               <h3 class="compute-title">{tab.tabLabel}</h3>
@@ -164,54 +170,59 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
           <p class="band-sub">Unmodified upstream plugins and startup configurations with isolated completion caches per shell.</p>
         </div>
 
-        <div class="segmented" role="tablist" aria-label="Filter plugin benchmarks" data-plugin-filter>
-          <button role="tab" type="button" class="segmented-tab" data-filter="all" aria-selected="true">
+        <div class="segmented" role="group" aria-label="Filter plugin benchmarks" data-plugin-filter>
+          <button type="button" class="segmented-tab" data-filter="all" aria-pressed="true">
             All ({PLUGIN_BENCH_ROWS.length})
           </button>
-          <button role="tab" type="button" class="segmented-tab" data-filter="zsh" aria-selected="false">
+          <button type="button" class="segmented-tab" data-filter="zsh" aria-pressed="false">
             Zsh ({zshCount})
           </button>
-          <button role="tab" type="button" class="segmented-tab" data-filter="bash" aria-selected="false">
+          <button type="button" class="segmented-tab" data-filter="bash" aria-pressed="false">
             Bash ({bashCount})
           </button>
         </div>
       </div>
 
       <div class="ledger-card">
-        <div class="ledger-head mono" aria-hidden="true">
-          <span>Plugin &amp; workload</span>
-          <span>osh vs native</span>
-          <span class="right">osh</span>
-          <span class="right">native</span>
-          <span class="right">delta</span>
-        </div>
+        <table class="ledger-table">
+          <caption class="sr-only">Plugin, framework, and completion warm startup benchmarks</caption>
+          <thead>
+            <tr class="ledger-head mono">
+              <th scope="col">Plugin &amp; workload</th>
+              <th scope="col" aria-hidden="true">osh vs native</th>
+              <th scope="col" class="right">osh</th>
+              <th scope="col" class="right">native</th>
+              <th scope="col" class="right">delta</th>
+            </tr>
+          </thead>
 
-        <div class="ledger-body" data-plugin-rows>
-          {PLUGIN_BENCH_ROWS.map((row) => {
-            const oshVal = parseMs(row.oshWarm);
-            const natVal = parseMs(row.nativeMs);
-            const pct = natVal > 0 ? Math.max(2, (oshVal / natVal) * 100).toFixed(2) : '100';
-            const group = shellGroup(row.nativeShell);
-            return (
-              <div class="plugin-row" data-shell-group={group}>
-                <div class="plugin-meta">
-                  <strong>{row.plugin}</strong>
-                  <span>{row.workload}</span>
-                </div>
-                <div class="plugin-bars" aria-hidden="true">
-                  <div class="plugin-track"><div class="pair-fill osh" style={`width:${pct}%`}></div></div>
-                  <div class="plugin-track"><div class="pair-fill nat" style="width:100%"></div></div>
-                </div>
-                <div class="plugin-val osh mono tabular" data-label="osh">{row.oshWarm}</div>
-                <div class="plugin-val native mono tabular" data-label="native">
-                  <span>{row.nativeMs}</span>
-                  <small>{row.nativeShell}</small>
-                </div>
-                <div class="plugin-delta mono tabular">{row.delta}</div>
-              </div>
-            );
-          })}
-        </div>
+          <tbody data-plugin-rows>
+            {PLUGIN_BENCH_ROWS.map((row) => {
+              const oshVal = parseMs(row.oshWarm);
+              const natVal = parseMs(row.nativeMs);
+              const pct = natVal > 0 ? Math.max(2, (oshVal / natVal) * 100).toFixed(2) : '100';
+              const group = shellGroup(row.nativeShell);
+              return (
+                <tr class="plugin-row" data-shell-group={group}>
+                  <td class="plugin-meta">
+                    <strong>{row.plugin}</strong>
+                    <span>{row.workload}</span>
+                  </td>
+                  <td class="plugin-bars" aria-hidden="true">
+                    <div class="plugin-track"><div class="pair-fill osh" style={`width:${pct}%`}></div></div>
+                    <div class="plugin-track"><div class="pair-fill nat" style="width:100%"></div></div>
+                  </td>
+                  <td class="plugin-val osh mono tabular" data-label="osh">{row.oshWarm}</td>
+                  <td class="plugin-val native mono tabular" data-label="native">
+                    <span>{row.nativeMs}</span>
+                    <small>{row.nativeShell}</small>
+                  </td>
+                  <td class="plugin-delta mono tabular">{row.delta}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -317,6 +328,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .repro-cmd { font-size: 0.75rem; color: var(--ink-primary); background: transparent; border: 0; padding: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
 
   .ledger-card { background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--card-shadow); overflow: hidden; }
+  .ledger-table { width: 100%; border-collapse: collapse; }
   .ledger-head, .plugin-row {
     display: grid;
     grid-template-columns: minmax(220px, 1.8fr) minmax(130px, 1.15fr) 5.8rem 7.6rem 7.2rem;
@@ -324,11 +336,13 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
     gap: 1rem;
     padding: 0.8rem 1.15rem;
   }
-  .ledger-head { font-size: 0.75rem; color: var(--ink-muted); background-color: var(--bg-surface); border-bottom: 1px solid var(--border-strong); }
+  .ledger-head { font-size: 0.75rem; color: var(--ink-muted); background-color: var(--bg-surface); border-bottom: 1px solid var(--border-strong); text-align: left; }
+  .ledger-head th { font-weight: 500; padding: 0; }
   .ledger-head .right, .plugin-val, .plugin-delta { text-align: right; }
   .plugin-row { border-bottom: 1px solid var(--border); }
   .plugin-row:last-child { border-bottom: 0; }
   .plugin-row.is-hidden { display: none; }
+  .plugin-row td { padding: 0; }
   .plugin-meta strong { display: block; font-size: var(--text-body); font-weight: 650; color: var(--ink-primary); }
   .plugin-meta span { display: block; font-size: var(--text-sm); color: var(--ink-muted); margin-top: 0.1rem; }
   .plugin-val { font-size: var(--text-sm); color: var(--ink-muted); }
@@ -350,7 +364,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   }
 
   @media (max-width: 780px) {
-    .ledger-head { display: none; }
+    .ledger-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
     .plugin-row { grid-template-columns: 1fr 1fr; gap: 0.55rem 0.75rem; padding: 0.9rem 1rem; }
     .plugin-meta, .plugin-bars, .plugin-delta { grid-column: 1 / -1; text-align: left; }
     .plugin-val { text-align: left; }
@@ -369,7 +383,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 
     const applyFilter = (target: string) => {
       buttons.forEach((btn) => {
-        btn.setAttribute('aria-selected', String(btn.dataset.filter === target));
+        btn.setAttribute('aria-pressed', String(btn.dataset.filter === target));
       });
       rows.forEach((row) => {
         const match = target === 'all' || row.dataset.shellGroup === target;

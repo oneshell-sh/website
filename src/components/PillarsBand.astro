@@ -1,14 +1,41 @@
 ---
+import {
+  TOTAL_BENCHMARKS,
+  getComputeGroup,
+  getPluginRow,
+  parseMs,
+  shortSpeedup,
+} from '../data/benchmarks';
+
+const zshSub = getComputeGroup('zsh', 2);
+const zshAutoLive = getPluginRow('zsh-autosuggestions', '200 live lookups');
+const ombDefault = getPluginRow('Oh My Bash (default)', 'font theme');
+
+const pct = (oshMs: number, nativeMs: number) =>
+  Number(((oshMs / nativeMs) * 100).toFixed(1));
+
 const PERF_MINI = [
-  { label: 'Subshells (2,000x)', delta: '36x', oshPct: 2.8 },
-  { label: 'zsh-autosuggestions', delta: '1.70x', oshPct: 58.8 },
-  { label: 'Oh My Bash startup', delta: '28%', oshPct: 72.1 },
+  {
+    label: 'Subshells (2,000x)',
+    delta: shortSpeedup(zshSub.speedup),
+    oshPct: pct(zshSub.oshMs, zshSub.nativeMs),
+  },
+  {
+    label: 'zsh-autosuggestions',
+    delta: shortSpeedup(zshAutoLive.delta),
+    oshPct: pct(parseMs(zshAutoLive.oshWarm), parseMs(zshAutoLive.nativeMs)),
+  },
+  {
+    label: 'Oh My Bash startup',
+    delta: shortSpeedup(ombDefault.delta),
+    oshPct: pct(parseMs(ombDefault.oshWarm), parseMs(ombDefault.nativeMs)),
+  },
 ] as const;
 
 const UX_ITEMS = [
   { title: 'Zero-flicker redraws', desc: 'Synchronized frame updates on rapid typing and completion menus.' },
   { title: 'Native multiline input', desc: 'Shift+Enter or Alt+Enter inserts a literal newline cleanly.' },
-  { title: 'Prompt marks & osh doctor', desc: 'Jump between commands and inspect symlinks or cache health.' },
+  { title: 'Prompt marks & osh doctor', desc: 'Jump between commands and inspect symlinks or cache health (main).' },
 ] as const;
 
 const COMPAT_TOOLS = [
@@ -32,7 +59,7 @@ const COMPAT_TOOLS = [
         <span class="pillar-label mono">Performance</span>
         <h2 class="pillar-title">Faster across every workload</h2>
         <p class="pillar-desc">
-          Faster cold and warm execution across scripts, interactive plugins, and framework startups.
+          Faster warm execution across scripts, interactive plugins, and framework startups.
         </p>
 
         <div class="mini-bars">
@@ -50,7 +77,7 @@ const COMPAT_TOOLS = [
           ))}
         </div>
 
-        <a href="/benchmarks" class="pillar-link">All 23 benchmarks &rarr;</a>
+        <a href="/benchmarks" class="pillar-link">All {TOTAL_BENCHMARKS} benchmarks &rarr;</a>
       </article>
 
       <article class="pillar-card">

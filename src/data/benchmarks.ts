@@ -10,7 +10,7 @@ export interface BenchGroup {
 }
 
 export interface DialectBenchTab {
-  id: string;
+  id: 'zsh' | 'bash' | 'posix';
   tabLabel: string;
   comparison: string;
   groups: readonly BenchGroup[];
@@ -262,63 +262,34 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
     reproduceCmd:
       's=0; i=0; while [ "$i" -lt 100000 ]; do s=$(( s + ((i * 3) ^ (i >> 1)) )); i=$(( i + 1 )); done; echo "$s"',
   },
-  {
-    id: 'plugins',
-    tabLabel: 'Plugins',
-    comparison: 'osh vs native shell',
-    groups: [
-      {
-        label: 'zsh-syntax-highlighting (100x)',
-        speedup: '2.04x faster',
-        oshLabel: 'osh zsh',
-        oshMs: 116.92,
-        oshDisplay: '116.9 ms',
-        nativeLabel: 'zsh 5.9.2',
-        nativeMs: 238.41,
-        nativeDisplay: '238.4 ms',
-      },
-      {
-        label: 'zsh-autosuggestions (200x)',
-        speedup: '1.70x faster',
-        oshLabel: 'osh zsh',
-        oshMs: 6.41,
-        oshDisplay: '6.41 ms',
-        nativeLabel: 'zsh 5.9.2',
-        nativeMs: 10.9,
-        nativeDisplay: '10.9 ms',
-      },
-      {
-        label: 'Oh My Bash (default)',
-        speedup: '28% faster',
-        oshLabel: 'osh bash',
-        oshMs: 25.77,
-        oshDisplay: '25.8 ms',
-        nativeLabel: 'bash 5.3',
-        nativeMs: 35.82,
-        nativeDisplay: '35.8 ms',
-      },
-      {
-        label: 'Oh My Zsh (4 plugins)',
-        speedup: '21% faster',
-        oshLabel: 'osh zsh',
-        oshMs: 40.42,
-        oshDisplay: '40.4 ms',
-        nativeLabel: 'zsh 5.9.2',
-        nativeMs: 51.25,
-        nativeDisplay: '51.2 ms',
-      },
-      {
-        label: 'OMZ + P10k + 3 plugins',
-        speedup: '15% faster',
-        oshLabel: 'osh zsh',
-        oshMs: 43.55,
-        oshDisplay: '43.5 ms',
-        nativeLabel: 'zsh 5.9.2',
-        nativeMs: 51.26,
-        nativeDisplay: '51.3 ms',
-      },
-    ],
-    reproduceCmd:
-      'source zsh-syntax-highlighting.zsh; BUFFER="git commit -m \'hello world\' && cargo test --release | rg -i pattern"; for i in {1..100}; do region_highlight=(); _zsh_highlight_highlighter_main_paint; done',
-  },
 ];
+
+export const TOTAL_BENCHMARKS =
+  DIALECT_BENCH_TABS.reduce((sum, tab) => sum + tab.groups.length, 0) + PLUGIN_BENCH_ROWS.length;
+
+export function parseMs(value: string): number {
+  return Number.parseFloat(value) || 0;
+}
+
+export function shortSpeedup(value: string): string {
+  return value.replace(/\s+faster$/i, '');
+}
+
+export function getComputeGroup(tabId: DialectBenchTab['id'], index: number): BenchGroup {
+  const tab = DIALECT_BENCH_TABS.find((item) => item.id === tabId);
+  const group = tab?.groups[index];
+  if (!group) {
+    throw new Error(`Missing benchmark group: ${tabId}[${index}]`);
+  }
+  return group;
+}
+
+export function getPluginRow(plugin: string, workloadMatch: string): PluginBenchRow {
+  const row = PLUGIN_BENCH_ROWS.find(
+    (item) => item.plugin === plugin && item.workload.includes(workloadMatch),
+  );
+  if (!row) {
+    throw new Error(`Missing plugin benchmark row: ${plugin} (${workloadMatch})`);
+  }
+  return row;
+}

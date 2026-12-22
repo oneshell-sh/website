@@ -1,3 +1,4 @@
+import { copyText } from './clipboard';
 import type { RaceScene, ShellId, ShellInstrumentData } from '../data/instrument';
 
 export function initHeroInstrument() {
@@ -20,16 +21,13 @@ export function initHeroInstrument() {
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
     const ratioSub = root.querySelector<HTMLElement>('[data-ratio-sub]');
+    const ratioMeta = root.querySelector<HTMLElement>('[data-ratio-meta]');
 
     let activeShell: ShellId = 'zsh';
     let rafId = 0;
 
     function formatMs(val: number): string {
       return val < 10 ? `${val.toFixed(2)} ms` : `${val.toFixed(1)} ms`;
-    }
-
-    function escapeHtml(s: string): string {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function renderFrame(scene: RaceScene, elapsedMs: number) {
@@ -59,12 +57,13 @@ export function initHeroInstrument() {
       const scene = data.scenes.find((s) => s.id === sceneId) ?? data.scenes[0];
 
       sceneTabs?.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
-        btn.setAttribute('aria-selected', String(btn.dataset.scene === scene.id));
+        btn.setAttribute('aria-pressed', String(btn.dataset.scene === scene.id));
       });
       if (leftName) leftName.textContent = scene.leftName;
       if (rightName) rightName.textContent = scene.rightName;
       if (ratioNum) ratioNum.textContent = scene.ratio;
       if (ratioSub) ratioSub.textContent = scene.delta;
+      if (ratioMeta) ratioMeta.textContent = scene.meta;
 
       const targetMs = scene.leftMs || 1;
       if (reduced) {
@@ -90,17 +89,21 @@ export function initHeroInstrument() {
       const data = shellData[id];
 
       root?.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
-        btn.setAttribute('aria-selected', String(btn.dataset.shellBtn === id));
+        btn.setAttribute('aria-pressed', String(btn.dataset.shellBtn === id));
       });
       if (shellTitle) shellTitle.textContent = data.shellLabel;
 
       if (sceneTabs) {
-        sceneTabs.innerHTML = data.scenes
-          .map((s) => `<button role="tab" type="button" data-scene="${s.id}" aria-selected="false">${escapeHtml(s.label)}</button>`)
-          .join('');
-        sceneTabs.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
-          btn.addEventListener('click', () => runScene(btn.dataset.scene ?? data.defaultScene));
+        const buttons = data.scenes.map((scene) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.scene = scene.id;
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = scene.label;
+          btn.addEventListener('click', () => runScene(scene.id));
+          return btn;
         });
+        sceneTabs.replaceChildren(...buttons);
       }
 
       runScene(data.defaultScene);
@@ -121,37 +124,16 @@ export function initHeroInstrument() {
     const cmd = installBar.querySelector<HTMLElement>('[data-install-cmd]');
     const btn = installBar.querySelector<HTMLButtonElement>('[data-install-copy]');
     const status = installBar.querySelector<HTMLElement>('[data-install-status]');
+    let copyTimer: number | undefined;
 
     btn?.addEventListener('click', async () => {
       const text = cmd?.textContent?.trim() ?? '';
       if (!text) return;
-      let ok = false;
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(text);
-          ok = true;
-        } catch {
-          // fallback below
-        }
-      }
-      if (!ok) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          const legacy = document as unknown as { execCommand?: (name: string) => boolean };
-          ok = legacy.execCommand?.('copy') ?? false;
-        } finally {
-          ta.remove();
-        }
-      }
+      const ok = await copyText(text);
       btn.textContent = ok ? 'Copied' : 'Failed';
       if (status) status.textContent = ok ? 'Command copied.' : 'Copy failed.';
-      window.setTimeout(() => {
+      if (copyTimer !== undefined) window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => {
         btn.textContent = 'Copy';
       }, 1500);
     });

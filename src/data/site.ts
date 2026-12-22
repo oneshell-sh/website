@@ -6,17 +6,13 @@ export interface NavItem {
 export const SITE = {
   name: 'OneShell',
   shortName: 'osh',
-  domain: 'oneshell.sh',
   url: 'https://oneshell.sh',
   version: '0.1.0',
   releaseTag: 'v0.1.0',
   license: 'MIT OR Apache-2.0',
-  rustEdition: '2024',
-  msrv: '1.88',
   binarySizeLabel: '12.0 MB',
   repoUrl: 'https://github.com/oneshell-sh/osh',
   releasesUrl: 'https://github.com/oneshell-sh/osh/releases/tag/v0.1.0',
-  installScriptUrl: 'https://oneshell.sh/install.sh',
   description:
     'Keep your dotfiles. Lose the lag. One fast, drop-in binary for Zsh, Bash, POSIX sh, and dash, up to 118x faster with existing configs and plugins.',
   ogImage: '/og-image.png',
@@ -27,54 +23,25 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Docs', href: '/docs' },
 ];
 
-export const FOOTER_COLUMNS = [
-  {
-    heading: 'Product',
-    links: [
-      { label: 'Benchmarks', href: '/benchmarks' },
-      { label: 'Install osh', href: '/#install' },
-    ],
-  },
-  {
-    heading: 'Reference',
-    links: [
-      { label: 'Documentation', href: '/docs' },
-      { label: 'Install script', href: '/install.sh' },
-    ],
-  },
-  {
-    heading: 'Source',
-    links: [
-      { label: 'oneshell-sh/osh', href: SITE.repoUrl, external: true },
-      { label: 'Release v0.1.0', href: SITE.releasesUrl, external: true },
-      { label: 'MIT OR Apache-2.0', href: '/docs#license' },
-    ],
-  },
-] as const;
-
 export const RELEASE_TARGETS = [
   {
     target: 'x86_64-unknown-linux-gnu',
     platform: 'Linux x86-64',
-    archive: 'osh-v0.1.0-x86_64-unknown-linux-gnu.tar.gz',
-    status: 'Release workflow',
+    status: 'Prebuilt in v0.1.0',
   },
   {
     target: 'aarch64-unknown-linux-gnu',
     platform: 'Linux ARM64',
-    archive: 'osh-v0.1.0-aarch64-unknown-linux-gnu.tar.gz',
-    status: 'Release workflow',
+    status: 'Next release (build from source today)',
   },
   {
     target: 'aarch64-apple-darwin',
     platform: 'macOS Apple Silicon',
-    archive: 'osh-v0.1.0-aarch64-apple-darwin.tar.gz',
-    status: 'Release workflow',
+    status: 'Next release (build from source today)',
   },
   {
     target: 'x86_64-apple-darwin',
     platform: 'macOS Intel',
-    archive: 'osh-v0.1.0-x86_64-apple-darwin.tar.gz',
-    status: 'Detected by install.sh',
+    status: 'Build from source',
   },
 ] as const;

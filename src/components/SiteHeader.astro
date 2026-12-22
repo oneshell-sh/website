@@ -176,6 +176,9 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
     .desktop-nav, .repo-link, .header-install { display: none; }
     .menu-toggle { display: inline-flex; }
   }
+  @media (min-width: 761px) {
+    .mobile-nav { display: none; }
+  }
   @media (max-width: 359px) {
     .version-pill { display: none; }
   }
@@ -214,6 +217,13 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
       if (event.key === 'Escape' && !mobileNav.hidden) {
         closeMenu();
         toggle.focus();
+      }
+    });
+
+    const desktopQuery = window.matchMedia('(min-width: 761px)');
+    desktopQuery.addEventListener('change', (event) => {
+      if (event.matches && !mobileNav.hidden) {
+        closeMenu();
       }
     });
   }

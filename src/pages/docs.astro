@@ -14,16 +14,17 @@ const tocItems = [
 const installFlags = [
   { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.0.' },
   { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
-  { flag: '--shims-dir <dir>', def: '~/.local/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, dash, and ksh symlinks.' },
+  { flag: '--shims-dir <dir>', def: '~/.local/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks.' },
   { flag: '--no-shims', def: 'Off', detail: 'Installs only the osh binary and skips symlink creation.' },
-  { flag: '--dry-run', def: 'Off', detail: 'Prints the resolved target triple, archive name, and paths without downloading.' },
-  { flag: 'GITHUB_TOKEN / GH_TOKEN / gh', def: 'Unset', detail: 'Authenticates downloads from private repositories.' },
+  { flag: '--dry-run', def: 'Off', detail: 'Prints planned actions without network requests or filesystem writes.' },
+  { flag: '--uninstall', def: 'Off', detail: 'Removes the osh binary and matching shims pointing to osh.' },
+  { flag: 'GITHUB_TOKEN / GH_TOKEN / gh', def: 'Unset', detail: 'Uses authenticated gh or a token to raise API limits or access private releases.' },
 ] as const;
 
 const dispatchCommands = [
   { cmd: 'osh --version', detail: 'Prints the osh version and compiled dialect list.' },
   { cmd: 'osh --help', detail: 'Shows CLI flags, applet names, and usage summary.' },
-  { cmd: 'osh zsh [args]', detail: 'Invokes the Zsh 5.9.3 primary dialect explicitly.' },
+  { cmd: 'osh zsh [args]', detail: 'Invokes the Zsh primary dialect explicitly (5.9.3 on main, 5.9.2 in v0.1.0).' },
   { cmd: 'osh bash [args]', detail: 'Invokes the GNU Bash 5.3 dialect explicitly.' },
   { cmd: 'osh sh [args]', detail: 'Runs POSIX compatibility mode through Zsh emulation.' },
   { cmd: 'osh dash [args]', detail: 'Runs strict POSIX sh without Zsh or Bash extensions.' },
@@ -31,9 +32,9 @@ const dispatchCommands = [
   { cmd: 'OSH_NO_JIT=1', detail: 'Environment variable equivalent to --no-jit for subprocesses and scripts.' },
   { cmd: 'osh shims-dir', detail: 'Prints the active shims directory (overridable with OSH_SHIMS_DIR).' },
   { cmd: 'osh install-shims [dir]', detail: 'Creates multicall symlinks in dir or the default shims directory.' },
-  { cmd: 'osh doctor', detail: 'Checks binary path, shims, PATH order, cache status, and terminal settings.' },
-  { cmd: 'osh cache [status|clear]', detail: 'Inspects or clears cached startup artifacts safely.' },
-  { cmd: 'OSH_TERM_INTEGRATION=0', detail: 'Disables automatic terminal sync frames and prompt markers.' },
+  { cmd: 'osh doctor', detail: 'Checks binary path, shims, PATH order, cache status, and terminal settings (main / next release).' },
+  { cmd: 'osh cache [status|clear]', detail: 'Inspects or clears cached startup artifacts safely (main / next release).' },
+  { cmd: 'OSH_TERM_INTEGRATION=0', detail: 'Disables automatic terminal sync frames and prompt markers (main / next release).' },
 ] as const;
 
 const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
@@ -44,7 +45,8 @@ const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
   ui: 'Interface',
 };
 
-const releaseCmd = `curl -fsSL https://oneshell.sh/install.sh | bash -s -- --version ${SITE.releaseTag}`;
+const releaseCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
+const uninstallCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --uninstall';
 const sourceCmd = `git clone ${SITE.repoUrl}.git\ncd osh\nscripts/install-local.sh`;
 const activateCmd = `export PATH="$HOME/.local/libexec/osh:$PATH"`;
 const multicallCmd = [
@@ -70,13 +72,13 @@ const multicallCmd = [
     <header class="docs-header">
       <h1 class="page-title">Documentation</h1>
       <p class="type-body muted">
-        Install commands, multicall dispatch flags, and compatibility tables for {SITE.shortName} {SITE.releaseTag}.
+        Install commands, multicall dispatch flags, and compatibility tables for {SITE.shortName} ({SITE.releaseTag} release and <code>main</code>).
       </p>
     </header>
 
     <div class="docs-layout">
       <aside class="docs-sidebar" aria-label="On this page">
-        <nav class="docs-toc" data-docs-toc>
+        <nav class="docs-toc">
           <p class="toc-title type-sm muted">On this page</p>
           <ul class="toc-list">
             {tocItems.map((item, index) => (
@@ -95,10 +97,12 @@ const multicallCmd = [
       </aside>
 
       <article class="docs-content">
+        <span class="sr-only" aria-live="polite" data-docs-copy-status></span>
+
         <section id="install" class="docs-section">
           <h2 class="type-heading">Install osh</h2>
           <p class="type-body">
-            Install the prebuilt {SITE.releaseTag} release binary with the hosted installer script. The script verifies checksums against <code>SHA256SUMS</code> and writes multicall symlinks without touching <code>/bin</code>.
+            Install the latest prebuilt release binary with the hosted installer script. The script verifies checksums against <code>SHA256SUMS</code>, runs a <code>--version</code> check before replacing any existing binary, and writes multicall symlinks without touching <code>/bin</code>. Release <code>{SITE.releaseTag}</code> currently ships Linux x86-64 prebuilt binaries; Linux ARM64, macOS Apple Silicon, and newer features marked <code>main</code> are queued for the next release.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -151,12 +155,24 @@ const multicallCmd = [
             </div>
             <pre><code id="cmd-source">{sourceCmd}</code></pre>
           </div>
+
+          <h3 class="type-subheading">Uninstall</h3>
+          <p class="type-body">
+            Run the installer with <code>--uninstall</code> to delete <code>~/.local/bin/osh</code> and symlinks in <code>~/.local/libexec/osh</code> pointing to <code>osh</code>, then remove the <code>PATH</code> export from your shell profile. Pass <code>--dest</code> or <code>--shims-dir</code> if you installed to custom paths.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Remove binary and shims</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-uninstall">Copy</button>
+            </div>
+            <pre><code id="cmd-uninstall">{uninstallCmd}</code></pre>
+          </div>
         </section>
 
         <section id="multicall" class="docs-section">
           <h2 class="type-heading">Multicall dispatch</h2>
           <p class="type-body">
-            Add the isolated shims directory to <code>PATH</code> to route <code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, <code>dash</code>, and <code>ksh</code> to the single {SITE.shortName} binary.
+            Add the isolated shims directory to <code>PATH</code> to route <code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, and <code>dash</code> to the single {SITE.shortName} binary.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -195,7 +211,7 @@ const multicallCmd = [
         <section id="compatibility" class="docs-section">
           <h2 class="type-heading">Compatibility</h2>
           <p class="type-body">
-            Compatibility is measured against upstream Zsh 5.9.3 and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux.
+            Compatibility is measured against upstream Zsh 5.9.3 (<code>main</code>; <code>{SITE.releaseTag}</code> verified Zsh 5.9.2) and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux.
           </p>
           <div class="data-table-wrap">
             <table class="data-table">
@@ -366,13 +382,11 @@ const multicallCmd = [
     gap: 1.1rem;
     padding-bottom: clamp(2.25rem, 4vw, 3rem);
     border-bottom: 1px solid var(--border);
-    scroll-margin-top: calc(var(--header-h) + 24px);
   }
 
   .docs-section:last-child { padding-bottom: 0; border-bottom: 0; }
   .docs-section h3 { margin-top: 0.65rem; }
   .nowrap-cell { white-space: nowrap; }
-  .verify-list { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.65rem; }
 
   .spec-rows { margin: 0; border-block: 1px solid var(--border); }
   .spec-rows > div {
@@ -420,42 +434,20 @@ const multicallCmd = [
 </style>
 
 <script>
-  const copyText = async (text: string): Promise<boolean> => {
-    if (navigator.clipboard && window.isSecureContext) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {
-        // Fall through to legacy textarea selection copy.
-      }
-    }
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    textarea.select();
-    let ok = false;
-    try {
-      const legacyExec = (document as unknown as Record<string, (cmd: string) => boolean>).execCommand;
-      ok = typeof legacyExec === 'function' ? legacyExec.call(document, 'copy') : false;
-    } catch {
-      ok = false;
-    }
-    textarea.remove();
-    return ok;
-  };
+  import { copyText } from '../scripts/clipboard';
+
+  const copyStatus = document.querySelector<HTMLElement>('[data-docs-copy-status]');
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((btn) => {
     let timer: number | undefined;
     btn.addEventListener('click', async () => {
       const targetId = btn.dataset.copyTarget;
       const target = targetId ? document.getElementById(targetId) : null;
-      if (!target || !(await copyText(target.textContent ?? ''))) return;
-      btn.dataset.copied = 'true';
-      btn.textContent = 'Copied';
-      if (timer) window.clearTimeout(timer);
+      const ok = target ? await copyText(target.textContent ?? '') : false;
+      btn.dataset.copied = ok ? 'true' : 'false';
+      btn.textContent = ok ? 'Copied' : 'Failed';
+      if (copyStatus) copyStatus.textContent = ok ? 'Command copied.' : 'Copy failed.';
+      if (timer !== undefined) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         btn.dataset.copied = 'false';
         btn.textContent = 'Copy';
@@ -479,6 +471,12 @@ const multicallCmd = [
     };
 
     const syncToc = () => {
+      const atBottom =
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setActiveToc(sections[sections.length - 1].id);
+        return;
+      }
       const threshold = Math.min(260, Math.round(window.innerHeight * 0.3));
       let activeId = sections[0].id;
       for (const section of sections) {

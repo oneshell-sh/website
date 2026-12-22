@@ -18,14 +18,14 @@ export interface BashParityItem {
 
 export const SUITE_METRICS: readonly SuiteMetric[] = [
   {
-    suite: 'Zsh 5.9.3 upstream test suite',
+    suite: 'Zsh 5.9.3 differential suite',
     result: '1,454 / 1,454',
-    detail: '100.0% pass rate with 0 timeouts.',
+    detail: '100.0% differential pass rate with 0 timeouts (main; v0.1.0 verified 1,443 / 1,443 on Zsh 5.9.2).',
   },
   {
     suite: 'Upstream Test/ztst.zsh runner',
-    result: '59 pass, 1 skip',
-    detail: 'Across 65 files (1 root-only test skipped).',
+    result: '59 pass, 1 skip, 1 gap, 4 xpass',
+    detail: 'Across 65 files: 1 root-only skip (P01privileged), 1 known gap (A05execution), and 4 xpass_only files where osh passes upstream XFail cases.',
   },
   {
     suite: 'Live /usr/bin/zsh parity',

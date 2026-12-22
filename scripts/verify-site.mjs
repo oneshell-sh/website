@@ -39,54 +39,114 @@ for (const rel of requiredDist) {
   }
 }
 
-// 2. Executable sanity check for dist/install.sh
+// 2. Executable sanity & lint checks for dist/install.sh
 const installScript = path.join(distDir, 'install.sh');
 if (fs.existsSync(installScript)) {
+  const scriptSrc = fs.readFileSync(installScript, 'utf8');
+  if (/^\s*[^#]*"\$\{AUTH_ARGS\[@\]\}"/m.test(scriptSrc) || /"\$\{auth_args\[@\]\}"/.test(scriptSrc) && !/\$\{auth_args\[@\]\+"/.test(scriptSrc)) {
+    errors.push('dist/install.sh contains an unguarded empty-array expansion incompatible with bash 3.2 set -u');
+  }
+  if (!scriptSrc.includes('main "$@"')) {
+    errors.push('dist/install.sh must wrap runtime logic in main() and invoke main "$@" at EOF');
+  }
+
   try {
-    const dryRun = execFileSync('bash', [installScript, '--version', 'v0.1.0', '--dry-run'], {
-      encoding: 'utf8',
-    });
-    if (!dryRun.includes('repo: oneshell-sh/osh') || !dryRun.includes('version: v0.1.0')) {
-      errors.push(`Unexpected install.sh --dry-run output:\n${dryRun}`);
-    }
+    execFileSync('bash', ['-n', installScript], { encoding: 'utf8' });
   } catch (err) {
-    errors.push(`dist/install.sh --dry-run failed: ${err.message}`);
+    errors.push(`dist/install.sh failed bash -n: ${err.message}`);
+  }
+
+  try {
+    execFileSync('shellcheck', [installScript], { encoding: 'utf8' });
+  } catch (err) {
+    if (err.code !== 'ENOENT') {
+      errors.push(`dist/install.sh failed shellcheck: ${err.stdout || err.message}`);
+    }
+  }
+
+  const dryCases = [
+    { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
+    { args: ['--version', 'v0.1.0', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.0', 'osh-v0.1.0-'] },
+    { args: ['--uninstall', '--dry-run'], expects: ['mode: uninstall (dry-run)'] },
+  ];
+
+  for (const tc of dryCases) {
+    try {
+      const out = execFileSync('bash', [installScript, ...tc.args], { encoding: 'utf8' });
+      for (const expected of tc.expects) {
+        if (!out.includes(expected)) {
+          errors.push(`install.sh ${tc.args.join(' ')} missing "${expected}":\n${out}`);
+        }
+      }
+    } catch (err) {
+      errors.push(`dist/install.sh ${tc.args.join(' ')} failed: ${err.message}`);
+    }
   }
 }
 
-// 3. Check internal links in dist/*.html
+// 3. Check internal links, anchors, CSP inline module scripts, and prose hygiene in dist/*.html
 const htmlFiles = walk(distDir).filter((f) => f.endsWith('.html'));
 const hrefRe = /(?:href|src)="([^"]+)"/g;
+const idRe = /\bid="([^"]+)"/g;
+const inlineModuleScriptRe = /<script\b(?=[^>]*\btype="module")(?![^>]*\bsrc=)[^>]*>/gi;
 
-function targetExists(rawRef) {
-  if (
-    rawRef.startsWith('http://') ||
-    rawRef.startsWith('https://') ||
-    rawRef.startsWith('mailto:') ||
-    rawRef.startsWith('data:') ||
-    rawRef.startsWith('#')
-  ) {
-    return true;
+const idsByFile = new Map();
+for (const htmlFile of htmlFiles) {
+  const html = fs.readFileSync(htmlFile, 'utf8');
+  const ids = new Set();
+  let idMatch;
+  while ((idMatch = idRe.exec(html)) !== null) {
+    ids.add(idMatch[1]);
   }
-  const clean = rawRef.split('#')[0].split('?')[0];
-  if (!clean || !clean.startsWith('/')) return true;
-  const rel = clean.slice(1);
-  if (rel === '') return fs.existsSync(path.join(distDir, 'index.html'));
+  idsByFile.set(htmlFile, ids);
+}
+
+function resolveHtmlTarget(cleanPath, currentFile) {
+  if (!cleanPath) return currentFile;
+  if (!cleanPath.startsWith('/')) return null;
+  const rel = cleanPath.slice(1);
+  if (rel === '') return path.join(distDir, 'index.html');
   const direct = path.join(distDir, rel);
-  if (fs.existsSync(direct) && fs.statSync(direct).isFile()) return true;
-  if (fs.existsSync(path.join(direct, 'index.html'))) return true;
-  if (fs.existsSync(`${direct}.html`)) return true;
-  return false;
+  if (fs.existsSync(direct) && fs.statSync(direct).isFile()) return direct;
+  const nestedIndex = path.join(direct, 'index.html');
+  if (fs.existsSync(nestedIndex)) return nestedIndex;
+  const withHtml = `${direct}.html`;
+  if (fs.existsSync(withHtml)) return withHtml;
+  return null;
 }
 
 for (const htmlFile of htmlFiles) {
   const html = fs.readFileSync(htmlFile, 'utf8');
   const relFile = path.relative(root, htmlFile);
+
+  let scriptMatch;
+  while ((scriptMatch = inlineModuleScriptRe.exec(html)) !== null) {
+    errors.push(`Inline module script breaks strict script-src 'self' CSP in ${relFile}: ${scriptMatch[0]}`);
+  }
+
   let match;
   while ((match = hrefRe.exec(html)) !== null) {
     const ref = match[1];
-    if (!targetExists(ref)) {
+    if (
+      ref.startsWith('http://') ||
+      ref.startsWith('https://') ||
+      ref.startsWith('mailto:') ||
+      ref.startsWith('data:')
+    ) {
+      continue;
+    }
+    const [beforeHash, fragment] = ref.split('#');
+    const clean = beforeHash.split('?')[0];
+    const resolved = resolveHtmlTarget(clean, htmlFile);
+    if (!resolved) {
       errors.push(`Broken internal reference in ${relFile}: ${ref}`);
+      continue;
+    }
+    if (fragment && resolved.endsWith('.html')) {
+      const targetIds = idsByFile.get(resolved);
+      if (!targetIds || !targetIds.has(fragment)) {
+        errors.push(`Broken internal anchor in ${relFile}: ${ref}`);
+      }
     }
   }
 
@@ -103,7 +163,40 @@ for (const htmlFile of htmlFiles) {
   }
 }
 
-// 4. Source hygiene checks (LOC cap, transition: all, forbidden prose patterns)
+// 4. Sitemap trailing-slash check
+const sitemapPath = path.join(distDir, 'sitemap-0.xml');
+if (fs.existsSync(sitemapPath)) {
+  const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
+  if (sitemapXml.includes('/docs/</loc>') || sitemapXml.includes('/benchmarks/</loc>')) {
+    errors.push('dist/sitemap-0.xml contains trailing-slash URLs that conflict with canonical URLs');
+  }
+  if (!sitemapXml.includes('https://oneshell.sh/docs</loc>') || !sitemapXml.includes('https://oneshell.sh/benchmarks</loc>')) {
+    errors.push('dist/sitemap-0.xml missing expected non-trailing-slash URLs (/docs, /benchmarks)');
+  }
+}
+
+// 5. Cross-file consistency check between public/llms.txt and src/data/benchmarks.ts
+const llmsPath = path.join(root, 'public', 'llms.txt');
+const benchSrcPath = path.join(srcDir, 'data', 'benchmarks.ts');
+if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
+  const llms = fs.readFileSync(llmsPath, 'utf8');
+  const benchSrc = fs.readFileSync(benchSrcPath, 'utf8');
+  const p10kBlock = benchSrc.match(/plugin:\s*'Powerlevel10k'[\s\S]{0,200}/);
+  if (!p10kBlock || !p10kBlock[0].includes("oshWarm: '3.40 ms'") || !p10kBlock[0].includes("nativeMs: '3.62 ms'")) {
+    errors.push('Unexpected Powerlevel10k numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
+  }
+  for (const snippet of [
+    'Keep your dotfiles. Lose the lag.',
+    'Powerlevel10k (source load): osh zsh 3.40 ms vs zsh 5.9.2 3.62 ms (6% faster)',
+    'https://oneshell.sh/benchmarks',
+  ]) {
+    if (!llms.includes(snippet)) {
+      errors.push(`public/llms.txt missing expected synced entry: "${snippet}"`);
+    }
+  }
+}
+
+// 6. Source hygiene checks (LOC cap, transition: all, forbidden prose patterns)
 const srcFiles = walk(srcDir).filter((f) => /\.(astro|ts|css|js|mjs)$/.test(f));
 const slopTerms = [
   /\bseamless(?:ly)?\b/i,
@@ -153,5 +246,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `verify-site passed: ${htmlFiles.length} HTML pages, ${srcFiles.length} source files, install.sh dry-run OK.`
+  `verify-site passed: ${htmlFiles.length} HTML pages, ${srcFiles.length} source files, zero inline module scripts, anchors/sitemap/llms/install.sh OK.`
 );

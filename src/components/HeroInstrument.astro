@@ -4,6 +4,7 @@ import { SHELL_DATA, SHELL_ORDER } from '../data/instrument';
 const initialShell = SHELL_DATA.zsh;
 const initialScene = initialShell.scenes[0];
 const initRightPct = Math.max(2.5, (initialScene.rightMs / initialScene.leftMs) * 100).toFixed(2);
+const formatInitMs = (val: number) => (val < 10 ? `${val.toFixed(2)} ms` : `${val.toFixed(1)} ms`);
 const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 const serializedData = JSON.stringify(SHELL_DATA);
 ---
@@ -30,13 +31,12 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
     <div class="instrument" data-instrument>
       <div class="dialect-pill-wrap">
-        <div class="dialect-pill" role="tablist" aria-label="Select shell dialect">
+        <div class="dialect-pill" role="group" aria-label="Select shell dialect">
           {SHELL_ORDER.map((id) => (
             <button
-              role="tab"
               type="button"
               data-shell-btn={id}
-              aria-selected={id === 'zsh' ? 'true' : 'false'}
+              aria-pressed={id === 'zsh' ? 'true' : 'false'}
             >
               {id}
             </button>
@@ -52,13 +52,12 @@ const serializedData = JSON.stringify(SHELL_DATA);
               <span class="win-title mono" data-shell-title>{initialShell.shellLabel}</span>
             </div>
 
-            <div class="seg" role="tablist" aria-label="Scenario tabs" data-scene-tabs>
+            <div class="seg" role="group" aria-label="Select benchmark scenario" data-scene-tabs>
               {initialShell.scenes.map((scene) => (
                 <button
-                  role="tab"
                   type="button"
                   data-scene={scene.id}
-                  aria-selected={scene.id === initialScene.id ? 'true' : 'false'}
+                  aria-pressed={scene.id === initialScene.id ? 'true' : 'false'}
                 >
                   {scene.label}
                 </button>
@@ -74,7 +73,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
                     <span class="lane-name mono" data-right-name>{initialScene.rightName}</span>
                     <span class="lane-status mono is-done" data-right-status>done · {initialScene.output}</span>
                   </div>
-                  <span class="lane-time mono tabular" data-right-time>2.92 ms</span>
+                  <span class="lane-time mono tabular" data-right-time>{formatInitMs(initialScene.rightMs)}</span>
                 </div>
                 <div class="lane-track">
                   <div class="lane-fill osh" data-right-fill style={`width:${initRightPct}%`}></div>
@@ -87,7 +86,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
                     <span class="lane-name mono" data-left-name>{initialScene.leftName}</span>
                     <span class="lane-status mono" data-left-status>done · {initialScene.output}</span>
                   </div>
-                  <span class="lane-time mono tabular" data-left-time>344.2 ms</span>
+                  <span class="lane-time mono tabular" data-left-time>{formatInitMs(initialScene.leftMs)}</span>
                 </div>
                 <div class="lane-track">
                   <div class="lane-fill nat" data-left-fill style="width:100%"></div>
@@ -98,7 +97,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
             <div class="hero-metric">
               <strong class="metric-giant mono tabular" data-ratio-num>{initialScene.ratio}</strong>
               <span class="metric-sub" data-ratio-sub>{initialScene.delta}</span>
-              <span class="metric-meta mono">identical stdout · warm</span>
+              <span class="metric-meta mono" data-ratio-meta>{initialScene.meta}</span>
             </div>
           </div>
         </div>
@@ -125,11 +124,10 @@ const serializedData = JSON.stringify(SHELL_DATA);
     border: 1px solid var(--border); border-radius: 9999px;
     background-color: var(--bg-paper); box-shadow: var(--surface-shadow);
     padding: 0.34rem 0.34rem 0.34rem 1.05rem; max-width: 100%;
-    scroll-margin-top: calc(var(--header-h) + 1rem);
   }
   .install-cmd { font-size: var(--text-sm); color: var(--ink-primary); background: transparent; border: 0; padding: 0; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
   .install-cmd::-webkit-scrollbar { display: none; }
-  .install-note { margin: 0; font-size: 0.8125rem; color: var(--ink-faint); line-height: 1.4; }
+  .install-note { margin: 0; font-size: 0.8125rem; color: var(--ink-muted); line-height: 1.4; }
   .install-note code { font-size: 0.78rem; padding: 0.08em 0.34em; color: var(--ink-muted); background-color: var(--bg-surface); border-color: var(--border); }
 
   .copy-btn {
@@ -154,7 +152,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .dialect-pill button:hover { color: var(--ink-primary); }
-  .dialect-pill button[aria-selected='true'] {
+  .dialect-pill button[aria-pressed='true'] {
     background-color: var(--bg-paper); color: var(--ink-primary);
     box-shadow: var(--surface-shadow); font-weight: 650;
   }
@@ -187,7 +185,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
   }
   .seg :global(button:hover) { color: #E4E4E7; }
-  .seg :global(button[aria-selected='true']) { background-color: #27272A; color: #FAFAFA; }
+  .seg :global(button[aria-pressed='true']) { background-color: #27272A; color: #FAFAFA; }
 
   .stage-main { display: grid; grid-template-columns: 1.55fr 0.72fr; align-items: stretch; }
   .tracks-col {
@@ -199,7 +197,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
   .lane-id { display: flex; align-items: baseline; gap: 0.65rem; min-width: 0; }
   .lane-name { font-size: 0.9rem; font-weight: 600; color: var(--stage-muted); white-space: nowrap; }
   .lane.osh .lane-name { color: var(--accent-soft); }
-  .lane-status { font-size: 0.75rem; color: #71717A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lane-status { font-size: 0.75rem; color: var(--stage-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lane.osh .lane-status.is-done { color: var(--syn-ok); }
   .lane-time { font-size: clamp(1.25rem, 2.2vw, 1.65rem); font-weight: 600; color: #A1A1AA; line-height: 1; white-space: nowrap; }
   .lane.osh .lane-time { color: #FAFAFA; }
@@ -224,7 +222,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     letter-spacing: -0.05em; line-height: 0.94; color: #FAFAFA;
   }
   .metric-sub { font-size: 0.9rem; font-weight: 500; color: var(--accent-soft); }
-  .metric-meta { font-size: 0.72rem; color: #71717A; margin-top: 0.15rem; }
+  .metric-meta { font-size: 0.72rem; color: var(--stage-muted); margin-top: 0.15rem; }
 
   @media (max-width: 760px) {
     .stage-main { grid-template-columns: 1fr; }
