@@ -110,7 +110,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
             <div class="hero-metric">
               <strong class="metric-giant mono tabular" data-ratio-num>{initialScene.ratio}</strong>
-              <span class="metric-meta mono" data-ratio-meta>{initialScene.meta}</span>
             </div>
           </div>
         </div>
@@ -262,17 +261,14 @@ const serializedData = JSON.stringify(SHELL_DATA);
     font-size: clamp(2.85rem, 5.2vw, 4.35rem); font-weight: 700;
     letter-spacing: -0.05em; line-height: 0.94; color: #FAFAFA;
   }
-  .metric-meta { font-size: 0.72rem; color: var(--stage-muted); margin-top: 0.25rem; }
 
   @media (max-width: 760px) {
     .stage-main { grid-template-columns: 1fr; }
     .hero-metric {
       order: -1; border-left: 0; border-bottom: 1px solid var(--stage-border);
-      flex-direction: row; align-items: baseline; justify-content: space-between;
-      text-align: right; padding: 0.95rem 1.05rem;
+      justify-content: center; text-align: center; padding: 0.9rem 1.05rem;
     }
     .metric-giant { font-size: 2.3rem; }
-    .metric-meta { margin-top: 0; }
     .tracks-col { padding: 1.1rem 1.05rem; gap: 1.1rem; }
   }
 

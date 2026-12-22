@@ -6,7 +6,6 @@ export interface RaceScene {
   id: string;
   label: string;
   ratio: string;
-  meta: string;
   leftName: string;
   rightName: string;
   leftMs: number;
@@ -50,7 +49,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'calls50k',
         label: '50k Calls',
         ratio: heroRatio(zshCalls.speedup),
-        meta: 'identical stdout · warm',
         leftName: zshCalls.nativeLabel,
         rightName: zshCalls.oshLabel,
         leftMs: parseMs(zshCalls.nativeDisplay),
@@ -61,7 +59,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'highlight',
         label: 'Live Highlight',
         ratio: heroRatio(zshSyntaxLive.delta),
-        meta: 'unmodified plugin · warm',
         leftName: zshSyntaxLive.nativeShell,
         rightName: 'osh zsh',
         leftMs: parseMs(zshSyntaxLive.nativeMs),
@@ -72,7 +69,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'omz',
         label: 'Oh My Zsh',
         ratio: heroRatio(omzFour.delta),
-        meta: 'warm startup · default JIT',
         leftName: omzFour.nativeShell,
         rightName: 'osh zsh',
         leftMs: parseMs(omzFour.nativeMs),
@@ -90,7 +86,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'loop200k',
         label: '200k Loop',
         ratio: heroRatio(bashLoop.speedup),
-        meta: 'identical stdout · warm',
         leftName: bashLoop.nativeLabel,
         rightName: bashLoop.oshLabel,
         leftMs: parseMs(bashLoop.nativeDisplay),
@@ -101,7 +96,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'omb',
         label: 'Oh My Bash',
         ratio: heroRatio(ombDefault.delta),
-        meta: 'warm startup · default JIT',
         leftName: ombDefault.nativeShell,
         rightName: 'osh bash',
         leftMs: parseMs(ombDefault.nativeMs),
@@ -112,7 +106,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'bcomp',
         label: 'Completions',
         ratio: heroRatio(bashComp.delta),
-        meta: 'warm startup · default JIT',
         leftName: bashComp.nativeShell,
         rightName: 'osh bash',
         leftMs: parseMs(bashComp.nativeMs),
@@ -130,7 +123,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'ploop',
         label: '100k Loop',
         ratio: heroRatio(dashLoop.speedup),
-        meta: 'identical stdout · warm',
         leftName: dashLoop.nativeLabel,
         rightName: dashLoop.oshLabel,
         leftMs: parseMs(dashLoop.nativeDisplay),
@@ -141,7 +133,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'pcalls',
         label: '50k Calls',
         ratio: heroRatio(dashCalls.speedup),
-        meta: 'identical stdout · warm',
         leftName: dashCalls.nativeLabel,
         rightName: dashCalls.oshLabel,
         leftMs: parseMs(dashCalls.nativeDisplay),
@@ -152,7 +143,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         id: 'psub',
         label: 'Subshells',
         ratio: heroRatio(dashSub.speedup),
-        meta: 'identical stdout · warm',
         leftName: dashSub.nativeLabel,
         rightName: dashSub.oshLabel,
         leftMs: parseMs(dashSub.nativeDisplay),
