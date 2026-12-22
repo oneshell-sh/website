@@ -9,7 +9,6 @@ export function initHeroInstrument() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const sceneTabs = root.querySelector<HTMLElement>('[data-scene-tabs]');
-    const deckControls = root.querySelector<HTMLElement>('[data-deck-controls]');
     const raceGrid = root.querySelector<HTMLElement>('[data-race-grid]');
     const mobileCmd = root.querySelector<HTMLElement>('[data-mobile-cmd]');
     const diffView = root.querySelector<HTMLElement>('[data-diff-view]');
@@ -35,7 +34,6 @@ export function initHeroInstrument() {
 
     let activeShell: ShellId = 'zsh';
     let activeSceneId = shellData.zsh.defaultScene;
-    let speed = 0.2;
     let rafId = 0;
 
     function formatMs(val: number): string {
@@ -120,7 +118,7 @@ export function initHeroInstrument() {
         raceGrid?.classList.add('hidden');
         mobileCmd?.classList.remove('visible');
         diffView?.classList.add('active');
-        if (deckControls) deckControls.style.visibility = 'hidden';
+        if (replayBtn) replayBtn.style.visibility = 'hidden';
         if (diffFile) diffFile.textContent = scene.diffFile ?? data.rcFile;
         if (diffLink) diffLink.textContent = scene.diffLink ?? data.symlink;
         if (diffDesc) diffDesc.textContent = scene.diffDesc ?? '';
@@ -135,7 +133,7 @@ export function initHeroInstrument() {
       raceGrid?.classList.remove('hidden');
       mobileCmd?.classList.add('visible');
       diffView?.classList.remove('active');
-      if (deckControls) deckControls.style.visibility = 'visible';
+      if (replayBtn) replayBtn.style.visibility = 'visible';
       if (leftName) leftName.textContent = scene.leftName ?? '';
       if (rightName) rightName.textContent = scene.rightName ?? '';
 
@@ -145,7 +143,7 @@ export function initHeroInstrument() {
         return;
       }
       const start = performance.now();
-      const targetRealMs = Math.max(targetMs / speed, speed < 1 ? 1300 : targetMs);
+      const targetRealMs = Math.max(targetMs * 4, 1300);
       const scale = targetMs / targetRealMs;
 
       const tick = (now: number) => {
@@ -190,16 +188,6 @@ export function initHeroInstrument() {
       btn.addEventListener('click', () => {
         const id = btn.dataset.shellBtn as ShellId | undefined;
         if (id && id in shellData) applyShell(id, true);
-      });
-    });
-
-    root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        speed = Number(btn.dataset.speed ?? '0.2');
-        root.querySelectorAll<HTMLButtonElement>('[data-speed]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b === btn));
-        });
-        runScene(activeSceneId);
       });
     });
 
