@@ -24,7 +24,21 @@ const serializedData = JSON.stringify(SHELL_DATA);
           <span class="sr-only" aria-live="polite" data-install-status></span>
         </div>
         <p class="install-note">
-          Try <code>osh zsh</code> first · Keeps system shells intact · Uninstall anytime
+          Try
+          <code class="try-chip">
+            osh
+            <span class="dialect-roller" aria-hidden="true">
+              <span class="dialect-track">
+                <span>zsh</span>
+                <span>bash</span>
+                <span>dash</span>
+                <span>sh</span>
+                <span>zsh</span>
+              </span>
+            </span>
+            <span class="sr-only">zsh, bash, dash, or sh</span>
+          </code>
+          first · Keeps system shells intact · Uninstall anytime
         </p>
       </div>
     </div>
@@ -96,7 +110,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
             <div class="hero-metric">
               <strong class="metric-giant mono tabular" data-ratio-num>{initialScene.ratio}</strong>
-              <span class="metric-sub" data-ratio-sub>{initialScene.delta}</span>
               <span class="metric-meta mono" data-ratio-meta>{initialScene.meta}</span>
             </div>
           </div>
@@ -127,8 +140,36 @@ const serializedData = JSON.stringify(SHELL_DATA);
   }
   .install-cmd { font-size: var(--text-sm); color: var(--ink-primary); background: transparent; border: 0; padding: 0; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
   .install-cmd::-webkit-scrollbar { display: none; }
-  .install-note { margin: 0; font-size: 0.8125rem; color: var(--ink-muted); line-height: 1.4; }
-  .install-note code { font-size: 0.78rem; padding: 0.08em 0.34em; color: var(--ink-muted); background-color: var(--bg-surface); border-color: var(--border); }
+  .install-note { margin: 0; font-size: 0.8125rem; color: var(--ink-muted); line-height: 1.5; }
+  .install-note .try-chip {
+    display: inline-flex; align-items: baseline; gap: 0.35em;
+    font-size: 0.78rem; padding: 0.1em 0.42em; color: var(--ink-muted);
+    background-color: var(--bg-surface); border: 1px solid var(--border);
+    border-radius: 5px; vertical-align: baseline;
+  }
+  .dialect-roller {
+    display: inline-block; height: 1.25em; line-height: 1.25;
+    width: 4ch; overflow: hidden; vertical-align: -0.22em;
+  }
+  .dialect-track {
+    display: flex; flex-direction: column;
+    animation: dialect-cycle 8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    will-change: transform;
+  }
+  .dialect-track span {
+    display: block; height: 1.25em; line-height: 1.25;
+    color: var(--accent); font-weight: 600;
+  }
+  @keyframes dialect-cycle {
+    0%, 20% { transform: translateY(0); }
+    25%, 45% { transform: translateY(-1.25em); }
+    50%, 70% { transform: translateY(-2.5em); }
+    75%, 95% { transform: translateY(-3.75em); }
+    100% { transform: translateY(-5em); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dialect-track { animation: none; transform: translateY(0); }
+  }
 
   .copy-btn {
     flex-shrink: 0; border: 0; border-radius: 9999px;
@@ -221,8 +262,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     font-size: clamp(2.85rem, 5.2vw, 4.35rem); font-weight: 700;
     letter-spacing: -0.05em; line-height: 0.94; color: #FAFAFA;
   }
-  .metric-sub { font-size: 0.9rem; font-weight: 500; color: var(--accent-soft); }
-  .metric-meta { font-size: 0.72rem; color: var(--stage-muted); margin-top: 0.15rem; }
+  .metric-meta { font-size: 0.72rem; color: var(--stage-muted); margin-top: 0.25rem; }
 
   @media (max-width: 760px) {
     .stage-main { grid-template-columns: 1fr; }
@@ -232,7 +272,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
       text-align: right; padding: 0.95rem 1.05rem;
     }
     .metric-giant { font-size: 2.3rem; }
-    .metric-meta { display: none; }
+    .metric-meta { margin-top: 0; }
     .tracks-col { padding: 1.1rem 1.05rem; gap: 1.1rem; }
   }
 

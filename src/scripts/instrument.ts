@@ -20,7 +20,6 @@ export function initHeroInstrument() {
     const leftFill = root.querySelector<HTMLElement>('[data-left-fill]');
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
-    const ratioSub = root.querySelector<HTMLElement>('[data-ratio-sub]');
     const ratioMeta = root.querySelector<HTMLElement>('[data-ratio-meta]');
 
     let activeShell: ShellId = 'zsh';
@@ -62,7 +61,6 @@ export function initHeroInstrument() {
       if (leftName) leftName.textContent = scene.leftName;
       if (rightName) rightName.textContent = scene.rightName;
       if (ratioNum) ratioNum.textContent = scene.ratio;
-      if (ratioSub) ratioSub.textContent = scene.delta;
       if (ratioMeta) ratioMeta.textContent = scene.meta;
 
       const targetMs = scene.leftMs || 1;

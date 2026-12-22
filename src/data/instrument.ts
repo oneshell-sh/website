@@ -6,7 +6,6 @@ export interface RaceScene {
   id: string;
   label: string;
   ratio: string;
-  delta: string;
   meta: string;
   leftName: string;
   rightName: string;
@@ -23,6 +22,11 @@ export interface ShellInstrumentData {
 }
 
 export const SHELL_ORDER: readonly ShellId[] = ['zsh', 'bash', 'dash'];
+
+function heroRatio(label: string): string {
+  const s = shortSpeedup(label);
+  return s.endsWith('%') ? `-${s}` : s;
+}
 
 const zshCalls = getComputeGroup('zsh', 0);
 const zshSyntaxLive = getPluginRow('zsh-syntax-highlighting', '100 live highlights');
@@ -45,8 +49,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'calls50k',
         label: '50k Calls',
-        ratio: shortSpeedup(zshCalls.speedup),
-        delta: `faster than ${zshCalls.nativeLabel}`,
+        ratio: heroRatio(zshCalls.speedup),
         meta: 'identical stdout · warm',
         leftName: zshCalls.nativeLabel,
         rightName: zshCalls.oshLabel,
@@ -57,8 +60,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'highlight',
         label: 'Live Highlight',
-        ratio: shortSpeedup(zshSyntaxLive.delta),
-        delta: `faster than ${zshSyntaxLive.nativeShell}`,
+        ratio: heroRatio(zshSyntaxLive.delta),
         meta: 'unmodified plugin · warm',
         leftName: zshSyntaxLive.nativeShell,
         rightName: 'osh zsh',
@@ -69,8 +71,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'omz',
         label: 'Oh My Zsh',
-        ratio: shortSpeedup(omzFour.delta),
-        delta: `faster than ${omzFour.nativeShell}`,
+        ratio: heroRatio(omzFour.delta),
         meta: 'warm startup · default JIT',
         leftName: omzFour.nativeShell,
         rightName: 'osh zsh',
@@ -88,8 +89,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'loop200k',
         label: '200k Loop',
-        ratio: shortSpeedup(bashLoop.speedup),
-        delta: `faster than ${bashLoop.nativeLabel}`,
+        ratio: heroRatio(bashLoop.speedup),
         meta: 'identical stdout · warm',
         leftName: bashLoop.nativeLabel,
         rightName: bashLoop.oshLabel,
@@ -100,8 +100,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'omb',
         label: 'Oh My Bash',
-        ratio: shortSpeedup(ombDefault.delta),
-        delta: `faster than ${ombDefault.nativeShell}`,
+        ratio: heroRatio(ombDefault.delta),
         meta: 'warm startup · default JIT',
         leftName: ombDefault.nativeShell,
         rightName: 'osh bash',
@@ -112,8 +111,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'bcomp',
         label: 'Completions',
-        ratio: shortSpeedup(bashComp.delta),
-        delta: `faster than ${bashComp.nativeShell}`,
+        ratio: heroRatio(bashComp.delta),
         meta: 'warm startup · default JIT',
         leftName: bashComp.nativeShell,
         rightName: 'osh bash',
@@ -131,8 +129,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'ploop',
         label: '100k Loop',
-        ratio: shortSpeedup(dashLoop.speedup),
-        delta: `faster than ${dashLoop.nativeLabel}`,
+        ratio: heroRatio(dashLoop.speedup),
         meta: 'identical stdout · warm',
         leftName: dashLoop.nativeLabel,
         rightName: dashLoop.oshLabel,
@@ -143,8 +140,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'pcalls',
         label: '50k Calls',
-        ratio: shortSpeedup(dashCalls.speedup),
-        delta: `faster than ${dashCalls.nativeLabel}`,
+        ratio: heroRatio(dashCalls.speedup),
         meta: 'identical stdout · warm',
         leftName: dashCalls.nativeLabel,
         rightName: dashCalls.oshLabel,
@@ -155,8 +151,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       {
         id: 'psub',
         label: 'Subshells',
-        ratio: shortSpeedup(dashSub.speedup),
-        delta: `faster than ${dashSub.nativeLabel}`,
+        ratio: heroRatio(dashSub.speedup),
         meta: 'identical stdout · warm',
         leftName: dashSub.nativeLabel,
         rightName: dashSub.oshLabel,
