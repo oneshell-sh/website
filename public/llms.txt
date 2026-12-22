@@ -10,6 +10,7 @@
 - Source and internals: https://github.com/oneshell-sh/osh
 - Installer: https://oneshell.sh/install.sh (supports --uninstall and --dry-run)
 - Homebrew: brew tap oneshell-sh/tap && brew install osh (use --HEAD for latest main; shims at $(brew --prefix)/opt/osh/libexec/osh)
+- cargo-binstall: cargo binstall osh && osh install-shims
 - Default login shell: register the dialect shim (.../libexec/osh/zsh or .../libexec/osh/bash) in /etc/shells and run chsh -s; never register bare osh
 
 ## Benchmarks (Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
