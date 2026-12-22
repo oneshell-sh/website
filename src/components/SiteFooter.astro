@@ -8,7 +8,6 @@ import { SITE } from '../data/site';
     <a href="/" class="footer-brand">
       <BrandMark size={20} />
       <span class="footer-name">oneshell</span>
-      <span class="footer-ver mono">{SITE.releaseTag}</span>
     </a>
 
     <nav class="footer-links" aria-label="Footer">
@@ -39,7 +38,6 @@ import { SITE } from '../data/site';
   }
   .footer-brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink-primary); }
   .footer-name { font-weight: 650; letter-spacing: -0.02em; }
-  .footer-ver { font-size: 0.75rem; color: var(--ink-muted); }
   .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
   .footer-links a { color: var(--ink-muted); transition: color var(--t-fast) var(--ease-out); }
   .footer-links a:hover { color: var(--ink-primary); }

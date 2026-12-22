@@ -47,8 +47,26 @@ for (const rel of requiredDist) {
 const headersPath = path.join(distDir, '_headers');
 if (fs.existsSync(headersPath)) {
   const headers = fs.readFileSync(headersPath, 'utf8');
-  if (!headers.includes('Content-Security-Policy:') || !headers.includes('X-Frame-Options: DENY')) {
-    errors.push('dist/_headers missing required Content-Security-Policy or X-Frame-Options: DENY header');
+  for (const requiredHeader of [
+    'X-Content-Type-Options: nosniff',
+    'X-Frame-Options: DENY',
+    'Strict-Transport-Security:',
+    'Content-Security-Policy:',
+  ]) {
+    if (!headers.includes(requiredHeader)) {
+      errors.push(`dist/_headers missing required header: ${requiredHeader}`);
+    }
+  }
+  const cspLine = headers.split('\n').find((line) => line.trim().startsWith('Content-Security-Policy:')) ?? '';
+  for (const directive of [
+    "default-src 'none'",
+    "script-src 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+  ]) {
+    if (!cspLine.includes(directive)) {
+      errors.push(`dist/_headers CSP missing required directive: ${directive}`);
+    }
   }
 }
 
@@ -56,8 +74,17 @@ if (fs.existsSync(headersPath)) {
 const installScript = path.join(distDir, 'install.sh');
 if (fs.existsSync(installScript)) {
   const scriptSrc = fs.readFileSync(installScript, 'utf8');
-  if (/^\s*[^#]*"\$\{AUTH_ARGS\[@\]\}"/m.test(scriptSrc) || /"\$\{auth_args\[@\]\}"/.test(scriptSrc) && !/\$\{auth_args\[@\]\+"/.test(scriptSrc)) {
-    errors.push('dist/install.sh contains an unguarded empty-array expansion incompatible with bash 3.2 set -u');
+  const scriptLines = scriptSrc.split('\n');
+  for (let i = 0; i < scriptLines.length; i++) {
+    const line = scriptLines[i];
+    if (/^\s*#/.test(line)) continue;
+    const arrayMatches = line.matchAll(/\$\{([A-Za-z_][A-Za-z0-9_]*)\[@\]([^}]*)\}/g);
+    for (const m of arrayMatches) {
+      const rest = m[2];
+      if (!rest.startsWith('+')) {
+        errors.push(`dist/install.sh:${i + 1} contains unguarded empty-array expansion "${m[0]}" (unsafe in bash 3.2 set -u)`);
+      }
+    }
   }
   if (!scriptSrc.includes('main "$@"')) {
     errors.push('dist/install.sh must wrap runtime logic in main() and invoke main "$@" at EOF');
@@ -94,6 +121,39 @@ if (fs.existsSync(installScript)) {
     } catch (err) {
       errors.push(`dist/install.sh ${tc.args.join(' ')} failed: ${err.message}`);
     }
+  }
+
+  // Test login-shell uninstall guard (H1)
+  const tmpGuard = path.join(root, '.verify-uninstall-tmp');
+  const tmpBinDir = path.join(tmpGuard, 'bin');
+  const tmpShimsDir = path.join(tmpGuard, 'shims');
+  try {
+    fs.mkdirSync(tmpBinDir, { recursive: true });
+    fs.mkdirSync(tmpShimsDir, { recursive: true });
+    const fakeEnv = { ...process.env, SHELL: path.join(tmpShimsDir, 'zsh') };
+    const dryWarn = execFileSync(
+      'bash',
+      [installScript, '--uninstall', '--dry-run', '--dest', tmpBinDir, '--shims-dir', tmpShimsDir],
+      { encoding: 'utf8', env: fakeEnv },
+    );
+    if (!dryWarn.includes('warning: login shell')) {
+      errors.push(`install.sh --uninstall --dry-run did not warn when SHELL points to osh shim:\n${dryWarn}`);
+    }
+    let refused = false;
+    try {
+      execFileSync(
+        'bash',
+        [installScript, '--uninstall', '--dest', tmpBinDir, '--shims-dir', tmpShimsDir],
+        { encoding: 'utf8', env: fakeEnv, stdio: 'pipe' },
+      );
+    } catch (refuseErr) {
+      refused = refuseErr.status === 1 && String(refuseErr.stderr || '').includes('refusing to uninstall');
+    }
+    if (!refused) {
+      errors.push('install.sh --uninstall did not refuse (exit 1) when SHELL points to osh shim');
+    }
+  } finally {
+    fs.rmSync(tmpGuard, { recursive: true, force: true });
   }
 }
 
@@ -188,20 +248,36 @@ if (fs.existsSync(sitemapPath)) {
   }
 }
 
+// 4b. Verify 404 page has noindex
+const notFoundPath = path.join(distDir, '404.html');
+if (fs.existsSync(notFoundPath)) {
+  const notFoundHtml = fs.readFileSync(notFoundPath, 'utf8');
+  if (!notFoundHtml.includes('<meta name="robots" content="noindex"')) {
+    errors.push('dist/404.html missing <meta name="robots" content="noindex">');
+  }
+}
+
 // 5. Cross-file consistency check between public/llms.txt and src/data/benchmarks.ts
 const llmsPath = path.join(root, 'public', 'llms.txt');
 const benchSrcPath = path.join(srcDir, 'data', 'benchmarks.ts');
 if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
   const llms = fs.readFileSync(llmsPath, 'utf8');
   const benchSrc = fs.readFileSync(benchSrcPath, 'utf8');
-  const p10kBlock = benchSrc.match(/plugin:\s*'Powerlevel10k'[\s\S]{0,200}/);
+  const p10kBlock = benchSrc.match(/plugin:\s*'Powerlevel10k'[\s\S]{0,260}/);
   if (!p10kBlock || !p10kBlock[0].includes("oshWarm: '3.95 ms'") || !p10kBlock[0].includes("nativeMs: '3.82 ms'")) {
     errors.push('Unexpected Powerlevel10k numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
   }
+  const zshCallsBlock = benchSrc.match(/label:\s*'Function calls \(50k\)'[\s\S]{0,260}/);
+  if (!zshCallsBlock || !zshCallsBlock[0].includes("oshDisplay: '2.75 ms'") || !zshCallsBlock[0].includes("nativeDisplay: '354.0 ms'")) {
+    errors.push('Unexpected zsh 50k calls numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
+  }
   for (const snippet of [
     'Keep your dotfiles. Lose the lag.',
+    '0ee24b2',
     'osh zsh vs zsh 5.9.3',
     'Function calls (50k): 2.75 ms vs 354.0 ms (129x faster)',
+    'Arithmetic loop (200k): 2.82 ms vs 266.8 ms (95x faster)',
+    'Arithmetic loop (100k): 2.46 ms vs 92.9 ms (38x faster)',
     'Powerlevel10k (source load): osh zsh 3.95 ms vs zsh 5.9.3 3.82 ms (0.1 ms slower)',
     'https://oneshell.sh/benchmarks',
   ]) {

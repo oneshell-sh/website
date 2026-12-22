@@ -1,5 +1,6 @@
-import { copyText } from './clipboard';
+import { formatMs } from '../data/benchmarks';
 import type { RaceScene, ShellId, ShellInstrumentData } from '../data/instrument';
+import { copyText } from './clipboard';
 
 export function initHeroInstrument() {
   const dataEl = document.getElementById('osh-shell-data');
@@ -9,24 +10,18 @@ export function initHeroInstrument() {
     const shellData = JSON.parse(dataEl.textContent) as Record<ShellId, ShellInstrumentData>;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const shellTitle = root.querySelector<HTMLElement>('[data-shell-title]');
     const sceneTabs = root.querySelector<HTMLElement>('[data-scene-tabs]');
     const leftName = root.querySelector<HTMLElement>('[data-left-name]');
     const rightName = root.querySelector<HTMLElement>('[data-right-name]');
-    const leftStatus = root.querySelector<HTMLElement>('[data-left-status]');
-    const rightStatus = root.querySelector<HTMLElement>('[data-right-status]');
     const leftTime = root.querySelector<HTMLElement>('[data-left-time]');
     const rightTime = root.querySelector<HTMLElement>('[data-right-time]');
     const leftFill = root.querySelector<HTMLElement>('[data-left-fill]');
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
+    const ratioSr = root.querySelector<HTMLElement>('[data-ratio-sr]');
 
     let activeShell: ShellId = 'zsh';
     let rafId = 0;
-
-    function formatMs(val: number): string {
-      return val < 10 ? `${val.toFixed(2)} ms` : `${val.toFixed(1)} ms`;
-    }
 
     function renderFrame(scene: RaceScene, elapsedMs: number) {
       const lMs = scene.leftMs || 1;
@@ -39,14 +34,6 @@ export function initHeroInstrument() {
       if (rightFill) rightFill.style.width = `${(rRatio * rTargetPct).toFixed(2)}%`;
       if (leftTime) leftTime.textContent = formatMs(Math.min(elapsedMs, lMs));
       if (rightTime) rightTime.textContent = formatMs(Math.min(elapsedMs, rMs));
-
-      if (rightStatus) {
-        rightStatus.textContent = rRatio >= 1 ? `done · ${scene.output}` : 'running...';
-        rightStatus.classList.toggle('is-done', rRatio >= 1);
-      }
-      if (leftStatus) {
-        leftStatus.textContent = lRatio >= 1 ? `done · ${scene.output}` : 'running...';
-      }
     }
 
     function runScene(sceneId: string) {
@@ -60,6 +47,7 @@ export function initHeroInstrument() {
       if (leftName) leftName.textContent = scene.leftName;
       if (rightName) rightName.textContent = scene.rightName;
       if (ratioNum) ratioNum.textContent = scene.ratio;
+      if (ratioSr) ratioSr.textContent = `than ${scene.leftName}`;
 
       const targetMs = scene.leftMs || 1;
       if (reduced) {
@@ -87,7 +75,6 @@ export function initHeroInstrument() {
       root?.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.shellBtn === id));
       });
-      if (shellTitle) shellTitle.textContent = data.shellLabel;
 
       if (sceneTabs) {
         const buttons = data.scenes.map((scene) => {
@@ -102,7 +89,7 @@ export function initHeroInstrument() {
         sceneTabs.replaceChildren(...buttons);
       }
 
-      runScene(data.defaultScene);
+      runScene(data.scenes[0].id);
     }
 
     root.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {

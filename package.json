@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "verify": "node scripts/verify-site.mjs",
-    "deploy": "bun run build && cf deploy ./dist"
+    "deploy": "bun run check && bun run build && bun run verify && cf deploy ./dist"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.3.0",

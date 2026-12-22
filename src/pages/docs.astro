@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { RELEASE_TARGETS, SITE } from '../data/site';
 import { BASH_PARITY, SUITE_METRICS, ZSH_MODULES, ZSH_PRECOMMAND_PARITY } from '../data/compatibility';
-import { PLUGIN_BENCH_METHOD, PLUGIN_BENCH_ROWS } from '../data/benchmarks';
 
 const tocItems = [
   { id: 'install', label: 'Install' },
@@ -15,7 +14,7 @@ const tocItems = [
 const installFlags = [
   { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.0.' },
   { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
-  { flag: '--shims-dir <dir>', def: '~/.local/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks.' },
+  { flag: '--shims-dir <dir>', def: '<prefix>/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks (defaults to <prefix>/libexec/osh when --dest ends in /bin, otherwise ~/.local/libexec/osh).' },
   { flag: '--no-shims', def: 'Off', detail: 'Installs only the osh binary and skips symlink creation.' },
   { flag: '--dry-run', def: 'Off', detail: 'Prints planned actions without network requests or filesystem writes.' },
   { flag: '--uninstall', def: 'Off', detail: 'Removes the osh binary and matching shims pointing to osh.' },
@@ -33,9 +32,9 @@ const dispatchCommands = [
   { cmd: 'OSH_NO_JIT=1', detail: 'Environment variable equivalent to --no-jit for subprocesses and scripts.' },
   { cmd: 'osh shims-dir', detail: 'Prints the active shims directory (overridable with OSH_SHIMS_DIR).' },
   { cmd: 'osh install-shims [dir]', detail: 'Creates multicall symlinks in dir or the default shims directory.' },
-  { cmd: 'osh doctor', detail: 'Checks binary path, shims, PATH order, cache status, and terminal settings (main / next release).' },
-  { cmd: 'osh cache [status|clear]', detail: 'Inspects or clears cached startup artifacts safely (main / next release).' },
-  { cmd: 'OSH_TERM_INTEGRATION=0', detail: 'Disables automatic terminal sync frames and prompt markers (main / next release).' },
+  { cmd: 'osh doctor', detail: 'Checks binary path, shims, PATH order, cache status, and terminal settings.' },
+  { cmd: 'osh cache [status|clear]', detail: 'Inspects or clears cached startup artifacts safely.' },
+  { cmd: 'OSH_TERM_INTEGRATION=0', detail: 'Disables automatic terminal sync frames and prompt markers.' },
 ] as const;
 
 const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
@@ -43,6 +42,7 @@ const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
   system: 'System',
   network: 'Network',
   pattern: 'Pattern',
+  language: 'Language',
   ui: 'Interface',
 };
 
@@ -51,29 +51,40 @@ const brewCmd = 'brew tap oneshell-sh/tap\nbrew install osh';
 const brewHeadCmd = 'brew install --HEAD oneshell-sh/tap/osh';
 const binstallCmd = 'cargo binstall osh\nosh install-shims';
 const uninstallCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --uninstall';
-const replaceChshCmd = [
-  '# Register the dialect shim (never bare osh)',
-  'echo "$HOME/.local/libexec/osh/zsh" | sudo tee -a /etc/shells',
-  'chsh -s "$HOME/.local/libexec/osh/zsh"',
+const activateCmd = [
+  '# Default installer',
+  'export PATH="$HOME/.local/libexec/osh:$PATH"',
   '',
-  '# For Homebrew, use: "$(brew --prefix)/opt/osh/libexec/osh/zsh"',
-  '# For Bash instead, replace trailing /zsh with /bash',
+  '# Homebrew',
+  'export PATH="$(brew --prefix)/opt/osh/libexec/osh:$PATH"',
+].join('\n');
+const replaceChshCmd = [
+  '# Record your current shell and keep this terminal session open',
+  'echo "Previous shell: $SHELL"',
+  '',
+  '# Choose the dialect shim (never bare osh)',
+  'SHIM="$HOME/.local/libexec/osh/zsh"',
+  '# For Homebrew: SHIM="$(brew --prefix)/opt/osh/libexec/osh/zsh"',
+  '# For Bash instead: replace trailing /zsh with /bash',
+  '',
+  '# Smoke-test the shim before switching',
+  '"$SHIM" -lic exit',
+  '',
+  '# Register in /etc/shells without duplicates, then switch',
+  'grep -qxF "$SHIM" /etc/shells || echo "$SHIM" | sudo tee -a /etc/shells',
+  'chsh -s "$SHIM"',
 ].join('\n');
 const rollbackChshCmd = [
-  '# Revert default login shell to system Zsh (or /bin/bash)',
-  'chsh -s /bin/zsh',
+  '# Revert default login shell to your recorded shell (or first system shell)',
+  'chsh -s "$(command -v zsh || command -v bash || echo /bin/sh)"',
+  '',
+  '# Root recovery if login fails:',
+  '# sudo chsh -s /bin/sh "$USER"',
 ].join('\n');
 const sourceCmd = `git clone ${SITE.repoUrl}.git\ncd osh\nscripts/install-local.sh`;
-const activateCmd = `export PATH="$HOME/.local/libexec/osh:$PATH"`;
 const multicallCmd = [
-  'osh --version',
-  'osh --help',
-  'osh shims-dir',
-  'osh install-shims ~/.local/libexec/osh',
   "osh zsh -fc 'print $ZSH_VERSION'",
   "osh bash -c 'echo $BASH_VERSION'",
-  "osh sh -c 'echo posix-via-zsh-emulation'",
-  "osh dash -c 'echo strict-posix'",
   "osh --no-jit zsh -fc 'print ok'",
   "OSH_NO_JIT=1 osh bash -c 'echo interpreter-only'",
 ].join('\n');
@@ -123,21 +134,21 @@ const multicallCmd = [
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>GitHub Release installer</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-release">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-release" aria-label="Copy GitHub Release installer command">Copy</button>
             </div>
-            <pre><code id="cmd-release">{releaseCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-release">{releaseCmd}</code></pre>
           </div>
 
           <h3 class="type-subheading">Homebrew (macOS and Linux)</h3>
           <p class="type-body">
-            Install via the official tap <code>oneshell-sh/tap</code>. Linux x86-64 installs the prebuilt <code>{SITE.releaseTag}</code> binary; macOS and Linux ARM64 build from source with Cargo. Shims are linked at <code>$(brew --prefix)/opt/osh/libexec/osh</code>.
+            Install via the official tap <code>oneshell-sh/tap</code>. Linux x86-64 installs the prebuilt <code>{SITE.releaseTag}</code> binary; macOS and Linux ARM64 build from source with Cargo. Shims are linked at <code>$(brew --prefix)/opt/osh/libexec/osh</code>. On <code>{SITE.releaseTag}</code>, pass <code>OSH_SHIMS_DIR="$(brew --prefix)/opt/osh/libexec/osh"</code> when running <code>osh shims-dir</code> or <code>osh doctor</code> (auto-detected on <code>main</code>).
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>Homebrew tap</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-brew">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-brew" aria-label="Copy Homebrew install commands">Copy</button>
             </div>
-            <pre><code id="cmd-brew">{brewCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-brew">{brewCmd}</code></pre>
           </div>
           <p class="type-sm muted">
             To build the latest <code>main</code> branch (with Zsh 5.9.3 and newer commands), run <code>{brewHeadCmd}</code>.
@@ -150,13 +161,13 @@ const multicallCmd = [
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>cargo-binstall</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-binstall">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-binstall" aria-label="Copy cargo-binstall commands">Copy</button>
             </div>
-            <pre><code id="cmd-binstall">{binstallCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-binstall">{binstallCmd}</code></pre>
           </div>
 
           <h3 class="type-subheading">Installer flags and authentication</h3>
-          <div class="data-table-wrap">
+          <div class="data-table-wrap" tabindex="0">
             <table class="data-table">
               <thead><tr><th scope="col">Flag or variable</th><th scope="col">Default</th><th scope="col">Behavior</th></tr></thead>
               <tbody>
@@ -172,7 +183,7 @@ const multicallCmd = [
           </div>
 
           <h3 class="type-subheading">Release targets</h3>
-          <div class="data-table-wrap">
+          <div class="data-table-wrap" tabindex="0">
             <table class="data-table">
               <thead><tr><th scope="col">Target triple</th><th scope="col">Platform</th><th scope="col">Status</th></tr></thead>
               <tbody>
@@ -194,21 +205,21 @@ const multicallCmd = [
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>Local source build</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-source">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-source" aria-label="Copy local source build commands">Copy</button>
             </div>
-            <pre><code id="cmd-source">{sourceCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-source">{sourceCmd}</code></pre>
           </div>
 
           <h3 class="type-subheading">Uninstall</h3>
           <p class="type-body">
-            Run the installer with <code>--uninstall</code> to delete <code>~/.local/bin/osh</code> and symlinks in <code>~/.local/libexec/osh</code> pointing to <code>osh</code>, then remove the <code>PATH</code> export from your shell profile. Pass <code>--dest</code> or <code>--shims-dir</code> if you installed to custom paths. If you installed with Homebrew, run <code>brew uninstall osh</code>. For Cargo or <code>cargo-binstall</code> installs, run <code>cargo uninstall osh</code> and remove <code>~/.local/libexec/osh</code> (revert <code>chsh</code> first if set as your login shell).
+            <strong>Revert <code>chsh</code> to a system shell before uninstalling if <code>osh</code> is your login shell.</strong> The hosted installer refuses to run <code>--uninstall</code> while your account login shell or <code>$SHELL</code> points to <code>osh</code>. Run <code>--uninstall</code> to delete <code>~/.local/bin/osh</code> and symlinks in <code>~/.local/libexec/osh</code> pointing to <code>osh</code> (pass <code>--dest</code> or <code>--shims-dir</code> for custom paths), then remove the <code>PATH</code> export from your shell profile. For Homebrew, run <code>brew uninstall osh</code>. For Cargo or <code>cargo-binstall</code>, run <code>cargo uninstall osh</code> and remove <code>~/.local/libexec/osh</code>.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>Remove binary and shims</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-uninstall">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-uninstall" aria-label="Copy uninstall command">Copy</button>
             </div>
-            <pre><code id="cmd-uninstall">{uninstallCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-uninstall">{uninstallCmd}</code></pre>
           </div>
         </section>
 
@@ -225,8 +236,15 @@ const multicallCmd = [
 
           <h3 class="type-subheading">2. Prepend shims or set your terminal command</h3>
           <p class="type-body">
-            For daily use without touching <code>/etc/shells</code>, prepend <code>$HOME/.local/libexec/osh</code> (or <code>$(brew --prefix)/opt/osh/libexec/osh</code> for Homebrew) to <code>PATH</code> so <code>zsh</code>, <code>bash</code>, <code>sh</code>, and <code>dash</code> resolve to <code>osh</code>. Or point your terminal emulator (Ghostty, iTerm2, WezTerm, Kitty, Alacritty, or tmux) directly at <code>~/.local/libexec/osh/zsh</code>.
+            For daily use without touching <code>/etc/shells</code>, prepend the isolated shims directory to <code>PATH</code> so <code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, and <code>dash</code> resolve to <code>osh</code>. Or point your terminal emulator (Ghostty, iTerm2, WezTerm, Kitty, Alacritty, or tmux) directly at <code>~/.local/libexec/osh/zsh</code>.
           </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Activate multicall shims</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-activate" aria-label="Copy PATH export commands">Copy</button>
+            </div>
+            <pre tabindex="0"><code id="cmd-activate">{activateCmd}</code></pre>
+          </div>
 
           <h3 class="type-subheading">3. Set as your default login shell</h3>
           <p class="type-body">
@@ -235,47 +253,36 @@ const multicallCmd = [
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>Register shim and switch login shell</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-replace-chsh">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-replace-chsh" aria-label="Copy login shell registration commands">Copy</button>
             </div>
-            <pre><code id="cmd-replace-chsh">{replaceChshCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-replace-chsh">{replaceChshCmd}</code></pre>
           </div>
           <p class="type-body">
-            Open a new login session and run <code>echo "$SHELL"</code> and <code>zsh --version</code> to confirm <code>osh</code> is active. To roll back at any time:
+            Keep your existing terminal open, start a new login session, and run <code>echo "$SHELL"</code> and <code>"$SHELL" --version</code> (the output includes <code>(osh ...)</code>). To roll back at any time:
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>Revert to system shell</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-rollback-chsh">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-rollback-chsh" aria-label="Copy rollback commands">Copy</button>
             </div>
-            <pre><code id="cmd-rollback-chsh">{rollbackChshCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-rollback-chsh">{rollbackChshCmd}</code></pre>
           </div>
         </section>
 
         <section id="multicall" class="docs-section">
           <h2 class="type-heading">Multicall dispatch</h2>
           <p class="type-body">
-            Add the isolated shims directory to <code>PATH</code> to route <code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, and <code>dash</code> to the single {SITE.shortName} binary.
-          </p>
-          <div class="code-panel">
-            <div class="code-panel-bar">
-              <span>Activate multicall shims</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-activate">Copy</button>
-            </div>
-            <pre><code id="cmd-activate">{activateCmd}</code></pre>
-          </div>
-
-          <p class="type-body">
-            You can also invoke dialects directly by passing the applet name as the first argument. Use <code>--no-jit</code> or <code>OSH_NO_JIT=1</code> to disable JIT compilation for an invocation.
+            Invoke dialects directly by passing the applet name as the first argument. Use <code>--no-jit</code> or <code>OSH_NO_JIT=1</code> to disable JIT compilation for an invocation.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
               <span>Explicit dialect invocations</span>
-              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-multicall">Copy</button>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-multicall" aria-label="Copy explicit dialect invocation examples">Copy</button>
             </div>
-            <pre><code id="cmd-multicall">{multicallCmd}</code></pre>
+            <pre tabindex="0"><code id="cmd-multicall">{multicallCmd}</code></pre>
           </div>
 
-          <div class="data-table-wrap">
+          <div class="data-table-wrap" tabindex="0">
             <table class="data-table">
               <thead><tr><th scope="col">Command or variable</th><th scope="col">Effect</th></tr></thead>
               <tbody>
@@ -288,6 +295,9 @@ const multicallCmd = [
               </tbody>
             </table>
           </div>
+          <p class="type-sm muted">
+            <code>osh doctor</code>, <code>osh cache</code>, and <code>OSH_TERM_INTEGRATION=0</code> are available on <code>main</code> and queued for the next release.
+          </p>
         </section>
 
         <section id="compatibility" class="docs-section">
@@ -295,7 +305,7 @@ const multicallCmd = [
           <p class="type-body">
             Compatibility is measured against upstream Zsh 5.9.3 (<code>main</code>; <code>{SITE.releaseTag}</code> verified Zsh 5.9.2) and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux.
           </p>
-          <div class="data-table-wrap">
+          <div class="data-table-wrap" tabindex="0">
             <table class="data-table">
               <thead><tr><th scope="col">Suite</th><th scope="col">Result</th><th scope="col">Notes</th></tr></thead>
               <tbody>
@@ -312,7 +322,7 @@ const multicallCmd = [
 
           <h3 class="type-subheading">Standard Zsh modules ({ZSH_MODULES.length})</h3>
           <p class="type-body">Precommand and builtin parity also covers <code>{ZSH_PRECOMMAND_PARITY}</code>.</p>
-          <div class="data-table-wrap">
+          <div class="data-table-wrap" tabindex="0">
             <table class="data-table">
               <thead><tr><th scope="col">Module</th><th scope="col">Area</th><th scope="col">Provided behavior</th></tr></thead>
               <tbody>
@@ -328,7 +338,7 @@ const multicallCmd = [
           </div>
 
           <h3 class="type-subheading">GNU Bash 5.3 parity items</h3>
-          <div class="data-table-wrap">
+          <div class="data-table-wrap" tabindex="0">
             <table class="data-table">
               <thead><tr><th scope="col">Capability</th><th scope="col">Scope</th><th scope="col">Behavior</th></tr></thead>
               <tbody>
@@ -342,38 +352,16 @@ const multicallCmd = [
               </tbody>
             </table>
           </div>
-          <h3 class="type-subheading">Common plugin performance</h3>
-          <p class="type-sm muted">{PLUGIN_BENCH_METHOD}</p>
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Plugin</th>
-                  <th scope="col">Workload</th>
-                  <th scope="col">osh</th>
-                  <th scope="col">Native</th>
-                  <th scope="col">Speedup</th>
-                </tr>
-              </thead>
-              <tbody class="tabular">
-                {PLUGIN_BENCH_ROWS.map((row) => (
-                  <tr>
-                    <td class="mono type-sm">{row.plugin}</td>
-                    <td class="type-sm muted">{row.workload}</td>
-                    <td class="mono type-sm nowrap-cell">{row.oshWarm}</td>
-                    <td class="mono type-sm nowrap-cell">{row.nativeMs} ({row.nativeShell})</td>
-                    <td class="mono type-sm nowrap-cell">{row.delta}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+
+          <p class="type-body">
+            For unmodified plugin and framework warm startup measurements, see <a href="/benchmarks#plugins" class="text-link">plugin benchmarks</a>.
+          </p>
         </section>
 
         <section id="license" class="docs-section">
           <h2 class="type-heading">License and source</h2>
           <p class="type-body">
-            {SITE.name} is dual-licensed under {SITE.license}. Source code, architecture docs, and verification scripts live in the GitHub repository.
+            Source code, architecture docs, and verification scripts live in the GitHub repository.
           </p>
           <dl class="spec-rows">
             <div><dt class="type-sm muted">License</dt><dd class="type-body">{SITE.license}</dd></div>

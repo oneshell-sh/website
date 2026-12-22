@@ -10,6 +10,7 @@ DRY_RUN=0
 UNINSTALL=0
 TMP_DIR=""
 TMP_BIN=""
+SYSTEM_BIN_DIRS=(/bin /usr/bin /sbin /usr/sbin /usr/local/bin /opt/homebrew/bin)
 
 usage() {
     cat <<'EOF'
@@ -87,10 +88,105 @@ resolve_shims_dir() {
     fi
 }
 
+detect_account_login_shell() {
+    local user_name os
+    user_name="${USER:-$(id -un)}"
+    os="$(uname -s)"
+    case "$os" in
+        Linux)
+            if command -v getent >/dev/null 2>&1; then
+                getent passwd "$user_name" | cut -d: -f7 || true
+            fi
+            ;;
+        Darwin)
+            if command -v dscl >/dev/null 2>&1; then
+                dscl . -read "/Users/${user_name}" UserShell 2>/dev/null | awk '{print $2}' || true
+            fi
+            ;;
+    esac
+}
+
+is_osh_shell_path() {
+    local candidate="${1%/}"
+    local bin_path="${2%/}"
+    local target_shims="${3%/}"
+    [[ -n "$candidate" ]] || return 1
+    if [[ "$candidate" == "$bin_path" ]]; then
+        return 0
+    fi
+    if [[ -n "$target_shims" && "$candidate" == "${target_shims}/"* ]]; then
+        return 0
+    fi
+    return 1
+}
+
+preflight_install() {
+    local dest_dir="${1%/}"
+    local bin_dest="$2"
+    local with_shims="$3"
+    local target_shims="${4%/}"
+    local bin_target sys_dir sys_norm
+
+    if [[ ( -e "$dest_dir" || -L "$dest_dir" ) && ! -d "$dest_dir" ]]; then
+        echo "install.sh: install directory ${dest_dir} exists and is not a directory" >&2
+        exit 2
+    fi
+
+    if [[ -d "$bin_dest" ]]; then
+        echo "install.sh: refusing to replace directory ${bin_dest}" >&2
+        exit 2
+    fi
+
+    if [[ -L "$bin_dest" ]]; then
+        bin_target="$(readlink "$bin_dest")"
+        if [[ "${bin_target##*/}" != "osh" ]]; then
+            echo "install.sh: refusing to replace symlink ${bin_dest} -> ${bin_target} (target basename is not osh)" >&2
+            exit 2
+        fi
+    fi
+
+    if [[ "$with_shims" -eq 1 ]]; then
+        if [[ ( -e "$target_shims" || -L "$target_shims" ) && ! -d "$target_shims" ]]; then
+            echo "install.sh: shims directory ${target_shims} exists and is not a directory" >&2
+            exit 2
+        fi
+        if [[ "$target_shims" == "$dest_dir" ]]; then
+            echo "install.sh: --shims-dir (${target_shims}) must differ from --dest (${dest_dir})" >&2
+            exit 2
+        fi
+        for sys_dir in ${SYSTEM_BIN_DIRS[@]+"${SYSTEM_BIN_DIRS[@]}"}; do
+            sys_norm="${sys_dir%/}"
+            if [[ "$target_shims" == "$sys_dir" || "$target_shims" == "$sys_norm" ]]; then
+                echo "install.sh: refusing to install shims into system bin directory ${target_shims}" >&2
+                exit 2
+            fi
+        done
+    fi
+}
+
 run_uninstall() {
     local target_shims bin_path name link_path link_target removed=0
+    local account_shell active_shell="" candidate
     target_shims="$(resolve_shims_dir)"
-    bin_path="${DEST}/osh"
+    bin_path="${DEST%/}/osh"
+
+    account_shell="$(detect_account_login_shell)"
+    for candidate in "$account_shell" "${SHELL:-}"; do
+        if is_osh_shell_path "$candidate" "$bin_path" "$target_shims"; then
+            active_shell="$candidate"
+            break
+        fi
+    done
+
+    if [[ -n "$active_shell" ]]; then
+        if [[ "$DRY_RUN" -eq 1 ]]; then
+            echo "warning: login shell (${active_shell}) points to osh; revert with chsh before uninstalling"
+        else
+            echo "install.sh: refusing to uninstall while login shell (${active_shell}) points to osh." >&2
+            echo "Revert first: chsh -s \"\$(command -v zsh || command -v bash || echo /bin/sh)\"" >&2
+            exit 1
+        fi
+    fi
 
     if [[ "$DRY_RUN" -eq 1 ]]; then
         echo "mode: uninstall (dry-run)"
@@ -246,7 +342,7 @@ main() {
         if has_gh_auth; then
             tag="$(gh release view --repo "$REPO" --json tagName --jq '.tagName')"
         elif [[ -n "$token" ]]; then
-            tag="$(curl -fsSL "${auth_args[@]}" \
+            tag="$(curl -fsSL ${auth_args[@]+"${auth_args[@]}"} \
                 "https://api.github.com/repos/${REPO}/releases/latest" \
                 | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
                 | head -n1)"
@@ -279,8 +375,14 @@ main() {
     fi
     [[ -f "$bin_src" ]] || { echo "install.sh: extracted archive missing osh binary" >&2; exit 1; }
 
+    target_shims=""
+    if [[ "$WITH_SHIMS" -eq 1 ]]; then
+        target_shims="$(resolve_shims_dir)"
+    fi
+    preflight_install "$DEST" "${DEST%/}/osh" "$WITH_SHIMS" "$target_shims"
+
     mkdir -p "$DEST"
-    TMP_BIN="${DEST}/osh.tmp.$$"
+    TMP_BIN="${DEST%/}/osh.tmp.$$"
     install -m 0755 "$bin_src" "$TMP_BIN"
 
     if ! "$TMP_BIN" --version >/dev/null; then
@@ -288,19 +390,18 @@ main() {
         exit 1
     fi
 
-    mv -f "$TMP_BIN" "${DEST}/osh"
+    mv -f "$TMP_BIN" "${DEST%/}/osh"
     TMP_BIN=""
-    echo "Installed ${DEST}/osh (${tag}, ${target})"
+    echo "Installed ${DEST%/}/osh (${tag}, ${target})"
 
     if [[ "$WITH_SHIMS" -eq 1 ]]; then
-        target_shims="$(resolve_shims_dir)"
-        "${DEST}/osh" --install-shims "$target_shims"
+        "${DEST%/}/osh" --install-shims "$target_shims"
         echo "Installed shims in ${target_shims}"
         echo "Add to PATH: export PATH=\"${target_shims}:\$PATH\""
     fi
-    echo "Try with your current config: ${DEST}/osh zsh"
+    echo "Try with your current config: ${DEST%/}/osh zsh"
     local help_out
-    help_out="$("${DEST}/osh" --help 2>&1 || true)"
+    help_out="$("${DEST%/}/osh" --help 2>&1 || true)"
     if [[ "$help_out" == *doctor* ]]; then
         echo "Check setup: ${DEST}/osh doctor"
     else

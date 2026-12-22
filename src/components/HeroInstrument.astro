@@ -1,10 +1,10 @@
 ---
+import { formatMs } from '../data/benchmarks';
 import { SHELL_DATA, SHELL_ORDER } from '../data/instrument';
 
 const initialShell = SHELL_DATA.zsh;
 const initialScene = initialShell.scenes[0];
 const initRightPct = Math.max(2.5, (initialScene.rightMs / initialScene.leftMs) * 100).toFixed(2);
-const formatInitMs = (val: number) => (val < 10 ? `${val.toFixed(2)} ms` : `${val.toFixed(1)} ms`);
 const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 const serializedData = JSON.stringify(SHELL_DATA);
 ---
@@ -61,11 +61,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
       <div class="stage-shell">
         <div class="deck">
           <div class="deck-chrome">
-            <div class="win-id" aria-hidden="true">
-              <span class="win-dots"><i></i><i></i><i></i></span>
-              <span class="win-title mono" data-shell-title>{initialShell.shellLabel}</span>
-            </div>
-
             <div class="seg" role="group" aria-label="Select benchmark scenario" data-scene-tabs>
               {initialShell.scenes.map((scene) => (
                 <button
@@ -83,11 +78,8 @@ const serializedData = JSON.stringify(SHELL_DATA);
             <div class="tracks-col">
               <div class="lane osh">
                 <div class="lane-head">
-                  <div class="lane-id">
-                    <span class="lane-name mono" data-right-name>{initialScene.rightName}</span>
-                    <span class="lane-status mono is-done" data-right-status>done · {initialScene.output}</span>
-                  </div>
-                  <span class="lane-time mono tabular" data-right-time>{formatInitMs(initialScene.rightMs)}</span>
+                  <span class="lane-name mono" data-right-name>{initialScene.rightName}</span>
+                  <span class="lane-time mono tabular" data-right-time>{formatMs(initialScene.rightMs)}</span>
                 </div>
                 <div class="lane-track">
                   <div class="lane-fill osh" data-right-fill style={`width:${initRightPct}%`}></div>
@@ -96,11 +88,8 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
               <div class="lane nat">
                 <div class="lane-head">
-                  <div class="lane-id">
-                    <span class="lane-name mono" data-left-name>{initialScene.leftName}</span>
-                    <span class="lane-status mono" data-left-status>done · {initialScene.output}</span>
-                  </div>
-                  <span class="lane-time mono tabular" data-left-time>{formatInitMs(initialScene.leftMs)}</span>
+                  <span class="lane-name mono" data-left-name>{initialScene.leftName}</span>
+                  <span class="lane-time mono tabular" data-left-time>{formatMs(initialScene.leftMs)}</span>
                 </div>
                 <div class="lane-track">
                   <div class="lane-fill nat" data-left-fill style="width:100%"></div>
@@ -110,6 +99,8 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
             <div class="hero-metric">
               <strong class="metric-giant mono tabular" data-ratio-num>{initialScene.ratio}</strong>
+              <span class="metric-sub mono">faster</span>
+              <span class="sr-only" data-ratio-sr>than {initialScene.leftName}</span>
             </div>
           </div>
         </div>
@@ -144,7 +135,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     display: inline-flex; align-items: baseline; gap: 0.35em;
     font-size: 0.78rem; padding: 0.1em 0.42em; color: var(--ink-muted);
     background-color: var(--bg-surface); border: 1px solid var(--border);
-    border-radius: 5px; vertical-align: baseline;
+    border-radius: 5px;
   }
   .dialect-roller {
     display: inline-block; height: 1.25em; line-height: 1.25;
@@ -152,7 +143,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
   }
   .dialect-track {
     display: flex; flex-direction: column;
-    animation: dialect-cycle 8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation: dialect-cycle 4.5s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
     will-change: transform;
   }
   .dialect-track span {
@@ -204,14 +195,10 @@ const serializedData = JSON.stringify(SHELL_DATA);
   .deck { background-color: var(--stage-bg); color: var(--stage-ink); border-radius: var(--radius-md); overflow: hidden; }
 
   .deck-chrome {
-    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.75rem;
     padding: 0.68rem 1.1rem; border-bottom: 1px solid var(--stage-border);
     background-color: #141417;
   }
-  .win-id { display: inline-flex; align-items: center; gap: 0.7rem; min-width: 0; }
-  .win-dots { display: inline-flex; align-items: center; gap: 6px; }
-  .win-dots i { display: block; width: 8px; height: 8px; border-radius: 9999px; background-color: #3F3F46; }
-  .win-title { font-size: 0.78rem; color: var(--stage-muted); white-space: nowrap; }
 
   .seg {
     display: inline-flex; align-items: center; gap: 2px;
@@ -234,11 +221,8 @@ const serializedData = JSON.stringify(SHELL_DATA);
   }
   .lane { display: flex; flex-direction: column; gap: 0.52rem; }
   .lane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
-  .lane-id { display: flex; align-items: baseline; gap: 0.65rem; min-width: 0; }
   .lane-name { font-size: 0.9rem; font-weight: 600; color: var(--stage-muted); white-space: nowrap; }
   .lane.osh .lane-name { color: var(--accent-soft); }
-  .lane-status { font-size: 0.75rem; color: var(--stage-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lane.osh .lane-status.is-done { color: var(--syn-ok); }
   .lane-time { font-size: clamp(1.25rem, 2.2vw, 1.65rem); font-weight: 600; color: #A1A1AA; line-height: 1; white-space: nowrap; }
   .lane.osh .lane-time { color: #FAFAFA; }
 
@@ -254,13 +238,14 @@ const serializedData = JSON.stringify(SHELL_DATA);
     border-left: 1px solid var(--stage-border);
     padding: 1.65rem 1.4rem;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; gap: 0.42rem;
+    text-align: center; gap: 0.35rem;
     background: radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.08), transparent 72%);
   }
   .metric-giant {
     font-size: clamp(2.85rem, 5.2vw, 4.35rem); font-weight: 700;
     letter-spacing: -0.05em; line-height: 0.94; color: #FAFAFA;
   }
+  .metric-sub { font-size: 0.78rem; font-weight: 550; color: var(--stage-muted); letter-spacing: 0.04em; text-transform: uppercase; }
 
   @media (max-width: 760px) {
     .stage-main { grid-template-columns: 1fr; }
@@ -285,10 +270,8 @@ const serializedData = JSON.stringify(SHELL_DATA);
     .dialect-pill button { padding: 0.34rem 0.82rem; font-size: 0.78rem; }
     .stage-shell { padding: 4px; border-radius: 14px; }
     .deck { border-radius: 10px; }
-    .deck-chrome { justify-content: center; padding: 0.5rem 0.6rem; }
-    .win-id { display: none; }
+    .deck-chrome { padding: 0.5rem 0.6rem; }
     .seg :global(button) { padding: 0.32rem 0.68rem; font-size: 0.75rem; }
-    .lane-status { display: none; }
     .lane-time { font-size: 1.15rem; }
     .lane-track { height: 10px; }
   }

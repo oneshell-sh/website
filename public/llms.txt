@@ -13,7 +13,7 @@
 - cargo-binstall: cargo binstall osh && osh install-shims
 - Default login shell: register the dialect shim (.../libexec/osh/zsh or .../libexec/osh/bash) in /etc/shells and run chsh -s; never register bare osh
 
-## Benchmarks (Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
+## Benchmarks (osh main commit 0ee24b2, portable LLVM --release, Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
 - osh zsh vs zsh 5.9.3:
   - Function calls (50k): 2.75 ms vs 354.0 ms (129x faster)
   - Arithmetic loop (200k): 2.49 ms vs 113.9 ms (46x faster)

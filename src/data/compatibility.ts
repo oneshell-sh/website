@@ -7,7 +7,7 @@ export interface SuiteMetric {
 export interface ZshModuleItem {
   name: string;
   provides: string;
-  group: 'profiling' | 'system' | 'network' | 'pattern' | 'ui';
+  group: 'profiling' | 'system' | 'network' | 'pattern' | 'language' | 'ui';
 }
 
 export interface BashParityItem {
@@ -58,9 +58,9 @@ export const ZSH_MODULES: readonly ZshModuleItem[] = [
   { name: 'zsh/zpty', provides: 'Pseudoterminal creation and command driving', group: 'system' },
   { name: 'zsh/zselect', provides: 'File descriptor readiness polling', group: 'system' },
   { name: 'zsh/zutil', provides: 'zstyle, zparseopts, zformat, and zregexparse utilities', group: 'pattern' },
-  { name: 'zsh/mathfunc', provides: 'Floating-point math functions for arithmetic expansion', group: 'profiling' },
-  { name: 'zsh/parameter', provides: 'Readonly reflection maps ($builtins, $options, $commands)', group: 'profiling' },
-  { name: 'zsh/param/private', provides: 'Function-private parameters isolated from dynamic scope', group: 'profiling' },
+  { name: 'zsh/mathfunc', provides: 'Floating-point math functions for arithmetic expansion', group: 'language' },
+  { name: 'zsh/parameter', provides: 'Readonly reflection maps ($builtins, $options, $commands)', group: 'language' },
+  { name: 'zsh/param/private', provides: 'Function-private parameters isolated from dynamic scope', group: 'language' },
   { name: 'zsh/termcap', provides: 'Termcap capability queries', group: 'ui' },
   { name: 'zsh/terminfo', provides: 'Terminfo capability queries', group: 'ui' },
   { name: 'zsh/nearcolor', provides: '24-bit hex color mapping to 256-color terminals', group: 'ui' },

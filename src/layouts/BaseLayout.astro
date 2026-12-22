@@ -10,6 +10,7 @@ interface Props {
   description?: string;
   transparentHeader?: boolean;
   canonicalPath?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -17,6 +18,7 @@ const {
   description = SITE.description,
   transparentHeader = false,
   canonicalPath,
+  noindex = false,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, SITE.url).href;
@@ -46,6 +48,7 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

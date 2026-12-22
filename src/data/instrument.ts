@@ -1,4 +1,4 @@
-import { getComputeGroup, getPluginRow, parseMs, shortSpeedup } from './benchmarks';
+import { getComputeGroup, getPluginRow } from './benchmarks';
 
 export type ShellId = 'zsh' | 'bash' | 'dash';
 
@@ -10,21 +10,18 @@ export interface RaceScene {
   rightName: string;
   leftMs: number;
   rightMs: number;
-  output: string;
 }
 
 export interface ShellInstrumentData {
   id: ShellId;
-  shellLabel: string;
-  defaultScene: string;
   scenes: readonly RaceScene[];
 }
 
 export const SHELL_ORDER: readonly ShellId[] = ['zsh', 'bash', 'dash'];
 
-function heroRatio(label: string): string {
-  const s = shortSpeedup(label);
-  return s.endsWith('%') ? `-${s}` : s;
+function formatMultiplier(nativeMs: number, oshMs: number): string {
+  const ratio = oshMs > 0 ? nativeMs / oshMs : 1;
+  return ratio >= 10 ? `${Math.round(ratio)}x` : `${ratio.toFixed(2)}x`;
 }
 
 const zshCalls = getComputeGroup('zsh', 0);
@@ -42,112 +39,97 @@ const dashSub = getComputeGroup('posix', 2);
 export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
   zsh: {
     id: 'zsh',
-    shellLabel: 'osh zsh',
-    defaultScene: 'calls50k',
     scenes: [
       {
         id: 'calls50k',
         label: '50k Calls',
-        ratio: heroRatio(zshCalls.speedup),
+        ratio: formatMultiplier(zshCalls.nativeMs, zshCalls.oshMs),
         leftName: zshCalls.nativeLabel,
         rightName: zshCalls.oshLabel,
-        leftMs: parseMs(zshCalls.nativeDisplay),
-        rightMs: parseMs(zshCalls.oshDisplay),
-        output: '1250975000',
+        leftMs: zshCalls.nativeMs,
+        rightMs: zshCalls.oshMs,
       },
       {
         id: 'highlight',
         label: 'Live Highlight',
-        ratio: heroRatio(zshSyntaxLive.delta),
+        ratio: formatMultiplier(zshSyntaxLive.nativeMsNum, zshSyntaxLive.oshMs),
         leftName: zshSyntaxLive.nativeShell,
         rightName: 'osh zsh',
-        leftMs: parseMs(zshSyntaxLive.nativeMs),
-        rightMs: parseMs(zshSyntaxLive.oshWarm),
-        output: '100 redraws',
+        leftMs: zshSyntaxLive.nativeMsNum,
+        rightMs: zshSyntaxLive.oshMs,
       },
       {
         id: 'omz',
         label: 'Oh My Zsh',
-        ratio: heroRatio(omzFour.delta),
+        ratio: formatMultiplier(omzFour.nativeMsNum, omzFour.oshMs),
         leftName: omzFour.nativeShell,
         rightName: 'osh zsh',
-        leftMs: parseMs(omzFour.nativeMs),
-        rightMs: parseMs(omzFour.oshWarm),
-        output: 'prompt ready',
+        leftMs: omzFour.nativeMsNum,
+        rightMs: omzFour.oshMs,
       },
     ],
   },
   bash: {
     id: 'bash',
-    shellLabel: 'osh bash',
-    defaultScene: 'loop200k',
     scenes: [
       {
         id: 'loop200k',
         label: '200k Loop',
-        ratio: heroRatio(bashLoop.speedup),
+        ratio: formatMultiplier(bashLoop.nativeMs, bashLoop.oshMs),
         leftName: bashLoop.nativeLabel,
         rightName: bashLoop.oshLabel,
-        leftMs: parseMs(bashLoop.nativeDisplay),
-        rightMs: parseMs(bashLoop.oshDisplay),
-        output: '61320287008',
+        leftMs: bashLoop.nativeMs,
+        rightMs: bashLoop.oshMs,
       },
       {
         id: 'omb',
         label: 'Oh My Bash',
-        ratio: heroRatio(ombDefault.delta),
+        ratio: formatMultiplier(ombDefault.nativeMsNum, ombDefault.oshMs),
         leftName: ombDefault.nativeShell,
         rightName: 'osh bash',
-        leftMs: parseMs(ombDefault.nativeMs),
-        rightMs: parseMs(ombDefault.oshWarm),
-        output: 'prompt ready',
+        leftMs: ombDefault.nativeMsNum,
+        rightMs: ombDefault.oshMs,
       },
       {
         id: 'bcomp',
         label: 'Completions',
-        ratio: heroRatio(bashComp.delta),
+        ratio: formatMultiplier(bashComp.nativeMsNum, bashComp.oshMs),
         leftName: bashComp.nativeShell,
         rightName: 'osh bash',
-        leftMs: parseMs(bashComp.nativeMs),
-        rightMs: parseMs(bashComp.oshWarm),
-        output: 'loaded',
+        leftMs: bashComp.nativeMsNum,
+        rightMs: bashComp.oshMs,
       },
     ],
   },
   dash: {
     id: 'dash',
-    shellLabel: 'osh dash',
-    defaultScene: 'ploop',
     scenes: [
       {
         id: 'ploop',
         label: '100k Loop',
-        ratio: heroRatio(dashLoop.speedup),
+        ratio: formatMultiplier(dashLoop.nativeMs, dashLoop.oshMs),
         leftName: dashLoop.nativeLabel,
         rightName: dashLoop.oshLabel,
-        leftMs: parseMs(dashLoop.nativeDisplay),
-        rightMs: parseMs(dashLoop.oshDisplay),
-        output: '15329963792',
+        leftMs: dashLoop.nativeMs,
+        rightMs: dashLoop.oshMs,
       },
       {
         id: 'pcalls',
         label: '50k Calls',
-        ratio: heroRatio(dashCalls.speedup),
+        ratio: formatMultiplier(dashCalls.nativeMs, dashCalls.oshMs),
         leftName: dashCalls.nativeLabel,
         rightName: dashCalls.oshLabel,
-        leftMs: parseMs(dashCalls.nativeDisplay),
-        rightMs: parseMs(dashCalls.oshDisplay),
-        output: '50000 calls',
+        leftMs: dashCalls.nativeMs,
+        rightMs: dashCalls.oshMs,
       },
       {
         id: 'psub',
         label: 'Subshells',
-        ratio: heroRatio(dashSub.speedup),
+        ratio: formatMultiplier(dashSub.nativeMs, dashSub.oshMs),
         leftName: dashSub.nativeLabel,
         rightName: dashSub.oshLabel,
-        leftMs: parseMs(dashSub.nativeDisplay),
-        rightMs: parseMs(dashSub.oshDisplay),
-        output: '2000 subshells',
+        leftMs: dashSub.nativeMs,
+        rightMs: dashSub.oshMs,
       },
     ],
   },

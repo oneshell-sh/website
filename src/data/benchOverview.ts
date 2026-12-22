@@ -1,7 +1,8 @@
 import {
+  DIALECT_BENCH_TABS,
+  PLUGIN_BENCH_ROWS,
   getComputeGroup,
   getPluginRow,
-  parseMs,
   shortSpeedup,
   type BenchGroup,
   type PluginBenchRow,
@@ -16,13 +17,11 @@ export interface BenchMiniBar {
 export interface BenchSummaryCard {
   title: string;
   tag: string;
-  question: string;
   oshValue: string;
   oshCaption: string;
   badge: string;
   nativeValue: string;
   nativeCaption: string;
-  summary: string;
   meta: string;
   href: string;
   linkLabel: string;
@@ -45,10 +44,14 @@ function barFromGroup(label: string, group: BenchGroup): BenchMiniBar {
 function barFromPlugin(label: string, row: PluginBenchRow): BenchMiniBar {
   return {
     label,
-    oshPct: pctFromMs(parseMs(row.oshWarm), parseMs(row.nativeMs)),
+    oshPct: pctFromMs(row.oshMs, row.nativeMsNum),
     speedLabel: shortSpeedup(row.delta),
   };
 }
+
+const computeCount = DIALECT_BENCH_TABS.reduce((sum, tab) => sum + tab.groups.length, 0);
+const pluginCount = PLUGIN_BENCH_ROWS.filter((row) => row.category === 'plugin').length;
+const startupCount = PLUGIN_BENCH_ROWS.filter((row) => row.category === 'startup').length;
 
 const zshCalls = getComputeGroup('zsh', 0);
 const zshLoop = getComputeGroup('zsh', 1);
@@ -72,14 +75,12 @@ export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
   {
     title: 'Script compute',
     tag: 'zsh / bash / dash',
-    question: 'How fast are hot loops, calls, and subshells?',
     oshValue: zshCalls.oshDisplay,
     oshCaption: 'osh zsh, 50k calls',
     badge: zshCalls.speedup,
     nativeValue: zshCalls.nativeDisplay,
     nativeCaption: zshCalls.nativeLabel,
-    summary: '19x to 129x faster across all 9 compute workloads in Zsh, Bash, and POSIX.',
-    meta: '3 dialects · 9 workloads',
+    meta: `${DIALECT_BENCH_TABS.length} dialects · ${computeCount} workloads`,
     href: '#compute',
     linkLabel: 'See compute',
     bars: [
@@ -93,14 +94,12 @@ export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
   {
     title: 'Interactive plugins',
     tag: 'osh zsh vs zsh 5.9.3',
-    question: 'How fast do unmodified Zsh plugins respond and load?',
     oshValue: zshSyntaxLive.oshWarm,
     oshCaption: '100 live highlights',
     badge: zshSyntaxLive.delta,
     nativeValue: zshSyntaxLive.nativeMs,
     nativeCaption: zshSyntaxLive.nativeShell,
-    summary: '15% to 2.09x faster across Zsh plugins, with Powerlevel10k source load within 0.1 ms of zsh 5.9.3.',
-    meta: '6 Zsh plugin workloads',
+    meta: `${pluginCount} Zsh plugin workloads`,
     href: '#plugins',
     linkLabel: 'See plugins',
     bars: [
@@ -114,14 +113,12 @@ export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
   {
     title: 'Frameworks & startup',
     tag: 'osh vs zsh / bash',
-    question: 'How much faster do full setups and completions load?',
     oshValue: ombDefault.oshWarm,
     oshCaption: 'Oh My Bash default',
     badge: ombDefault.delta,
     nativeValue: ombDefault.nativeMs,
     nativeCaption: ombDefault.nativeShell,
-    summary: '11% to 29% faster warm startup across Oh My Bash, Oh My Zsh, and completions.',
-    meta: '8 startup workloads',
+    meta: `${startupCount} startup workloads`,
     href: '#plugins',
     linkLabel: 'See startup',
     bars: [
