@@ -1,8 +1,4 @@
-import type { ShellId, ShellInstrumentData } from '../data/instrument';
-
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+import type { RaceScene, ShellId, ShellInstrumentData } from '../data/instrument';
 
 export function initHeroInstrument() {
   const dataEl = document.getElementById('osh-shell-data');
@@ -10,14 +6,154 @@ export function initHeroInstrument() {
 
   if (dataEl?.textContent && root) {
     const shellData = JSON.parse(dataEl.textContent) as Record<ShellId, ShellInstrumentData>;
-    const oshEl = root.querySelector<HTMLElement>('[data-deck-osh]');
-    const natEl = root.querySelector<HTMLElement>('[data-deck-nat]');
-    const rowsEl = root.querySelector<HTMLElement>('[data-deck-rows]');
-    const configFileEl = root.querySelector<HTMLElement>('[data-config-file]');
-    const configCodeEl = root.querySelector<HTMLElement>('[data-config-code]');
-    const tryCmdEl = root.querySelector<HTMLElement>('[data-try-cmd]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const sceneTabs = root.querySelector<HTMLElement>('[data-scene-tabs]');
+    const raceGrid = root.querySelector<HTMLElement>('[data-race-grid]');
+    const mobileCmd = root.querySelector<HTMLElement>('[data-mobile-cmd]');
+    const diffView = root.querySelector<HTMLElement>('[data-diff-view]');
+    const leftName = root.querySelector<HTMLElement>('[data-left-name]');
+    const rightName = root.querySelector<HTMLElement>('[data-right-name]');
+    const leftTime = root.querySelector<HTMLElement>('[data-left-time]');
+    const rightTime = root.querySelector<HTMLElement>('[data-right-time]');
+    const leftFill = root.querySelector<HTMLElement>('[data-left-fill]');
+    const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
+    const leftTerm = root.querySelector<HTMLElement>('[data-left-term]');
+    const rightTerm = root.querySelector<HTMLElement>('[data-right-term]');
+    const diffFile = root.querySelector<HTMLElement>('[data-diff-file]');
+    const diffCode = root.querySelector<HTMLElement>('[data-diff-code]');
+    const diffDesc = root.querySelector<HTMLElement>('[data-diff-desc]');
+    const diffLink = root.querySelector<HTMLElement>('[data-diff-link]');
+    const deckCaption = root.querySelector<HTMLElement>('[data-deck-caption]');
+    const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
+    const ratioDelta = root.querySelector<HTMLElement>('[data-ratio-delta]');
+    const replayBtn = root.querySelector<HTMLButtonElement>('[data-replay-btn]');
 
     let activeShell: ShellId = 'zsh';
+    let activeSceneId = shellData.zsh.defaultScene;
+    let rafId = 0;
+
+    function formatMs(val: number): string {
+      return val < 10 ? `${val.toFixed(2)} ms` : `${val.toFixed(1)} ms`;
+    }
+
+    function escapeHtml(s: string): string {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function colorize(text: string, chars: number): string {
+      return escapeHtml(text.slice(0, chars)).replace(/^git\b|"[^"]*"?|--amend/g, (tok) => {
+        if (tok === 'git') return `<span class="term-hi-kw">${tok}</span>`;
+        if (tok === '--amend') return `<span class="term-hi-flag">${tok}</span>`;
+        return `<span class="term-hi-str">${tok}</span>`;
+      });
+    }
+
+    function renderFrame(scene: RaceScene, elapsedMs: number) {
+      const lMs = scene.leftMs ?? 1;
+      const rMs = scene.rightMs ?? 1;
+      const lRatio = Math.min(1, elapsedMs / lMs);
+      const rRatio = Math.min(1, elapsedMs / rMs);
+      const rTargetPct = Math.max(2.5, (rMs / lMs) * 100);
+      if (leftFill) leftFill.style.width = `${(lRatio * 100).toFixed(2)}%`;
+      if (rightFill) rightFill.style.width = `${(rRatio * rTargetPct).toFixed(2)}%`;
+      if (leftTime) leftTime.textContent = formatMs(Math.min(elapsedMs, lMs));
+      if (rightTime) rightTime.textContent = formatMs(Math.min(elapsedMs, rMs));
+
+      if (scene.typing && scene.cmdText) {
+        const lChars = Math.floor(scene.cmdText.length * lRatio);
+        const rChars = Math.floor(scene.cmdText.length * rRatio);
+        if (leftTerm) {
+          leftTerm.innerHTML = `$ ${colorize(scene.cmdText, lChars)}${
+            lRatio >= 1 ? `\n<span class="term-done">done</span> ${escapeHtml(scene.output ?? '')}` : '_'
+          }`;
+        }
+        if (rightTerm) {
+          rightTerm.innerHTML = `$ ${colorize(scene.cmdText, rChars)}${
+            rRatio >= 1 ? `\n<span class="term-orange">done</span> ${escapeHtml(scene.output ?? '')}` : '_'
+          }`;
+        }
+        if (mobileCmd) {
+          mobileCmd.innerHTML = `$ ${colorize(scene.cmdText, scene.cmdText.length)}`;
+        }
+      } else {
+        const cmdText = scene.cmd ?? '';
+        const cmdHtml = `<span class="term-cmd">${escapeHtml(cmdText)}</span>\n`;
+        if (leftTerm) {
+          leftTerm.innerHTML = `${cmdHtml}${
+            lRatio >= 1 ? `<span class="term-done">done</span> ${escapeHtml(scene.output ?? '')}` : 'running...'
+          }`;
+        }
+        if (rightTerm) {
+          rightTerm.innerHTML = `${cmdHtml}${
+            rRatio >= 1 ? `<span class="term-orange">done</span> ${escapeHtml(scene.output ?? '')}` : 'running...'
+          }`;
+        }
+        if (mobileCmd) {
+          mobileCmd.textContent = cmdText;
+        }
+      }
+    }
+
+    function runScene(sceneId: string) {
+      cancelAnimationFrame(rafId);
+      const data = shellData[activeShell];
+      const scene = data.scenes.find((s) => s.id === sceneId) ?? data.scenes[0];
+      activeSceneId = scene.id;
+
+      sceneTabs?.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.scene === scene.id));
+      });
+      if (deckCaption) deckCaption.textContent = scene.caption;
+      if (ratioNum) ratioNum.textContent = scene.ratio;
+      if (ratioDelta) {
+        const suffix = scene.delta.startsWith(scene.ratio)
+          ? scene.delta.slice(scene.ratio.length).trim()
+          : scene.delta;
+        ratioDelta.textContent = suffix;
+      }
+
+      if (scene.isDiff) {
+        raceGrid?.classList.add('hidden');
+        mobileCmd?.classList.remove('visible');
+        diffView?.classList.add('active');
+        if (replayBtn) replayBtn.style.visibility = 'hidden';
+        if (diffFile) diffFile.textContent = scene.diffFile ?? data.rcFile;
+        if (diffLink) diffLink.textContent = scene.diffLink ?? data.symlink;
+        if (diffDesc) diffDesc.textContent = scene.diffDesc ?? '';
+        if (diffCode) {
+          diffCode.innerHTML = (scene.diffLines ?? [])
+            .map((line, i) => `<span class="diff-ln">${String(i + 1).padStart(2, ' ')}</span>${escapeHtml(line)}`)
+            .join('\n');
+        }
+        return;
+      }
+
+      raceGrid?.classList.remove('hidden');
+      mobileCmd?.classList.add('visible');
+      diffView?.classList.remove('active');
+      if (replayBtn) replayBtn.style.visibility = 'visible';
+      if (leftName) leftName.textContent = scene.leftName ?? '';
+      if (rightName) rightName.textContent = scene.rightName ?? '';
+
+      const targetMs = scene.leftMs ?? 1;
+      if (reduced) {
+        renderFrame(scene, targetMs);
+        return;
+      }
+      const start = performance.now();
+      const targetRealMs = Math.max(targetMs * 4, 1300);
+      const scale = targetMs / targetRealMs;
+
+      const tick = (now: number) => {
+        const elapsed = (now - start) * scale;
+        renderFrame(scene, elapsed);
+        if (elapsed < targetMs) {
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+    }
 
     function applyShell(id: ShellId, broadcast: boolean) {
       activeShell = id;
@@ -30,47 +166,16 @@ export function initHeroInstrument() {
         path.classList.toggle('active', path.dataset.trace === id);
       });
 
-      if (oshEl) oshEl.textContent = data.oshName;
-      if (natEl) natEl.textContent = data.nativeName;
-      if (configFileEl) configFileEl.textContent = data.rcFile;
-      if (tryCmdEl) tryCmdEl.textContent = data.tryCmd;
-
-      if (rowsEl) {
-        rowsEl.innerHTML = data.deckBars
-          .map((row) => {
-            const pct = Math.max(2.5, (row.oshMs / row.natMs) * 100).toFixed(2);
-            return `<div class="deck-row">
-              <div class="deck-row-top">
-                <div class="deck-row-title">
-                  <strong>${escapeHtml(row.label)}</strong>
-                  <span>${escapeHtml(row.sub)}</span>
-                </div>
-                <span class="deck-delta mono tabular">${escapeHtml(row.delta)}</span>
-              </div>
-              <div class="deck-bars">
-                <div class="deck-bar-line">
-                  <div class="deck-track"><div class="deck-fill osh" style="width:${pct}%"></div></div>
-                  <span class="deck-ms osh mono tabular">${escapeHtml(row.oshStr)}</span>
-                </div>
-                <div class="deck-bar-line">
-                  <div class="deck-track"><div class="deck-fill nat" style="width:100%"></div></div>
-                  <span class="deck-ms mono tabular">${escapeHtml(row.natStr)}</span>
-                </div>
-              </div>
-            </div>`;
-          })
+      if (sceneTabs) {
+        sceneTabs.innerHTML = data.scenes
+          .map((s) => `<button role="tab" type="button" data-scene="${s.id}" aria-selected="false">${s.label}</button>`)
           .join('');
+        sceneTabs.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
+          btn.addEventListener('click', () => runScene(btn.dataset.scene ?? data.defaultScene));
+        });
       }
 
-      if (configCodeEl) {
-        configCodeEl.innerHTML = data.configLines
-          .map(
-            (line, i) =>
-              `<span class="cfg-line"><span class="cfg-ln">${String(i + 1).padStart(2, ' ')}</span><span class="cfg-txt">${escapeHtml(line)}</span></span>`
-          )
-          .join('');
-      }
-
+      runScene(data.defaultScene);
       if (broadcast) {
         window.dispatchEvent(new CustomEvent<ShellId>('osh:shell-change', { detail: id }));
       }
@@ -83,12 +188,16 @@ export function initHeroInstrument() {
       });
     });
 
+    replayBtn?.addEventListener('click', () => runScene(activeSceneId));
+
     window.addEventListener('osh:shell-change', (ev) => {
       const id = (ev as CustomEvent<ShellId>).detail;
       if (id && id in shellData && id !== activeShell) {
         applyShell(id, false);
       }
     });
+
+    applyShell('zsh', false);
   }
 
   const installBar = document.querySelector<HTMLElement>('[data-install-bar]');

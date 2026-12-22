@@ -1,13 +1,24 @@
 export type ShellId = 'zsh' | 'bash' | 'sh' | 'dash';
 
-export interface DeckBarRow {
+export interface RaceScene {
+  id: string;
   label: string;
-  sub: string;
-  oshMs: number;
-  oshStr: string;
-  natMs: number;
-  natStr: string;
+  isDiff?: boolean;
+  ratio: string;
   delta: string;
+  caption: string;
+  leftName?: string;
+  rightName?: string;
+  leftMs?: number;
+  rightMs?: number;
+  typing?: boolean;
+  cmdText?: string;
+  cmd?: string;
+  output?: string;
+  diffFile?: string;
+  diffLink?: string;
+  diffDesc?: string;
+  diffLines?: readonly string[];
 }
 
 export interface InstrumentBenchRow {
@@ -27,14 +38,12 @@ export interface EcoEntry {
 
 export interface ShellInstrumentData {
   id: ShellId;
-  oshName: string;
-  nativeName: string;
-  tryCmd: string;
   rcFile: string;
+  symlink: string;
   benchTitle: string;
   benchSub: string;
-  deckBars: readonly DeckBarRow[];
-  configLines: readonly string[];
+  defaultScene: string;
+  scenes: readonly RaceScene[];
   rows: readonly InstrumentBenchRow[];
   eco: readonly EcoEntry[];
 }
@@ -51,48 +60,73 @@ export const TERMINAL_UX_ITEMS: readonly EcoEntry[] = [
 export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
   zsh: {
     id: 'zsh',
-    oshName: 'osh zsh',
-    nativeName: 'zsh 5.9.2',
-    tryCmd: 'osh zsh',
     rcFile: '~/.zshrc',
+    symlink: '/usr/local/bin/zsh',
     benchTitle: 'More Zsh measurements',
     benchSub: 'Additional warm runs of osh zsh against zsh 5.9.2 on unmodified scripts and plugins.',
-    deckBars: [
+    defaultScene: 'calls50k',
+    scenes: [
       {
-        label: 'Oh My Zsh startup',
-        sub: '4 plugins, warm',
-        oshMs: 40.4,
-        oshStr: '40.4 ms',
-        natMs: 51.2,
-        natStr: '51.2 ms',
-        delta: '21% faster',
-      },
-      {
-        label: 'Live syntax highlighting',
-        sub: '100 live redraws',
-        oshMs: 116.9,
-        oshStr: '116.9 ms',
-        natMs: 238.4,
-        natStr: '238.4 ms',
-        delta: '2.04x faster',
-      },
-      {
-        label: 'Function calls (50k)',
-        sub: 'Compute ceiling',
-        oshMs: 2.92,
-        oshStr: '2.92 ms',
-        natMs: 344.2,
-        natStr: '344.2 ms',
+        id: 'calls50k',
+        label: '50k Calls',
+        ratio: '118x',
         delta: '118x faster',
+        caption: 'Warm execution of 50,000 shell function calls with identical stdout.',
+        leftName: 'zsh 5.9.2',
+        rightName: 'osh zsh',
+        leftMs: 344.2,
+        rightMs: 2.92,
+        cmd: '$ add3() { (( r = $1 + $2 + $3 )); }\n$ while (( i < 50000 )); do add3 $i 7 13; done',
+        output: '1250975000',
       },
-    ],
-    configLines: [
-      'export ZSH="$HOME/.oh-my-zsh"',
-      'ZSH_THEME="powerlevel10k/powerlevel10k"',
-      'plugins=(git zsh-autosuggestions zsh-syntax-highlighting)',
-      'source "$ZSH/oh-my-zsh.sh"',
-      'eval "$(starship init zsh)"',
-      'eval "$(direnv hook zsh)"',
+      {
+        id: 'highlight',
+        label: 'Highlight',
+        ratio: '2.04x',
+        delta: '2.04x faster',
+        caption: '100 live zsh-syntax-highlighting redraws across 1,300 spans.',
+        leftName: 'zsh 5.9.2',
+        rightName: 'osh zsh',
+        leftMs: 238.4,
+        rightMs: 116.9,
+        typing: true,
+        cmdText: 'git commit -m "perf: fast highlight" --amend',
+        output: '100 redraws rendered',
+      },
+      {
+        id: 'omz',
+        label: 'Oh My Zsh',
+        ratio: '21%',
+        delta: '21% faster',
+        caption: 'Oh My Zsh warm startup with git, autosuggest, syntax-hl, and you-should-use.',
+        leftName: 'zsh 5.9.2',
+        rightName: 'osh zsh',
+        leftMs: 51.2,
+        rightMs: 40.4,
+        cmd: '$ source $ZSH/oh-my-zsh.sh\nplugins=(git autosuggest syntax-hl ysu)',
+        output: 'prompt ready',
+      },
+      {
+        id: 'diff',
+        label: '0-Line Diff',
+        isDiff: true,
+        ratio: '0',
+        delta: '0 lines changed',
+        caption: 'Identical dotfiles before and after installing osh.',
+        diffFile: '~/.zshrc',
+        diffLink: '/usr/local/bin/zsh',
+        diffDesc: 'Zero additions and zero deletions across your rc files, aliases, completions, and plugins.',
+        diffLines: [
+          'export ZSH="$HOME/.oh-my-zsh"',
+          'ZSH_THEME="powerlevel10k/powerlevel10k"',
+          'plugins=(git zsh-autosuggestions zsh-syntax-highlighting)',
+          'source "$ZSH/oh-my-zsh.sh"',
+          'eval "$(starship init zsh)"',
+          'eval "$(direnv hook zsh)"',
+          'eval "$(atuin init zsh --disable-up-arrow)"',
+          'source /usr/share/fzf/key-bindings.zsh',
+        ],
+      },
     ],
     rows: [
       { label: 'Subshells (2,000x)', sub: 'Command substitution', osh: 19.5, oshStr: '19.5 ms', nat: 701.6, natStr: '701.6 ms', delta: '36x faster' },
@@ -113,48 +147,72 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
   },
   bash: {
     id: 'bash',
-    oshName: 'osh bash',
-    nativeName: 'bash 5.3',
-    tryCmd: 'osh bash',
     rcFile: '~/.bashrc',
+    symlink: '/usr/local/bin/bash',
     benchTitle: 'More Bash measurements',
     benchSub: 'Additional warm runs of osh bash against bash 5.3 on unmodified scripts and startups.',
-    deckBars: [
+    defaultScene: 'loop200k',
+    scenes: [
       {
-        label: 'Oh My Bash startup',
-        sub: 'font theme + git',
-        oshMs: 25.8,
-        oshStr: '25.8 ms',
-        natMs: 35.8,
-        natStr: '35.8 ms',
-        delta: '28% faster',
-      },
-      {
-        label: 'bash-completion load',
-        sub: 'Unmodified upstream',
-        oshMs: 7.8,
-        oshStr: '7.80 ms',
-        natMs: 9.8,
-        natStr: '9.80 ms',
-        delta: '20% faster',
-      },
-      {
-        label: 'Arithmetic loop (200k)',
-        sub: 'Compute ceiling',
-        oshMs: 2.62,
-        oshStr: '2.62 ms',
-        natMs: 263.5,
-        natStr: '263.5 ms',
+        id: 'loop200k',
+        label: '200k Loop',
+        ratio: '100x',
         delta: '100x faster',
+        caption: 'Warm execution of 200,000 integer arithmetic iterations with identical stdout.',
+        leftName: 'bash 5.3',
+        rightName: 'osh bash',
+        leftMs: 263.5,
+        rightMs: 2.62,
+        cmd: '$ s=0; i=0\n$ while (( i < 200000 )); do (( s += (i * 3) ^ (i >> 1) )); (( i++ )); done',
+        output: '200000 iterations done',
       },
-    ],
-    configLines: [
-      'export OSH="$HOME/.oh-my-bash"',
-      'OSH_THEME="font"',
-      'plugins=(git bashmarks)',
-      'source "$OSH/oh-my-bash.sh"',
-      'eval "$(starship init bash)"',
-      'eval "$(direnv hook bash)"',
+      {
+        id: 'omb',
+        label: 'Oh My Bash',
+        ratio: '28%',
+        delta: '28% faster',
+        caption: 'Oh My Bash default warm startup with font theme, git, and bashmarks.',
+        leftName: 'bash 5.3.20',
+        rightName: 'osh bash',
+        leftMs: 35.8,
+        rightMs: 25.8,
+        cmd: '$ source ~/.oh-my-bash/oh-my-bash.sh\nOSH_THEME="font"',
+        output: 'prompt ready',
+      },
+      {
+        id: 'bcomp',
+        label: 'Completions',
+        ratio: '20%',
+        delta: '20% faster',
+        caption: 'Warm source load of unmodified upstream bash-completion.',
+        leftName: 'bash 5.3.20',
+        rightName: 'osh bash',
+        leftMs: 9.8,
+        rightMs: 7.8,
+        cmd: '$ source /usr/share/bash-completion/bash_completion',
+        output: 'completions loaded',
+      },
+      {
+        id: 'diff',
+        label: '0-Line Diff',
+        isDiff: true,
+        ratio: '0',
+        delta: '0 lines changed',
+        caption: 'Identical dotfiles before and after installing osh.',
+        diffFile: '~/.bashrc',
+        diffLink: '/usr/local/bin/bash',
+        diffDesc: 'Keep Oh My Bash, readline bind -x shortcuts, and completion scripts untouched.',
+        diffLines: [
+          'export OSH="$HOME/.oh-my-bash"',
+          'OSH_THEME="font"',
+          'plugins=(git bashmarks)',
+          'source "$OSH/oh-my-bash.sh"',
+          'eval "$(starship init bash)"',
+          'eval "$(direnv hook bash)"',
+          'eval "$(atuin init bash --disable-up-arrow)"',
+          'source /usr/share/fzf/key-bindings.bash',
+        ],
+      },
     ],
     rows: [
       { label: 'Function calls (50k)', sub: 'Compute loop', osh: 2.68, oshStr: '2.68 ms', nat: 164.4, natStr: '164.4 ms', delta: '61x faster' },
@@ -172,48 +230,57 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
   },
   sh: {
     id: 'sh',
-    oshName: 'osh sh',
-    nativeName: 'dash',
-    tryCmd: 'osh sh',
-    rcFile: 'deploy.sh',
+    rcFile: '#!/bin/sh',
+    symlink: '/usr/local/bin/sh',
     benchTitle: 'POSIX measurements',
     benchSub: 'Warm runs of osh sh against dash on identical POSIX workloads.',
-    deckBars: [
+    defaultScene: 'ploop',
+    scenes: [
       {
-        label: 'Subshells (2,000x)',
-        sub: 'Command substitution',
-        oshMs: 19.2,
-        oshStr: '19.2 ms',
-        natMs: 371.7,
-        natStr: '371.7 ms',
-        delta: '19x faster',
-      },
-      {
-        label: 'Function calls (50k)',
-        sub: 'POSIX call loop',
-        oshMs: 2.33,
-        oshStr: '2.33 ms',
-        natMs: 69.3,
-        natStr: '69.3 ms',
-        delta: '30x faster',
-      },
-      {
-        label: 'Arithmetic loop (100k)',
-        sub: 'POSIX integer math',
-        oshMs: 2.4,
-        oshStr: '2.40 ms',
-        natMs: 94.6,
-        natStr: '94.6 ms',
+        id: 'ploop',
+        label: '100k Loop',
+        ratio: '39x',
         delta: '39x faster',
+        caption: 'Warm execution of 100,000 POSIX arithmetic iterations.',
+        leftName: 'dash',
+        rightName: 'osh sh',
+        leftMs: 94.6,
+        rightMs: 2.4,
+        cmd: '$ s=0; i=0\n$ while [ "$i" -lt 100000 ]; do s=$((s + i)); i=$((i + 1)); done',
+        output: '4999950000',
       },
-    ],
-    configLines: [
-      '#!/bin/sh',
-      'set -eu',
-      'build_step() {',
-      '  printf "%s\\n" "$1"',
-      '}',
-      'build_step "ready"',
+      {
+        id: 'pcalls',
+        label: '50k Calls',
+        ratio: '30x',
+        delta: '30x faster',
+        caption: 'Warm execution of 50,000 POSIX function calls.',
+        leftName: 'dash',
+        rightName: 'osh sh',
+        leftMs: 69.3,
+        rightMs: 2.33,
+        cmd: '$ f() { x=$(( $1 + 1 )); }\n$ while [ "$i" -lt 50000 ]; do f "$i"; i=$((i + 1)); done',
+        output: '50000 calls done',
+      },
+      {
+        id: 'diff',
+        label: '0-Line Diff',
+        isDiff: true,
+        ratio: '0',
+        delta: '0 lines changed',
+        caption: 'Zero script rewrites required.',
+        diffFile: 'deploy.sh',
+        diffLink: '/usr/local/bin/sh',
+        diffDesc: 'Existing POSIX scripts keep their shebang and behavior untouched.',
+        diffLines: [
+          '#!/bin/sh',
+          'set -eu',
+          'build_step() {',
+          '  printf "%s\\n" "$1"',
+          '}',
+          'build_step "ready"',
+        ],
+      },
     ],
     rows: [
       { label: 'Arithmetic loop (100k)', sub: 'POSIX integer math', osh: 2.4, oshStr: '2.40 ms', nat: 94.6, natStr: '94.6 ms', delta: '39x faster' },
@@ -228,48 +295,57 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
   },
   dash: {
     id: 'dash',
-    oshName: 'osh dash',
-    nativeName: 'dash',
-    tryCmd: 'osh dash',
-    rcFile: 'hook.dash',
+    rcFile: '#!/bin/dash',
+    symlink: '/usr/local/bin/dash',
     benchTitle: 'dash measurements',
     benchSub: 'Warm runs of osh dash against dash on identical POSIX workloads.',
-    deckBars: [
+    defaultScene: 'ploop',
+    scenes: [
       {
-        label: 'Subshells (2,000x)',
-        sub: 'Command substitution',
-        oshMs: 19.2,
-        oshStr: '19.2 ms',
-        natMs: 371.7,
-        natStr: '371.7 ms',
-        delta: '19x faster',
-      },
-      {
-        label: 'Function calls (50k)',
-        sub: 'POSIX call loop',
-        oshMs: 2.33,
-        oshStr: '2.33 ms',
-        natMs: 69.3,
-        natStr: '69.3 ms',
-        delta: '30x faster',
-      },
-      {
-        label: 'Arithmetic loop (100k)',
-        sub: 'POSIX integer math',
-        oshMs: 2.4,
-        oshStr: '2.40 ms',
-        natMs: 94.6,
-        natStr: '94.6 ms',
+        id: 'ploop',
+        label: '100k Loop',
+        ratio: '39x',
         delta: '39x faster',
+        caption: 'Warm execution of 100,000 POSIX arithmetic iterations.',
+        leftName: 'dash',
+        rightName: 'osh dash',
+        leftMs: 94.6,
+        rightMs: 2.4,
+        cmd: '$ s=0; i=0\n$ while [ "$i" -lt 100000 ]; do s=$((s + i)); i=$((i + 1)); done',
+        output: '4999950000',
       },
-    ],
-    configLines: [
-      '#!/bin/dash',
-      'set -eu',
-      'run_hook() {',
-      '  printf "%s\\n" "$1"',
-      '}',
-      'run_hook "ready"',
+      {
+        id: 'pcalls',
+        label: '50k Calls',
+        ratio: '30x',
+        delta: '30x faster',
+        caption: 'Warm execution of 50,000 POSIX function calls.',
+        leftName: 'dash',
+        rightName: 'osh dash',
+        leftMs: 69.3,
+        rightMs: 2.33,
+        cmd: '$ f() { x=$(( $1 + 1 )); }\n$ while [ "$i" -lt 50000 ]; do f "$i"; i=$((i + 1)); done',
+        output: '50000 calls done',
+      },
+      {
+        id: 'diff',
+        label: '0-Line Diff',
+        isDiff: true,
+        ratio: '0',
+        delta: '0 lines changed',
+        caption: 'Zero script rewrites required.',
+        diffFile: 'hook.dash',
+        diffLink: '/usr/local/bin/dash',
+        diffDesc: 'Existing dash scripts keep their shebang and behavior untouched.',
+        diffLines: [
+          '#!/bin/dash',
+          'set -eu',
+          'run_hook() {',
+          '  printf "%s\\n" "$1"',
+          '}',
+          'run_hook "ready"',
+        ],
+      },
     ],
     rows: [
       { label: 'Arithmetic loop (100k)', sub: 'POSIX integer math', osh: 2.4, oshStr: '2.40 ms', nat: 94.6, natStr: '94.6 ms', delta: '39x faster' },
