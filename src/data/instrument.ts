@@ -81,7 +81,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
     scenes: [
       {
         id: 'calls50k',
-        label: '50k Calls',
+        label: '50k function calls',
         ratio: formatMultiplier(zshCalls.nativeMs, zshCalls.oshMs),
         leftName: zshCalls.nativeLabel,
         rightName: zshCalls.oshLabel,
@@ -90,7 +90,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       },
       {
         id: 'highlight',
-        label: 'Live Highlight',
+        label: 'Syntax highlighting',
         ratio: formatMultiplier(zshSyntaxLive.nativeMsNum, zshSyntaxLive.oshMs),
         leftName: zshSyntaxLive.nativeShell,
         rightName: 'osh zsh',
@@ -99,7 +99,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       },
       {
         id: 'omz',
-        label: 'Oh My Zsh',
+        label: 'Oh My Zsh startup',
         ratio: formatMultiplier(omzFour.nativeMsNum, omzFour.oshMs),
         leftName: omzFour.nativeShell,
         rightName: 'osh zsh',
@@ -113,7 +113,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
     scenes: [
       {
         id: 'loop200k',
-        label: '200k Loop',
+        label: '200k loop',
         ratio: formatMultiplier(bashLoop.nativeMs, bashLoop.oshMs),
         leftName: bashLoop.nativeLabel,
         rightName: bashLoop.oshLabel,
@@ -122,7 +122,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       },
       {
         id: 'omb',
-        label: 'Oh My Bash',
+        label: 'Oh My Bash startup',
         ratio: formatMultiplier(ombDefault.nativeMsNum, ombDefault.oshMs),
         leftName: ombDefault.nativeShell,
         rightName: 'osh bash',
@@ -131,7 +131,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       },
       {
         id: 'bcomp',
-        label: 'Completions',
+        label: 'bash-completion',
         ratio: formatMultiplier(bashComp.nativeMsNum, bashComp.oshMs),
         leftName: bashComp.nativeShell,
         rightName: 'osh bash',
@@ -145,7 +145,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
     scenes: [
       {
         id: 'ploop',
-        label: '100k Loop',
+        label: '100k loop',
         ratio: formatMultiplier(dashLoop.nativeMs, dashLoop.oshMs),
         leftName: dashLoop.nativeLabel,
         rightName: dashLoop.oshLabel,
@@ -154,7 +154,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       },
       {
         id: 'pcalls',
-        label: '50k Calls',
+        label: '50k function calls',
         ratio: formatMultiplier(dashCalls.nativeMs, dashCalls.oshMs),
         leftName: dashCalls.nativeLabel,
         rightName: dashCalls.oshLabel,
@@ -163,7 +163,7 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       },
       {
         id: 'psub',
-        label: 'Subshells',
+        label: '2k subshells',
         ratio: formatMultiplier(dashSub.nativeMs, dashSub.oshMs),
         leftName: dashSub.nativeLabel,
         rightName: dashSub.oshLabel,

@@ -26,7 +26,7 @@ const PERF_MINI = [
   },
   {
     label: 'Oh My Bash startup',
-    delta: shortSpeedup(ombDefault.delta),
+    delta: `${(ombDefault.nativeMsNum / ombDefault.oshMs).toFixed(2)}x`,
     oshPct: pct(ombDefault.oshMs, ombDefault.nativeMsNum),
   },
 ] as const;
@@ -34,7 +34,7 @@ const PERF_MINI = [
 const UX_ITEMS = [
   { title: 'Zero-flicker redraws', desc: 'Synchronized frame updates on rapid typing and completion menus.' },
   { title: 'Native multiline input', desc: 'Shift+Enter or Alt+Enter inserts a literal newline cleanly.' },
-  { title: 'Prompt marks & osh doctor', desc: 'Jump between commands and inspect symlinks or cache health.' },
+  { title: 'Prompt marks', desc: 'Jump between commands in terminals that support OSC 133.' },
 ] as const;
 
 const COMPAT_TOOLS = [
@@ -57,7 +57,7 @@ const COMPAT_TOOLS = [
       <article class="pillar-card">
         <h2 class="pillar-title">Faster where it counts</h2>
         <p class="pillar-desc">
-          Up to 129x on script compute and faster warm startup on 22 of 23 benchmarks.
+          A built-in JIT compiles hot loops and functions up to 129x faster. Live highlighting and suggestions run about 2x faster. Ahead in 22 of 23 benchmarks; Powerlevel10k loads 0.1 ms slower.
         </p>
 
         <div class="mini-bars">
@@ -81,7 +81,7 @@ const COMPAT_TOOLS = [
       <article class="pillar-card">
         <h2 class="pillar-title">Smooth daily terminal use</h2>
         <p class="pillar-desc">
-          Quiet interactive ergonomics built into the line editor with zero extra configuration.
+          Built into the line editor and on by default.
         </p>
 
         <ul class="ux-list">
@@ -97,9 +97,9 @@ const COMPAT_TOOLS = [
       </article>
 
       <article class="pillar-card">
-        <h2 class="pillar-title">Change nothing else.</h2>
+        <h2 class="pillar-title">Change nothing else</h2>
         <p class="pillar-desc">
-          Verified on <strong>1,454 / 1,454</strong> Zsh 5.9.3 and <strong>86 / 86</strong> Bash 5.3 suite tests.
+          No new syntax. Passes <strong>1,454 / 1,454</strong> Zsh 5.9.3 differential cases and <strong>86 / 86</strong> GNU Bash 5.3 suite tests. One upstream Zsh gap is tracked in the docs.
         </p>
 
         <div class="tool-grid">
