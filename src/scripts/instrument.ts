@@ -8,25 +8,19 @@ export function initHeroInstrument() {
     const shellData = JSON.parse(dataEl.textContent) as Record<ShellId, ShellInstrumentData>;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const shellTitle = root.querySelector<HTMLElement>('[data-shell-title]');
     const sceneTabs = root.querySelector<HTMLElement>('[data-scene-tabs]');
-    const raceGrid = root.querySelector<HTMLElement>('[data-race-grid]');
-    const mobileCmd = root.querySelector<HTMLElement>('[data-mobile-cmd]');
-    const diffView = root.querySelector<HTMLElement>('[data-diff-view]');
+    const cmdText = root.querySelector<HTMLElement>('[data-cmd-text]');
     const leftName = root.querySelector<HTMLElement>('[data-left-name]');
     const rightName = root.querySelector<HTMLElement>('[data-right-name]');
+    const leftStatus = root.querySelector<HTMLElement>('[data-left-status]');
+    const rightStatus = root.querySelector<HTMLElement>('[data-right-status]');
     const leftTime = root.querySelector<HTMLElement>('[data-left-time]');
     const rightTime = root.querySelector<HTMLElement>('[data-right-time]');
     const leftFill = root.querySelector<HTMLElement>('[data-left-fill]');
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
-    const leftTerm = root.querySelector<HTMLElement>('[data-left-term]');
-    const rightTerm = root.querySelector<HTMLElement>('[data-right-term]');
-    const diffFile = root.querySelector<HTMLElement>('[data-diff-file]');
-    const diffCode = root.querySelector<HTMLElement>('[data-diff-code]');
-    const diffDesc = root.querySelector<HTMLElement>('[data-diff-desc]');
-    const diffLink = root.querySelector<HTMLElement>('[data-diff-link]');
-    const deckCaption = root.querySelector<HTMLElement>('[data-deck-caption]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
-    const ratioDelta = root.querySelector<HTMLElement>('[data-ratio-delta]');
+    const ratioSub = root.querySelector<HTMLElement>('[data-ratio-sub]');
     const stageStats = root.querySelector<HTMLElement>('[data-stage-stats]');
     const replayBtn = root.querySelector<HTMLButtonElement>('[data-replay-btn]');
 
@@ -42,7 +36,7 @@ export function initHeroInstrument() {
       return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function colorize(text: string, chars: number): string {
+    function colorizeTyping(text: string, chars: number): string {
       return escapeHtml(text.slice(0, chars)).replace(/^git\b|"[^"]*"?|--amend/g, (tok) => {
         if (tok === 'git') return `<span class="term-hi-kw">${tok}</span>`;
         if (tok === '--amend') return `<span class="term-hi-flag">${tok}</span>`;
@@ -50,48 +44,39 @@ export function initHeroInstrument() {
       });
     }
 
+    function renderStaticCmd(text: string): string {
+      const idx = text.indexOf('  # ');
+      if (idx === -1) return escapeHtml(text);
+      return `${escapeHtml(text.slice(0, idx))}<span class="term-comment">${escapeHtml(text.slice(idx))}</span>`;
+    }
+
     function renderFrame(scene: RaceScene, elapsedMs: number) {
-      const lMs = scene.leftMs ?? 1;
-      const rMs = scene.rightMs ?? 1;
+      const lMs = scene.leftMs || 1;
+      const rMs = scene.rightMs || 1;
       const lRatio = Math.min(1, elapsedMs / lMs);
       const rRatio = Math.min(1, elapsedMs / rMs);
       const rTargetPct = Math.max(2.5, (rMs / lMs) * 100);
+
       if (leftFill) leftFill.style.width = `${(lRatio * 100).toFixed(2)}%`;
       if (rightFill) rightFill.style.width = `${(rRatio * rTargetPct).toFixed(2)}%`;
       if (leftTime) leftTime.textContent = formatMs(Math.min(elapsedMs, lMs));
       if (rightTime) rightTime.textContent = formatMs(Math.min(elapsedMs, rMs));
 
-      if (scene.typing && scene.cmdText) {
-        const lChars = Math.floor(scene.cmdText.length * lRatio);
-        const rChars = Math.floor(scene.cmdText.length * rRatio);
-        if (leftTerm) {
-          leftTerm.innerHTML = `$ ${colorize(scene.cmdText, lChars)}${
-            lRatio >= 1 ? `\n<span class="term-done">done</span> ${escapeHtml(scene.output ?? '')}` : '_'
-          }`;
-        }
-        if (rightTerm) {
-          rightTerm.innerHTML = `$ ${colorize(scene.cmdText, rChars)}${
-            rRatio >= 1 ? `\n<span class="term-orange">done</span> ${escapeHtml(scene.output ?? '')}` : '_'
-          }`;
-        }
-        if (mobileCmd) {
-          mobileCmd.innerHTML = `$ ${colorize(scene.cmdText, scene.cmdText.length)}`;
-        }
-      } else {
-        const cmdText = scene.cmd ?? '';
-        const cmdHtml = `<span class="term-cmd">${escapeHtml(cmdText)}</span>\n`;
-        if (leftTerm) {
-          leftTerm.innerHTML = `${cmdHtml}${
-            lRatio >= 1 ? `<span class="term-done">done</span> ${escapeHtml(scene.output ?? '')}` : 'running...'
-          }`;
-        }
-        if (rightTerm) {
-          rightTerm.innerHTML = `${cmdHtml}${
-            rRatio >= 1 ? `<span class="term-orange">done</span> ${escapeHtml(scene.output ?? '')}` : 'running...'
-          }`;
-        }
-        if (mobileCmd) {
-          mobileCmd.textContent = cmdText;
+      if (rightStatus) {
+        rightStatus.textContent = rRatio >= 1 ? `done · ${scene.output}` : 'running...';
+        rightStatus.classList.toggle('is-done', rRatio >= 1);
+      }
+      if (leftStatus) {
+        leftStatus.textContent = lRatio >= 1 ? `done · ${scene.output}` : 'running...';
+      }
+
+      if (cmdText) {
+        if (scene.typing) {
+          const chars = Math.floor(scene.cmd.length * rRatio);
+          const cursor = rRatio < 1 ? '<span class="term-cursor">_</span>' : '';
+          cmdText.innerHTML = `${colorizeTyping(scene.cmd, chars)}${cursor}`;
+        } else {
+          cmdText.innerHTML = renderStaticCmd(scene.cmd);
         }
       }
     }
@@ -105,39 +90,12 @@ export function initHeroInstrument() {
       sceneTabs?.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
         btn.setAttribute('aria-selected', String(btn.dataset.scene === scene.id));
       });
-      if (deckCaption) deckCaption.textContent = scene.caption;
+      if (leftName) leftName.textContent = scene.leftName;
+      if (rightName) rightName.textContent = scene.rightName;
       if (ratioNum) ratioNum.textContent = scene.ratio;
-      if (ratioDelta) {
-        const suffix = scene.delta.startsWith(scene.ratio)
-          ? scene.delta.slice(scene.ratio.length).trim()
-          : scene.delta;
-        ratioDelta.textContent = suffix;
-      }
+      if (ratioSub) ratioSub.textContent = scene.delta;
 
-      if (scene.isDiff) {
-        raceGrid?.classList.add('hidden');
-        mobileCmd?.classList.remove('visible');
-        diffView?.classList.add('active');
-        if (replayBtn) replayBtn.style.visibility = 'hidden';
-        if (diffFile) diffFile.textContent = scene.diffFile ?? data.rcFile;
-        if (diffLink) diffLink.textContent = scene.diffLink ?? data.symlink;
-        if (diffDesc) diffDesc.textContent = scene.diffDesc ?? '';
-        if (diffCode) {
-          diffCode.innerHTML = (scene.diffLines ?? [])
-            .map((line, i) => `<span class="diff-ln">${String(i + 1).padStart(2, ' ')}</span>${escapeHtml(line)}`)
-            .join('\n');
-        }
-        return;
-      }
-
-      raceGrid?.classList.remove('hidden');
-      mobileCmd?.classList.add('visible');
-      diffView?.classList.remove('active');
-      if (replayBtn) replayBtn.style.visibility = 'visible';
-      if (leftName) leftName.textContent = scene.leftName ?? '';
-      if (rightName) rightName.textContent = scene.rightName ?? '';
-
-      const targetMs = scene.leftMs ?? 1;
+      const targetMs = scene.leftMs || 1;
       if (reduced) {
         renderFrame(scene, targetMs);
         return;
@@ -163,6 +121,7 @@ export function initHeroInstrument() {
       root?.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
         btn.setAttribute('aria-selected', String(btn.dataset.shellBtn === id));
       });
+      if (shellTitle) shellTitle.textContent = data.shellLabel;
 
       if (stageStats) {
         stageStats.innerHTML = data.stageStats
@@ -175,7 +134,7 @@ export function initHeroInstrument() {
 
       if (sceneTabs) {
         sceneTabs.innerHTML = data.scenes
-          .map((s) => `<button role="tab" type="button" data-scene="${s.id}" aria-selected="false">${s.label}</button>`)
+          .map((s) => `<button role="tab" type="button" data-scene="${s.id}" aria-selected="false">${escapeHtml(s.label)}</button>`)
           .join('');
         sceneTabs.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
           btn.addEventListener('click', () => runScene(btn.dataset.scene ?? data.defaultScene));
