@@ -6,6 +6,7 @@ import { PLUGIN_BENCH_METHOD, PLUGIN_BENCH_ROWS } from '../data/benchmarks';
 
 const tocItems = [
   { id: 'install', label: 'Install' },
+  { id: 'replace-shell', label: 'Replace your shell' },
   { id: 'multicall', label: 'Multicall dispatch' },
   { id: 'compatibility', label: 'Compatibility' },
   { id: 'license', label: 'License' },
@@ -46,7 +47,21 @@ const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
 };
 
 const releaseCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
+const brewCmd = 'brew tap oneshell-sh/tap\nbrew install osh';
+const brewHeadCmd = 'brew install --HEAD oneshell-sh/tap/osh';
 const uninstallCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --uninstall';
+const replaceChshCmd = [
+  '# Register the dialect shim (never bare osh)',
+  'echo "$HOME/.local/libexec/osh/zsh" | sudo tee -a /etc/shells',
+  'chsh -s "$HOME/.local/libexec/osh/zsh"',
+  '',
+  '# For Homebrew, use: "$(brew --prefix)/opt/osh/libexec/osh/zsh"',
+  '# For Bash instead, replace trailing /zsh with /bash',
+].join('\n');
+const rollbackChshCmd = [
+  '# Revert default login shell to system Zsh (or /bin/bash)',
+  'chsh -s /bin/zsh',
+].join('\n');
 const sourceCmd = `git clone ${SITE.repoUrl}.git\ncd osh\nscripts/install-local.sh`;
 const activateCmd = `export PATH="$HOME/.local/libexec/osh:$PATH"`;
 const multicallCmd = [
@@ -112,6 +127,21 @@ const multicallCmd = [
             <pre><code id="cmd-release">{releaseCmd}</code></pre>
           </div>
 
+          <h3 class="type-subheading">Homebrew (macOS and Linux)</h3>
+          <p class="type-body">
+            Install via the official tap <code>oneshell-sh/tap</code>. Linux x86-64 installs the prebuilt <code>{SITE.releaseTag}</code> binary; macOS and Linux ARM64 build from source with Cargo. Shims are linked at <code>$(brew --prefix)/opt/osh/libexec/osh</code>.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Homebrew tap</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-brew">Copy</button>
+            </div>
+            <pre><code id="cmd-brew">{brewCmd}</code></pre>
+          </div>
+          <p class="type-sm muted">
+            To build the latest <code>main</code> branch (with Zsh 5.9.3 and newer commands), run <code>{brewHeadCmd}</code>.
+          </p>
+
           <h3 class="type-subheading">Installer flags and authentication</h3>
           <div class="data-table-wrap">
             <table class="data-table">
@@ -158,7 +188,7 @@ const multicallCmd = [
 
           <h3 class="type-subheading">Uninstall</h3>
           <p class="type-body">
-            Run the installer with <code>--uninstall</code> to delete <code>~/.local/bin/osh</code> and symlinks in <code>~/.local/libexec/osh</code> pointing to <code>osh</code>, then remove the <code>PATH</code> export from your shell profile. Pass <code>--dest</code> or <code>--shims-dir</code> if you installed to custom paths.
+            Run the installer with <code>--uninstall</code> to delete <code>~/.local/bin/osh</code> and symlinks in <code>~/.local/libexec/osh</code> pointing to <code>osh</code>, then remove the <code>PATH</code> export from your shell profile. Pass <code>--dest</code> or <code>--shims-dir</code> if you installed to custom paths. If you installed with Homebrew, run <code>brew uninstall osh</code> (revert <code>chsh</code> first if set as your login shell).
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -166,6 +196,45 @@ const multicallCmd = [
               <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-uninstall">Copy</button>
             </div>
             <pre><code id="cmd-uninstall">{uninstallCmd}</code></pre>
+          </div>
+        </section>
+
+        <section id="replace-shell" class="docs-section">
+          <h2 class="type-heading">Replace your local shell</h2>
+          <p class="type-body">
+            OneShell never modifies <code>/bin</code> or <code>/usr/bin</code>. Switch gradually in three steps depending on how much of your workflow you want routed through <code>osh</code>.
+          </p>
+
+          <h3 class="type-subheading">1. Try interactively</h3>
+          <p class="type-body">
+            Run <code>osh zsh</code> or <code>osh bash</code> inside any open terminal to load your existing dotfiles (<code>~/.zshrc</code> or <code>~/.bashrc</code>) with zero system changes. Type <code>exit</code> to return to your previous shell.
+          </p>
+
+          <h3 class="type-subheading">2. Prepend shims or set your terminal command</h3>
+          <p class="type-body">
+            For daily use without touching <code>/etc/shells</code>, prepend <code>$HOME/.local/libexec/osh</code> (or <code>$(brew --prefix)/opt/osh/libexec/osh</code> for Homebrew) to <code>PATH</code> so <code>zsh</code>, <code>bash</code>, <code>sh</code>, and <code>dash</code> resolve to <code>osh</code>. Or point your terminal emulator (Ghostty, iTerm2, WezTerm, Kitty, Alacritty, or tmux) directly at <code>~/.local/libexec/osh/zsh</code>.
+          </p>
+
+          <h3 class="type-subheading">3. Set as your default login shell</h3>
+          <p class="type-body">
+            Register the <strong>dialect shim</strong> (<code>.../libexec/osh/zsh</code> or <code>.../libexec/osh/bash</code>) in <code>/etc/shells</code> and pass it to <code>chsh -s</code>. <strong>Never</strong> set bare <code>osh</code> as a login shell, because login passes <code>-&lt;name&gt;</code> as <code>argv[0]</code> and bare <code>osh</code> runs strictly as the multicall dispatcher.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Register shim and switch login shell</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-replace-chsh">Copy</button>
+            </div>
+            <pre><code id="cmd-replace-chsh">{replaceChshCmd}</code></pre>
+          </div>
+          <p class="type-body">
+            Open a new login session and run <code>echo "$SHELL"</code> and <code>zsh --version</code> to confirm <code>osh</code> is active. To roll back at any time:
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Revert to system shell</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-rollback-chsh">Copy</button>
+            </div>
+            <pre><code id="cmd-rollback-chsh">{rollbackChshCmd}</code></pre>
           </div>
         </section>
 
