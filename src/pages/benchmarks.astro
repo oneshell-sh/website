@@ -15,7 +15,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 
 <BaseLayout
   title="Benchmarks | OneShell (osh)"
-  description="Warm default-mode benchmarks comparing osh against unmodified zsh 5.9.2, bash 5.3, and dash across compute loops, plugins, frameworks, and completions."
+  description="Warm default-mode benchmarks comparing osh against unmodified zsh 5.9.3, bash 5.3, and dash across compute loops, plugins, frameworks, and completions."
   canonicalPath="/benchmarks"
 >
   <section class="bench-hero paper-grid">
@@ -23,7 +23,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
       <div class="hero-lead">
         <h1 class="bench-title">Benchmarks</h1>
         <p class="bench-sub">
-          Warm default-mode runs against unmodified <code>zsh 5.9.2</code>, <code>bash 5.3</code>, and <code>dash</code> with identical output verified.
+          Warm default-mode runs against unmodified <code>zsh 5.9.3</code>, <code>bash 5.3</code>, and <code>dash</code> with identical output verified.
           <a href="#method" class="method-link">How we measure &darr;</a>
         </p>
       </div>
@@ -200,7 +200,10 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
             {PLUGIN_BENCH_ROWS.map((row) => {
               const oshVal = parseMs(row.oshWarm);
               const natVal = parseMs(row.nativeMs);
-              const pct = natVal > 0 ? Math.max(2, (oshVal / natVal) * 100).toFixed(2) : '100';
+              const maxVal = Math.max(oshVal, natVal);
+              const oshPct = maxVal > 0 ? Math.max(2, (oshVal / maxVal) * 100).toFixed(2) : '100';
+              const natPct = maxVal > 0 ? Math.max(2, (natVal / maxVal) * 100).toFixed(2) : '100';
+              const isSlower = row.delta.includes('slower');
               const group = shellGroup(row.nativeShell);
               return (
                 <tr class="plugin-row" data-shell-group={group}>
@@ -209,15 +212,15 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
                     <span>{row.workload}</span>
                   </td>
                   <td class="plugin-bars" aria-hidden="true">
-                    <div class="plugin-track"><div class="pair-fill osh" style={`width:${pct}%`}></div></div>
-                    <div class="plugin-track"><div class="pair-fill nat" style="width:100%"></div></div>
+                    <div class="plugin-track"><div class="pair-fill osh" style={`width:${oshPct}%`}></div></div>
+                    <div class="plugin-track"><div class="pair-fill nat" style={`width:${natPct}%`}></div></div>
                   </td>
                   <td class="plugin-val osh mono tabular" data-label="osh">{row.oshWarm}</td>
                   <td class="plugin-val native mono tabular" data-label="native">
                     <span>{row.nativeMs}</span>
                     <small>{row.nativeShell}</small>
                   </td>
-                  <td class="plugin-delta mono tabular">{row.delta}</td>
+                  <td class:list={['plugin-delta mono tabular', { 'is-slower': isSlower }]}>{row.delta}</td>
                 </tr>
               );
             })}
@@ -348,6 +351,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .plugin-val { font-size: var(--text-sm); color: var(--ink-muted); }
   .plugin-val.native small { display: block; font-size: 0.72rem; color: var(--ink-muted); }
   .plugin-delta { font-size: var(--text-sm); font-weight: 700; color: var(--accent); }
+  .plugin-delta.is-slower { color: var(--ink-muted); font-weight: 600; }
 
   .band-method { background-color: var(--bg-paper); padding-block: clamp(2.25rem, 4.5vw, 3.25rem); }
   .method-card {

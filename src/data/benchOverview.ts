@@ -58,15 +58,15 @@ const dashLoop = getComputeGroup('posix', 0);
 
 const zshSyntaxLive = getPluginRow('zsh-syntax-highlighting', '100 live highlights');
 const zshAutoLive = getPluginRow('zsh-autosuggestions', '200 live lookups');
-const fastSyntaxLoad = getPluginRow('fast-syntax-highlighting', 'Source load');
 const zshSyntaxLoad = getPluginRow('zsh-syntax-highlighting', 'Source load');
-const p10kLoad = getPluginRow('Powerlevel10k', 'Source load');
+const fastSyntaxLoad = getPluginRow('fast-syntax-highlighting', 'Source load');
+const rupaZLoad = getPluginRow('rupa/z', 'z.sh source load');
 
 const ombDefault = getPluginRow('Oh My Bash (default)', 'font theme');
+const compinitC = getPluginRow('compinit -C', 'Warm dump');
+const omzFast = getPluginRow('OMZ + fast-syntax-hl', 'git, autosuggest');
 const omzFour = getPluginRow('Oh My Zsh (4 plugins)', 'git, autosuggest');
 const bashComp = getPluginRow('bash-completion', 'Source load');
-const omzP10k = getPluginRow('OMZ + P10k + 3 plugins', 'Startup');
-const compinitC = getPluginRow('compinit -C', 'Warm dump');
 
 export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
   {
@@ -78,7 +78,7 @@ export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
     badge: zshCalls.speedup,
     nativeValue: zshCalls.nativeDisplay,
     nativeCaption: zshCalls.nativeLabel,
-    summary: '19x to 118x faster across all 9 compute workloads in Zsh, Bash, and POSIX.',
+    summary: '19x to 129x faster across all 9 compute workloads in Zsh, Bash, and POSIX.',
     meta: '3 dialects · 9 workloads',
     href: '#compute',
     linkLabel: 'See compute',
@@ -92,23 +92,23 @@ export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
   },
   {
     title: 'Interactive plugins',
-    tag: 'osh zsh vs zsh 5.9.2',
+    tag: 'osh zsh vs zsh 5.9.3',
     question: 'How fast do unmodified Zsh plugins respond and load?',
     oshValue: zshSyntaxLive.oshWarm,
     oshCaption: '100 live highlights',
     badge: zshSyntaxLive.delta,
     nativeValue: zshSyntaxLive.nativeMs,
     nativeCaption: zshSyntaxLive.nativeShell,
-    summary: 'Faster on every tested Zsh plugin, including 2.04x on live syntax highlighting.',
+    summary: '15% to 2.09x faster across Zsh plugins, with Powerlevel10k source load within 0.1 ms of zsh 5.9.3.',
     meta: '6 Zsh plugin workloads',
     href: '#plugins',
     linkLabel: 'See plugins',
     bars: [
       barFromPlugin('syntax-hl (live)', zshSyntaxLive),
       barFromPlugin('autosuggest (live)', zshAutoLive),
-      barFromPlugin('fast-syntax-hl', fastSyntaxLoad),
       barFromPlugin('syntax-hl (load)', zshSyntaxLoad),
-      barFromPlugin('Powerlevel10k', p10kLoad),
+      barFromPlugin('fast-syntax-hl', fastSyntaxLoad),
+      barFromPlugin('rupa/z', rupaZLoad),
     ],
   },
   {
@@ -120,16 +120,16 @@ export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
     badge: ombDefault.delta,
     nativeValue: ombDefault.nativeMs,
     nativeCaption: ombDefault.nativeShell,
-    summary: '13% to 28% faster warm startup across Oh My Bash, Oh My Zsh, and completions.',
+    summary: '11% to 29% faster warm startup across Oh My Bash, Oh My Zsh, and completions.',
     meta: '8 startup workloads',
     href: '#plugins',
     linkLabel: 'See startup',
     bars: [
       barFromPlugin('Oh My Bash', ombDefault),
+      barFromPlugin('compinit -C', compinitC),
+      barFromPlugin('OMZ + fast-syntax', omzFast),
       barFromPlugin('Oh My Zsh (4)', omzFour),
       barFromPlugin('bash-completion', bashComp),
-      barFromPlugin('OMZ + P10k', omzP10k),
-      barFromPlugin('compinit -C', compinitC),
     ],
   },
 ];

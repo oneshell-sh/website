@@ -182,12 +182,14 @@ if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
   const llms = fs.readFileSync(llmsPath, 'utf8');
   const benchSrc = fs.readFileSync(benchSrcPath, 'utf8');
   const p10kBlock = benchSrc.match(/plugin:\s*'Powerlevel10k'[\s\S]{0,200}/);
-  if (!p10kBlock || !p10kBlock[0].includes("oshWarm: '3.40 ms'") || !p10kBlock[0].includes("nativeMs: '3.62 ms'")) {
+  if (!p10kBlock || !p10kBlock[0].includes("oshWarm: '3.95 ms'") || !p10kBlock[0].includes("nativeMs: '3.82 ms'")) {
     errors.push('Unexpected Powerlevel10k numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
   }
   for (const snippet of [
     'Keep your dotfiles. Lose the lag.',
-    'Powerlevel10k (source load): osh zsh 3.40 ms vs zsh 5.9.2 3.62 ms (6% faster)',
+    'osh zsh vs zsh 5.9.3',
+    'Function calls (50k): 2.75 ms vs 354.0 ms (129x faster)',
+    'Powerlevel10k (source load): osh zsh 3.95 ms vs zsh 5.9.3 3.82 ms (0.1 ms slower)',
     'https://oneshell.sh/benchmarks',
   ]) {
     if (!llms.includes(snippet)) {
