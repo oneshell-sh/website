@@ -249,9 +249,9 @@ const multicallCmd = [
                 <tr>
                   <th scope="col">Plugin</th>
                   <th scope="col">Workload</th>
-                  <th scope="col">osh (warm)</th>
-                  <th scope="col">osh (no cache)</th>
+                  <th scope="col">osh</th>
                   <th scope="col">Native</th>
+                  <th scope="col">Speedup</th>
                 </tr>
               </thead>
               <tbody class="tabular">
@@ -260,8 +260,8 @@ const multicallCmd = [
                     <td class="mono type-sm">{row.plugin}</td>
                     <td class="type-sm muted">{row.workload}</td>
                     <td class="mono type-sm nowrap-cell">{row.oshWarm}</td>
-                    <td class="mono type-sm muted nowrap-cell">{row.oshNoCache}</td>
                     <td class="mono type-sm nowrap-cell">{row.nativeMs} ({row.nativeShell})</td>
+                    <td class="mono type-sm nowrap-cell">{row.delta}</td>
                   </tr>
                 ))}
               </tbody>
