@@ -1,6 +1,6 @@
 # OneShell (osh)
 
-> Change your shell. Change nothing else. Drop-in Zsh 5.9.2, GNU Bash 5.3, and POSIX sh in one 12 MB binary.
+> Change your shell. Change nothing else. Drop-in Zsh 5.9.3, GNU Bash 5.3, and POSIX sh in one 12 MB binary.
 
 ## Release
 - Version: 0.1.0 (tag v0.1.0)
@@ -39,7 +39,7 @@
   - Powerlevel10k (source load): osh zsh 3.92 ms vs zsh 5.9.2 3.57 ms (0.3 ms slower)
 
 ## Compatibility
-- Zsh 5.9.2 test suite: 1,443/1,443 pass
+- Zsh 5.9.3 test suite: 1,454/1,454 pass
 - GNU Bash 5.3 official suite: 86/86 pass
 - 26 standard Zsh modules built in
 - Interactive PTY verified tools: Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, tmux

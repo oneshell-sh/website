@@ -18,8 +18,8 @@ export interface BashParityItem {
 
 export const SUITE_METRICS: readonly SuiteMetric[] = [
   {
-    suite: 'Zsh 5.9.2 upstream test suite',
-    result: '1,443 / 1,443',
+    suite: 'Zsh 5.9.3 upstream test suite',
+    result: '1,454 / 1,454',
     detail: '100.0% pass rate with 0 timeouts.',
   },
   {
