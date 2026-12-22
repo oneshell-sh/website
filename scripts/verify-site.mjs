@@ -33,12 +33,22 @@ const requiredDist = [
   'llms.txt',
   'sitemap-index.xml',
   'og-image.png',
+  'CNAME',
 ];
 
 for (const rel of requiredDist) {
   const full = path.join(distDir, rel);
   if (!fs.existsSync(full)) {
     errors.push(`Missing required dist artifact: dist/${rel}`);
+  }
+}
+
+// 1b. Verify CNAME custom domain for GitHub Pages
+const cnamePath = path.join(distDir, 'CNAME');
+if (fs.existsSync(cnamePath)) {
+  const cname = fs.readFileSync(cnamePath, 'utf8').trim();
+  if (cname !== 'oneshell.sh') {
+    errors.push(`Unexpected dist/CNAME value: "${cname}" (expected "oneshell.sh")`);
   }
 }
 
