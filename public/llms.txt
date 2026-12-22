@@ -1,6 +1,6 @@
 # OneShell (osh)
 
-> Keep your dotfiles. Lose the lag. One fast, drop-in binary for Zsh 5.9.3, GNU Bash 5.3, and POSIX sh/dash.
+> Keep your dotfiles. Lose the lag. One drop-in binary for Zsh, Bash, POSIX sh, and dash.
 
 ## Release
 - Version: 0.1.1 (tag v0.1.1)
