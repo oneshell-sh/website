@@ -1,4 +1,5 @@
 ---
+import BrandMark from './BrandMark.astro';
 import { SHELL_DATA, SHELL_ORDER } from '../data/instrument';
 
 const initialShell = SHELL_DATA.zsh;
@@ -41,7 +42,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
           <path data-trace="sh" class="bus-line" d="M 500 0 L 500 18 L 415 18 L 415 34" />
           <path data-trace="dash" class="bus-line" d="M 700 0 L 700 18 L 445 18 L 445 34" />
         </svg>
-        <div class="bus-core">osh binary</div>
+        <div class="bus-core"><BrandMark size={16} bare={true} /><span>osh binary</span></div>
       </div>
 
       <div class="deck">
@@ -267,12 +268,15 @@ done {initialScene.output}</pre>
   }
 
   .bus-core {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     background-color: var(--ink-primary);
     color: #FFFFFF;
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     font-weight: 600;
-    padding: 0.34rem 1.4rem;
+    padding: 0.34rem 1.25rem;
     letter-spacing: -0.01em;
   }
 
