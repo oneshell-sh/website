@@ -93,6 +93,7 @@ export function initHeroInstrument() {
     }
 
     const DIALECT_RING = ['zsh', 'bash', 'dash', 'sh'] as const;
+    const dialectChip = document.querySelector<HTMLElement>('[data-dialect-chip]');
     const dialectToggle = document.querySelector<HTMLButtonElement>('[data-dialect-toggle]');
     const dialectCycle = document.querySelector<HTMLElement>('[data-dialect-cycle]');
     let cycleIndex = 0;
@@ -136,17 +137,19 @@ export function initHeroInstrument() {
       }, 2000);
     }
 
+    const toggleDialectPause = () => {
+      pausedByUser = !pausedByUser;
+      dialectToggle?.setAttribute('aria-pressed', String(pausedByUser));
+      if (pausedByUser) stopDialectCycle();
+      else startDialectCycle();
+    };
+
     if (dialectToggle) {
       if (reduced) {
         dialectToggle.hidden = true;
         dialectToggle.disabled = true;
       } else {
-        dialectToggle.addEventListener('click', () => {
-          pausedByUser = !pausedByUser;
-          dialectToggle.setAttribute('aria-pressed', String(pausedByUser));
-          if (pausedByUser) stopDialectCycle();
-          else startDialectCycle();
-        });
+        dialectToggle.addEventListener('click', toggleDialectPause);
         dialectToggle.addEventListener('mouseenter', () => {
           hoverPaused = true;
           stopDialectCycle();
@@ -164,6 +167,18 @@ export function initHeroInstrument() {
           startDialectCycle();
         });
       }
+    }
+
+    if (dialectChip && !reduced) {
+      dialectChip.addEventListener('click', toggleDialectPause);
+      dialectChip.addEventListener('mouseenter', () => {
+        hoverPaused = true;
+        stopDialectCycle();
+      });
+      dialectChip.addEventListener('mouseleave', () => {
+        hoverPaused = false;
+        startDialectCycle();
+      });
     }
 
     startDialectCycle();
