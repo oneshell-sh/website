@@ -14,7 +14,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     <div class="hero-copy">
       <h1 class="hero-title">Keep your dotfiles. Lose the lag.</h1>
       <p class="hero-sub">
-        One drop-in binary for Zsh, Bash, POSIX sh, and dash, with a built-in JIT. Installs beside your current shell; try it with <code>osh zsh</code>.
+        One drop-in binary for Zsh, Bash, POSIX sh, and dash, with a built-in JIT. Installs beside your current shell; try it with <code class="sub-try">osh <span class="dialect-slot" data-dialect-cycle>zsh</span></code>.
       </p>
 
       <div class="install-wrap">
@@ -135,10 +135,19 @@ const serializedData = JSON.stringify(SHELL_DATA);
     text-wrap: balance;
   }
   .hero-sub { margin: 1rem 0 0; font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.55; color: var(--ink-muted); max-width: 62ch; }
-  .hero-sub code {
+  .hero-sub .sub-try {
     font-family: var(--font-mono); font-size: 0.88em; color: var(--ink-primary);
     background-color: var(--bg-surface); border: 1px solid var(--border);
     border-radius: 5px; padding: 0.08em 0.36em; white-space: nowrap;
+  }
+  .dialect-slot {
+    display: inline-block; width: 4ch; text-align: left;
+    color: var(--accent); font-weight: 600;
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .dialect-slot.is-swapping { opacity: 0; transform: translateY(-3px); }
+  @media (prefers-reduced-motion: reduce) {
+    .dialect-slot { transition: none; }
   }
 
   .install-wrap { margin-top: 1.4rem; display: flex; flex-direction: column; gap: 0.45rem; width: min(100%, 36rem); }

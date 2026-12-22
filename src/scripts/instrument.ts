@@ -92,10 +92,50 @@ export function initHeroInstrument() {
       runScene(data.scenes[0].id);
     }
 
+    const dialectCycle = document.querySelector<HTMLElement>('[data-dialect-cycle]');
+    const cycleTimers: number[] = [];
+    let swapTimer: number | undefined;
+
+    function stopDialectCycle() {
+      while (cycleTimers.length > 0) {
+        const id = cycleTimers.pop();
+        if (id !== undefined) window.clearTimeout(id);
+      }
+    }
+
+    function swapDialectText(next: string) {
+      if (!dialectCycle || dialectCycle.textContent === next) return;
+      if (swapTimer !== undefined) {
+        window.clearTimeout(swapTimer);
+        swapTimer = undefined;
+      }
+      if (reduced) {
+        dialectCycle.textContent = next;
+        return;
+      }
+      dialectCycle.classList.add('is-swapping');
+      swapTimer = window.setTimeout(() => {
+        dialectCycle.textContent = next;
+        dialectCycle.classList.remove('is-swapping');
+        swapTimer = undefined;
+      }, 150);
+    }
+
+    if (!reduced && dialectCycle) {
+      const sequence = ['bash', 'dash', 'sh', 'zsh'];
+      sequence.forEach((name, idx) => {
+        cycleTimers.push(window.setTimeout(() => swapDialectText(name), (idx + 1) * 1050));
+      });
+    }
+
     root.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.shellBtn as ShellId | undefined;
-        if (id && id in shellData) applyShell(id);
+        if (id && id in shellData) {
+          stopDialectCycle();
+          swapDialectText(id);
+          applyShell(id);
+        }
       });
     });
 
