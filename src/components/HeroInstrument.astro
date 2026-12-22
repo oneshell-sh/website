@@ -55,23 +55,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
           </div>
           <a href="/docs" class="method-docs">Docs &rarr;</a>
         </div>
-        <p class="install-note">
-          Try
-          <code class="try-chip">
-            osh
-            <span class="dialect-roller" aria-hidden="true">
-              <span class="dialect-track">
-                <span>zsh</span>
-                <span>bash</span>
-                <span>dash</span>
-                <span>sh</span>
-                <span>zsh</span>
-              </span>
-            </span>
-            <span class="sr-only">zsh, bash, dash, or sh</span>
-          </code>
-          first<span class="note-mid"> · Keeps system shells intact</span> · Uninstall anytime
-        </p>
       </div>
     </div>
 
@@ -191,36 +174,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
     transition: color var(--t-fast) var(--ease-out);
   }
   .method-docs:hover { color: var(--accent); }
-  .install-note { margin: 0.1rem 0 0; padding-inline: 0.25rem; font-size: 0.8125rem; color: var(--ink-muted); line-height: 1.5; }
-  .install-note .try-chip {
-    display: inline-flex; align-items: baseline; gap: 0.35em;
-    font-size: 0.78rem; padding: 0.1em 0.42em; color: var(--ink-muted);
-    background-color: var(--bg-surface); border: 1px solid var(--border);
-    border-radius: 5px;
-  }
-  .dialect-roller {
-    display: inline-block; height: 1.25em; line-height: 1.25;
-    width: 4ch; overflow: hidden; vertical-align: -0.22em;
-  }
-  .dialect-track {
-    display: flex; flex-direction: column;
-    animation: dialect-cycle 4.5s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
-    will-change: transform;
-  }
-  .dialect-track span {
-    display: block; height: 1.25em; line-height: 1.25;
-    color: var(--accent); font-weight: 600;
-  }
-  @keyframes dialect-cycle {
-    0%, 20% { transform: translateY(0); }
-    25%, 45% { transform: translateY(-1.25em); }
-    50%, 70% { transform: translateY(-2.5em); }
-    75%, 95% { transform: translateY(-3.75em); }
-    100% { transform: translateY(-5em); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dialect-track { animation: none; transform: translateY(0); }
-  }
 
   .copy-btn {
     flex-shrink: 0; border: 0; border-radius: 9999px;
@@ -335,8 +288,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
     .install-methods { padding-inline: 0.1rem; gap: 0.5rem; }
     .method-tabs { gap: 0.72rem; }
     .method-tab, .method-docs { font-size: 0.78rem; }
-    .install-note { font-size: 0.75rem; padding-inline: 0.1rem; white-space: nowrap; }
-    .note-mid { display: none; }
     .instrument { margin-top: 1.1rem; }
     .dialect-pill-wrap { margin-bottom: 0.65rem; }
     .dialect-pill button { padding: 0.34rem 0.82rem; font-size: 0.78rem; }
