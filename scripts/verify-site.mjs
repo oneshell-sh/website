@@ -33,7 +33,7 @@ const requiredDist = [
   'llms.txt',
   'sitemap-index.xml',
   'og-image.png',
-  'CNAME',
+  '_headers',
 ];
 
 for (const rel of requiredDist) {
@@ -43,12 +43,12 @@ for (const rel of requiredDist) {
   }
 }
 
-// 1b. Verify CNAME custom domain for GitHub Pages
-const cnamePath = path.join(distDir, 'CNAME');
-if (fs.existsSync(cnamePath)) {
-  const cname = fs.readFileSync(cnamePath, 'utf8').trim();
-  if (cname !== 'oneshell.sh') {
-    errors.push(`Unexpected dist/CNAME value: "${cname}" (expected "oneshell.sh")`);
+// 1b. Verify Cloudflare security headers file
+const headersPath = path.join(distDir, '_headers');
+if (fs.existsSync(headersPath)) {
+  const headers = fs.readFileSync(headersPath, 'utf8');
+  if (!headers.includes('Content-Security-Policy:') || !headers.includes('X-Frame-Options: DENY')) {
+    errors.push('dist/_headers missing required Content-Security-Policy or X-Frame-Options: DENY header');
   }
 }
 
