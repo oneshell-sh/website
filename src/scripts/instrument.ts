@@ -10,7 +10,6 @@ export function initHeroInstrument() {
 
     const shellTitle = root.querySelector<HTMLElement>('[data-shell-title]');
     const sceneTabs = root.querySelector<HTMLElement>('[data-scene-tabs]');
-    const cmdText = root.querySelector<HTMLElement>('[data-cmd-text]');
     const leftName = root.querySelector<HTMLElement>('[data-left-name]');
     const rightName = root.querySelector<HTMLElement>('[data-right-name]');
     const leftStatus = root.querySelector<HTMLElement>('[data-left-status]');
@@ -21,10 +20,8 @@ export function initHeroInstrument() {
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
     const ratioSub = root.querySelector<HTMLElement>('[data-ratio-sub]');
-    const replayBtn = root.querySelector<HTMLButtonElement>('[data-replay-btn]');
 
     let activeShell: ShellId = 'zsh';
-    let activeSceneId = shellData.zsh.defaultScene;
     let rafId = 0;
 
     function formatMs(val: number): string {
@@ -33,20 +30,6 @@ export function initHeroInstrument() {
 
     function escapeHtml(s: string): string {
       return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function colorizeTyping(text: string, chars: number): string {
-      return escapeHtml(text.slice(0, chars)).replace(/^git\b|"[^"]*"?|--amend/g, (tok) => {
-        if (tok === 'git') return `<span class="term-hi-kw">${tok}</span>`;
-        if (tok === '--amend') return `<span class="term-hi-flag">${tok}</span>`;
-        return `<span class="term-hi-str">${tok}</span>`;
-      });
-    }
-
-    function renderStaticCmd(text: string): string {
-      const idx = text.indexOf('  # ');
-      if (idx === -1) return escapeHtml(text);
-      return `${escapeHtml(text.slice(0, idx))}<span class="term-comment">${escapeHtml(text.slice(idx))}</span>`;
     }
 
     function renderFrame(scene: RaceScene, elapsedMs: number) {
@@ -68,23 +51,12 @@ export function initHeroInstrument() {
       if (leftStatus) {
         leftStatus.textContent = lRatio >= 1 ? `done · ${scene.output}` : 'running...';
       }
-
-      if (cmdText) {
-        if (scene.typing) {
-          const chars = Math.floor(scene.cmd.length * rRatio);
-          const cursor = rRatio < 1 ? '<span class="term-cursor">_</span>' : '';
-          cmdText.innerHTML = `${colorizeTyping(scene.cmd, chars)}${cursor}`;
-        } else {
-          cmdText.innerHTML = renderStaticCmd(scene.cmd);
-        }
-      }
     }
 
     function runScene(sceneId: string) {
       cancelAnimationFrame(rafId);
       const data = shellData[activeShell];
       const scene = data.scenes.find((s) => s.id === sceneId) ?? data.scenes[0];
-      activeSceneId = scene.id;
 
       sceneTabs?.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
         btn.setAttribute('aria-selected', String(btn.dataset.scene === scene.id));
@@ -141,7 +113,6 @@ export function initHeroInstrument() {
       });
     });
 
-    replayBtn?.addEventListener('click', () => runScene(activeSceneId));
     applyShell('zsh');
   }
 

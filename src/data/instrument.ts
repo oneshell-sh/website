@@ -9,8 +9,6 @@ export interface RaceScene {
   rightName: string;
   leftMs: number;
   rightMs: number;
-  typing?: boolean;
-  cmd: string;
   output: string;
 }
 
@@ -38,7 +36,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh zsh',
         leftMs: 344.2,
         rightMs: 2.92,
-        cmd: 'add3() { (( r = $1 + $2 + $3 )); }; while (( i < 50000 )); do add3 $i 7 13; done',
         output: '1250975000',
       },
       {
@@ -50,8 +47,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh zsh',
         leftMs: 238.4,
         rightMs: 116.9,
-        typing: true,
-        cmd: 'git commit -m "perf: fast highlight" --amend',
         output: '100 redraws',
       },
       {
@@ -63,7 +58,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh zsh',
         leftMs: 51.2,
         rightMs: 40.4,
-        cmd: 'source $ZSH/oh-my-zsh.sh  # git, autosuggest, syntax-hl, you-should-use',
         output: 'prompt ready',
       },
     ],
@@ -82,7 +76,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh bash',
         leftMs: 263.5,
         rightMs: 2.62,
-        cmd: 's=0; i=0; while (( i < 200000 )); do (( s += (i * 3) ^ (i >> 1) )); (( i++ )); done',
         output: '200000 iters',
       },
       {
@@ -94,7 +87,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh bash',
         leftMs: 35.8,
         rightMs: 25.8,
-        cmd: 'OSH_THEME="font" source ~/.oh-my-bash/oh-my-bash.sh',
         output: 'prompt ready',
       },
       {
@@ -106,7 +98,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh bash',
         leftMs: 9.8,
         rightMs: 7.8,
-        cmd: 'source /usr/share/bash-completion/bash_completion',
         output: 'loaded',
       },
     ],
@@ -125,7 +116,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh sh',
         leftMs: 94.6,
         rightMs: 2.4,
-        cmd: 's=0; i=0; while [ "$i" -lt 100000 ]; do s=$((s + i)); i=$((i + 1)); done',
         output: '4999950000',
       },
       {
@@ -137,7 +127,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh sh',
         leftMs: 69.3,
         rightMs: 2.33,
-        cmd: 'f() { x=$(( $1 + 1 )); }; while [ "$i" -lt 50000 ]; do f "$i"; i=$((i + 1)); done',
         output: '50000 calls',
       },
       {
@@ -149,7 +138,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh sh',
         leftMs: 371.7,
         rightMs: 19.2,
-        cmd: 'i=0; while [ "$i" -lt 2000 ]; do x=$(echo "$i"); i=$((i + 1)); done',
         output: '2000 subshells',
       },
     ],
@@ -168,7 +156,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh dash',
         leftMs: 94.6,
         rightMs: 2.4,
-        cmd: 's=0; i=0; while [ "$i" -lt 100000 ]; do s=$((s + i)); i=$((i + 1)); done',
         output: '4999950000',
       },
       {
@@ -180,7 +167,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh dash',
         leftMs: 69.3,
         rightMs: 2.33,
-        cmd: 'f() { x=$(( $1 + 1 )); }; while [ "$i" -lt 50000 ]; do f "$i"; i=$((i + 1)); done',
         output: '50000 calls',
       },
       {
@@ -192,7 +178,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
         rightName: 'osh dash',
         leftMs: 371.7,
         rightMs: 19.2,
-        cmd: 'i=0; while [ "$i" -lt 2000 ]; do x=$(echo "$i"); i=$((i + 1)); done',
         output: '2000 subshells',
       },
     ],
