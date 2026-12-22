@@ -3,17 +3,17 @@
 > Keep your dotfiles. Lose the lag. One fast, drop-in binary for Zsh 5.9.3, GNU Bash 5.3, and POSIX sh/dash.
 
 ## Release
-- Version: 0.1.0 (tag v0.1.0)
-- Prebuilt assets in v0.1.0: x86_64-unknown-linux-gnu (Linux ARM64 and macOS Apple Silicon queued for next release; Intel macOS builds from source)
+- Version: 0.1.1 (tag v0.1.1)
+- Prebuilt assets in v0.1.1: x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu, aarch64-apple-darwin (Intel macOS builds from source)
 - License: MIT OR Apache-2.0
-- Binary size: ~12 MB
+- Binary size: ~13.1 MB (Linux x86-64)
 - Source and internals: https://github.com/oneshell-sh/osh
 - Installer: https://oneshell.sh/install.sh (supports --uninstall and --dry-run)
-- Homebrew: brew tap oneshell-sh/tap && brew install osh (use --HEAD for latest main; shims at $(brew --prefix)/opt/osh/libexec/osh)
-- cargo-binstall: cargo binstall osh && osh install-shims
+- Homebrew: brew tap oneshell-sh/tap && brew install osh (shims at $(brew --prefix)/opt/osh/libexec/osh)
+- cargo-binstall: cargo binstall osh && osh install-shims (installs binary to ~/.cargo/bin/osh and shims to ~/.cargo/libexec/osh; run osh shims-dir to confirm)
 - Default login shell: register the dialect shim (.../libexec/osh/zsh or .../libexec/osh/bash) in /etc/shells and run chsh -s; never register bare osh
 
-## Benchmarks (osh main commit 0ee24b2, portable LLVM --release, Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
+## Benchmarks (osh v0.1.1, measured at commit 0ee24b2, portable LLVM --release, Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
 - osh zsh vs zsh 5.9.3:
   - Function calls (50k): 2.75 ms vs 354.0 ms (129x faster)
   - Arithmetic loop (200k): 2.49 ms vs 113.9 ms (46x faster)
@@ -43,12 +43,12 @@
   - Powerlevel10k (source load): osh zsh 3.95 ms vs zsh 5.9.3 3.82 ms (0.1 ms slower)
 
 ## Compatibility
-- Zsh 5.9.3 differential suite (main): 1,454/1,454 pass (v0.1.0 release verified 1,443/1,443 on Zsh 5.9.2)
+- Zsh 5.9.3 differential suite (v0.1.1): 1,454/1,454 pass
 - Upstream Test/ztst.zsh runner (65 files): 59 pass, 1 skip (P01privileged), 1 known gap (A05execution), 4 xpass_only files
 - GNU Bash 5.3 official suite: 86/86 pass
 - 26 standard Zsh modules built in
 - Interactive PTY verified tools: Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, tmux
-- Management commands (main / next release): osh doctor, osh cache status, osh cache clear (OSH_TERM_INTEGRATION=0 disables terminal sync frames and prompt markers)
+- Management commands: osh doctor, osh cache status, osh cache clear (OSH_TERM_INTEGRATION=0 disables terminal sync frames and prompt markers)
 
 ## Pages
 - https://oneshell.sh/

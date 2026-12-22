@@ -30,7 +30,7 @@ export interface PluginBenchRow {
 }
 
 export const PLUGIN_BENCH_METHOD =
-  'osh main (commit 0ee24b2, portable LLVM --release). Linux x86-64 (AMD Ryzen 7 8845HS, 16 threads). Warm startup in default JIT mode on unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
+  'osh v0.1.1 (measured at commit 0ee24b2, portable LLVM --release). Linux x86-64 (AMD Ryzen 7 8845HS, 16 threads). Warm startup in default JIT mode on unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
 
 export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
   {

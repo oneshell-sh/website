@@ -20,7 +20,7 @@ export const SUITE_METRICS: readonly SuiteMetric[] = [
   {
     suite: 'Zsh 5.9.3 differential suite',
     result: '1,454 / 1,454',
-    detail: '100.0% differential pass rate with 0 timeouts (main; v0.1.0 verified 1,443 / 1,443 on Zsh 5.9.2).',
+    detail: '100.0% differential pass rate with 0 timeouts in v0.1.1 (Zsh 5.9.3).',
   },
   {
     suite: 'Upstream Test/ztst.zsh runner',

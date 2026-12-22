@@ -12,7 +12,7 @@ const tocItems = [
 ] as const;
 
 const installFlags = [
-  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.0.' },
+  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.1.' },
   { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
   { flag: '--shims-dir <dir>', def: '<prefix>/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks (defaults to <prefix>/libexec/osh when --dest ends in /bin, otherwise ~/.local/libexec/osh).' },
   { flag: '--no-shims', def: 'Off', detail: 'Installs only the osh binary and skips symlink creation.' },
@@ -24,7 +24,7 @@ const installFlags = [
 const dispatchCommands = [
   { cmd: 'osh --version', detail: 'Prints the osh version and compiled dialect list.' },
   { cmd: 'osh --help', detail: 'Shows CLI flags, applet names, and usage summary.' },
-  { cmd: 'osh zsh [args]', detail: 'Invokes the Zsh primary dialect explicitly (5.9.3 on main, 5.9.2 in v0.1.0).' },
+  { cmd: 'osh zsh [args]', detail: 'Invokes the Zsh 5.9.3 primary dialect explicitly.' },
   { cmd: 'osh bash [args]', detail: 'Invokes the GNU Bash 5.3 dialect explicitly.' },
   { cmd: 'osh sh [args]', detail: 'Runs POSIX compatibility mode through Zsh emulation.' },
   { cmd: 'osh dash [args]', detail: 'Runs strict POSIX sh without Zsh or Bash extensions.' },
@@ -52,19 +52,24 @@ const brewHeadCmd = 'brew install --HEAD oneshell-sh/tap/osh';
 const binstallCmd = 'cargo binstall osh\nosh install-shims';
 const uninstallCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --uninstall';
 const activateCmd = [
-  '# Default installer',
-  'export PATH="$HOME/.local/libexec/osh:$PATH"',
+  '# Auto-detect active shims directory',
+  'export PATH="$(osh shims-dir):$PATH"',
   '',
-  '# Homebrew',
-  'export PATH="$(brew --prefix)/opt/osh/libexec/osh:$PATH"',
+  '# Or specify by install method:',
+  '# Installer script:  export PATH="$HOME/.local/libexec/osh:$PATH"',
+  '# Homebrew:          export PATH="$(brew --prefix)/opt/osh/libexec/osh:$PATH"',
+  '# cargo-binstall:    export PATH="$HOME/.cargo/libexec/osh:$PATH"',
 ].join('\n');
 const replaceChshCmd = [
   '# Record your current shell and keep this terminal session open',
   'echo "Previous shell: $SHELL"',
   '',
   '# Choose the dialect shim (never bare osh)',
-  'SHIM="$HOME/.local/libexec/osh/zsh"',
-  '# For Homebrew: SHIM="$(brew --prefix)/opt/osh/libexec/osh/zsh"',
+  'SHIM="$(osh shims-dir)/zsh"',
+  '# Or explicitly:',
+  '#   Installer script: ~/.local/libexec/osh/zsh',
+  '#   Homebrew:         $(brew --prefix)/opt/osh/libexec/osh/zsh',
+  '#   cargo-binstall:   ~/.cargo/libexec/osh/zsh',
   '# For Bash instead: replace trailing /zsh with /bash',
   '',
   '# Smoke-test the shim before switching',
@@ -99,7 +104,7 @@ const multicallCmd = [
     <header class="docs-header">
       <h1 class="page-title">Documentation</h1>
       <p class="type-body muted">
-        Install commands, multicall dispatch flags, and compatibility tables for {SITE.shortName} ({SITE.releaseTag} release and <code>main</code>).
+        Install commands, multicall dispatch flags, and compatibility tables for {SITE.shortName} {SITE.releaseTag}.
       </p>
     </header>
 
@@ -129,7 +134,7 @@ const multicallCmd = [
         <section id="install" class="docs-section">
           <h2 class="type-heading">Install osh</h2>
           <p class="type-body">
-            Install the latest prebuilt release binary with the hosted installer script. The script verifies checksums against <code>SHA256SUMS</code>, runs a <code>--version</code> check before replacing any existing binary, and writes multicall symlinks without touching <code>/bin</code>. Release <code>{SITE.releaseTag}</code> currently ships Linux x86-64 prebuilt binaries; Linux ARM64, macOS Apple Silicon, and newer features marked <code>main</code> are queued for the next release.
+            Install the latest prebuilt release binary with the hosted installer script. The script verifies checksums against <code>SHA256SUMS</code>, runs a <code>--version</code> check before replacing any existing binary, and writes multicall symlinks without touching <code>/bin</code>. Release <code>{SITE.releaseTag}</code> ships prebuilt binaries for Linux x86-64, Linux ARM64, and macOS Apple Silicon; macOS Intel builds from source.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -141,7 +146,7 @@ const multicallCmd = [
 
           <h3 class="type-subheading">Homebrew (macOS and Linux)</h3>
           <p class="type-body">
-            Install via the official tap <code>oneshell-sh/tap</code>. Linux x86-64 installs the prebuilt <code>{SITE.releaseTag}</code> binary; macOS and Linux ARM64 build from source with Cargo. Shims are linked at <code>$(brew --prefix)/opt/osh/libexec/osh</code>. On <code>{SITE.releaseTag}</code>, pass <code>OSH_SHIMS_DIR="$(brew --prefix)/opt/osh/libexec/osh"</code> when running <code>osh shims-dir</code> or <code>osh doctor</code> (auto-detected on <code>main</code>).
+            Install via the official tap <code>oneshell-sh/tap</code>. Linux x86-64, Linux ARM64, and macOS Apple Silicon install prebuilt <code>{SITE.releaseTag}</code> binaries; macOS Intel builds from source with Cargo. Shims are linked at <code>$(brew --prefix)/opt/osh/libexec/osh</code>.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -151,12 +156,12 @@ const multicallCmd = [
             <pre tabindex="0"><code id="cmd-brew">{brewCmd}</code></pre>
           </div>
           <p class="type-sm muted">
-            To build the latest <code>main</code> branch (with Zsh 5.9.3 and newer commands), run <code>{brewHeadCmd}</code>.
+            To build the latest <code>main</code> branch instead of <code>{SITE.releaseTag}</code>, run <code>{brewHeadCmd}</code>.
           </p>
 
           <h3 class="type-subheading">cargo-binstall</h3>
           <p class="type-body">
-            Install the prebuilt GitHub Release binary into <code>~/.cargo/bin/osh</code> (falling back to Cargo source compilation when no prebuilt archive exists for your target), then run <code>osh install-shims</code> to create the multicall symlinks.
+            Install the prebuilt GitHub Release binary into <code>~/.cargo/bin/osh</code> (or <code>$CARGO_HOME/bin/osh</code>, falling back to Cargo source compilation when no prebuilt archive exists for your target), then run <code>osh install-shims</code>. Because the binary lives under <code>~/.cargo/bin</code>, shims are created in <code>~/.cargo/libexec/osh</code> (or <code>$CARGO_HOME/libexec/osh</code>) rather than <code>~/.local/libexec/osh</code>; run <code>osh shims-dir</code> to confirm.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -212,7 +217,7 @@ const multicallCmd = [
 
           <h3 class="type-subheading">Uninstall</h3>
           <p class="type-body">
-            <strong>Revert <code>chsh</code> to a system shell before uninstalling if <code>osh</code> is your login shell.</strong> The hosted installer refuses to run <code>--uninstall</code> while your account login shell or <code>$SHELL</code> points to <code>osh</code>. Run <code>--uninstall</code> to delete <code>~/.local/bin/osh</code> and symlinks in <code>~/.local/libexec/osh</code> pointing to <code>osh</code> (pass <code>--dest</code> or <code>--shims-dir</code> for custom paths), then remove the <code>PATH</code> export from your shell profile. For Homebrew, run <code>brew uninstall osh</code>. For Cargo or <code>cargo-binstall</code>, run <code>cargo uninstall osh</code> and remove <code>~/.local/libexec/osh</code>.
+            <strong>Revert <code>chsh</code> to a system shell before uninstalling if <code>osh</code> is your login shell.</strong> The hosted installer refuses to run <code>--uninstall</code> while your account login shell or <code>$SHELL</code> points to <code>osh</code>. Run <code>--uninstall</code> to delete <code>~/.local/bin/osh</code> and symlinks in <code>~/.local/libexec/osh</code> pointing to <code>osh</code> (pass <code>--dest</code> or <code>--shims-dir</code> for custom paths), then remove the <code>PATH</code> export from your shell profile. For Homebrew, run <code>brew uninstall osh</code>. For Cargo or <code>cargo-binstall</code>, run <code>cargo uninstall osh</code> and remove <code>~/.cargo/libexec/osh</code> (or <code>"$(osh shims-dir)"</code> before uninstalling).
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -236,7 +241,7 @@ const multicallCmd = [
 
           <h3 class="type-subheading">2. Prepend shims or set your terminal command</h3>
           <p class="type-body">
-            For daily use without touching <code>/etc/shells</code>, prepend the isolated shims directory to <code>PATH</code> so <code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, and <code>dash</code> resolve to <code>osh</code>. Or point your terminal emulator (Ghostty, iTerm2, WezTerm, Kitty, Alacritty, or tmux) directly at <code>~/.local/libexec/osh/zsh</code>.
+            For daily use without touching <code>/etc/shells</code>, prepend the isolated shims directory to <code>PATH</code> so <code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, and <code>dash</code> resolve to <code>osh</code>. Or point your terminal emulator (Ghostty, iTerm2, WezTerm, Kitty, Alacritty, or tmux) directly at <code>"$(osh shims-dir)/zsh"</code>.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -295,15 +300,12 @@ const multicallCmd = [
               </tbody>
             </table>
           </div>
-          <p class="type-sm muted">
-            <code>osh doctor</code>, <code>osh cache</code>, and <code>OSH_TERM_INTEGRATION=0</code> are available on <code>main</code> and queued for the next release.
-          </p>
         </section>
 
         <section id="compatibility" class="docs-section">
           <h2 class="type-heading">Compatibility</h2>
           <p class="type-body">
-            Compatibility is measured against upstream Zsh 5.9.3 (<code>main</code>; <code>{SITE.releaseTag}</code> verified Zsh 5.9.2) and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux.
+            Compatibility is measured against upstream Zsh 5.9.3 and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux.
           </p>
           <div class="data-table-wrap" tabindex="0">
             <table class="data-table">

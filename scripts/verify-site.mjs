@@ -106,7 +106,7 @@ if (fs.existsSync(installScript)) {
 
   const dryCases = [
     { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
-    { args: ['--version', 'v0.1.0', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.0', 'osh-v0.1.0-'] },
+    { args: ['--version', 'v0.1.1', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.1', 'osh-v0.1.1-'] },
     { args: ['--uninstall', '--dry-run'], expects: ['mode: uninstall (dry-run)'] },
   ];
 
@@ -273,7 +273,9 @@ if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
   }
   for (const snippet of [
     'Keep your dotfiles. Lose the lag.',
+    'v0.1.1',
     '0ee24b2',
+    '~/.cargo/libexec/osh',
     'osh zsh vs zsh 5.9.3',
     'Function calls (50k): 2.75 ms vs 354.0 ms (129x faster)',
     'Arithmetic loop (200k): 2.82 ms vs 266.8 ms (95x faster)',
