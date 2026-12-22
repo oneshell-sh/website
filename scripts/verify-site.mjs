@@ -25,6 +25,7 @@ const requiredDist = [
   'docs/index.html',
   '404.html',
   'install.sh',
+  'setup.md',
   'favicon.svg',
   'logo.svg',
   'logo.png',
@@ -67,6 +68,23 @@ if (fs.existsSync(headersPath)) {
     if (!cspLine.includes(directive)) {
       errors.push(`dist/_headers CSP missing required directive: ${directive}`);
     }
+  }
+  if (!headers.includes('/setup.md') || !headers.includes('text/markdown')) {
+    errors.push('dist/_headers missing /setup.md text/markdown Content-Type rule');
+  }
+}
+
+// 1c. Verify agent setup runbook (setup.md)
+const setupMdPath = path.join(distDir, 'setup.md');
+if (fs.existsSync(setupMdPath)) {
+  const setupMd = fs.readFileSync(setupMdPath, 'utf8');
+  for (const requiredText of ['PATH=/usr/bin:/bin', '~/.cargo/libexec/osh', 'osh doctor']) {
+    if (!setupMd.includes(requiredText)) {
+      errors.push(`dist/setup.md missing required snippet: "${requiredText}"`);
+    }
+  }
+  if (!/never register bare osh/i.test(setupMd)) {
+    errors.push('dist/setup.md missing required "never register bare osh" warning');
   }
 }
 

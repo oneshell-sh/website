@@ -46,6 +46,7 @@ const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
   ui: 'Interface',
 };
 
+const agentSetupPrompt = 'Read https://oneshell.sh/setup.md and set up osh safely on this machine.';
 const releaseCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 const brewCmd = 'brew tap oneshell-sh/tap\nbrew install osh';
 const brewHeadCmd = 'brew install --HEAD oneshell-sh/tap/osh';
@@ -78,10 +79,11 @@ const replaceChshCmd = [
   '# Register in /etc/shells without duplicates, then switch',
   'grep -qxF "$SHIM" /etc/shells || echo "$SHIM" | sudo tee -a /etc/shells',
   'chsh -s "$SHIM"',
+  '# Linux fallback when chsh is unavailable: sudo usermod -s "$SHIM" "$USER"',
 ].join('\n');
 const rollbackChshCmd = [
   '# Revert default login shell to your recorded shell (or first system shell)',
-  'chsh -s "$(command -v zsh || command -v bash || echo /bin/sh)"',
+  'chsh -s "$(PATH=/usr/bin:/bin command -v zsh || PATH=/usr/bin:/bin command -v bash || echo /bin/sh)"',
   '',
   '# Root recovery if login fails:',
   '# sudo chsh -s /bin/sh "$USER"',
@@ -123,6 +125,7 @@ const multicallCmd = [
           </ul>
           <div class="toc-extra">
             <a href={SITE.repoUrl} class="text-link type-sm" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+            <a href="/setup.md" class="text-link type-sm">Agent setup (setup.md)</a>
             <a href="/install.sh" class="text-link type-sm">Inspect install.sh</a>
           </div>
         </nav>
@@ -142,6 +145,21 @@ const multicallCmd = [
               <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-release" aria-label="Copy GitHub Release installer command">Copy</button>
             </div>
             <pre tabindex="0"><code id="cmd-release">{releaseCmd}</code></pre>
+          </div>
+          <p class="type-sm muted">
+            If <code>~/.local/bin</code> is not yet on <code>PATH</code>, run <code>export PATH="$HOME/.local/bin:$PATH"</code> first, then run <code>osh doctor</code> to verify the binary and shims.
+          </p>
+
+          <h3 class="type-subheading">Agent-assisted setup</h3>
+          <p class="type-body">
+            Give a coding agent the <a href="/setup.md" class="text-link">agent setup runbook</a> so it inspects your environment, verifies shims non-destructively, and defaults to reversible activation.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>Agent setup prompt</span>
+              <button type="button" class="copy-btn" data-copy-btn data-copy-target="cmd-agent-setup" aria-label="Copy agent setup prompt">Copy</button>
+            </div>
+            <pre tabindex="0"><code id="cmd-agent-setup">{agentSetupPrompt}</code></pre>
           </div>
 
           <h3 class="type-subheading">Homebrew (macOS and Linux)</h3>
@@ -263,7 +281,7 @@ const multicallCmd = [
             <pre tabindex="0"><code id="cmd-replace-chsh">{replaceChshCmd}</code></pre>
           </div>
           <p class="type-body">
-            Keep your existing terminal open, start a new login session, and run <code>echo "$SHELL"</code> and <code>"$SHELL" --version</code> (the output includes <code>(osh ...)</code>). To roll back at any time:
+            Keep your existing terminal open, start a new login session, and run <code>echo "$SHELL"</code> and <code>"$SHELL" --version</code> (the output includes <code>(osh ...)</code>). On Linux without <code>chsh</code>, use <code>sudo usermod -s "$SHIM" "$USER"</code>. To roll back at any time:
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -272,6 +290,11 @@ const multicallCmd = [
             </div>
             <pre tabindex="0"><code id="cmd-rollback-chsh">{rollbackChshCmd}</code></pre>
           </div>
+
+          <h3 class="type-subheading">Upgrade and troubleshooting</h3>
+          <p class="type-body">
+            To upgrade, re-run <code>install.sh</code>, <code>brew upgrade osh</code>, or <code>cargo binstall osh</code>. Run <code>osh doctor</code> to check binary paths, shims, and <code>PATH</code> order, and run <code>osh cache clear</code> to reset cached startup artifacts. Set <code>OSH_NO_JIT=1</code> to force bytecode execution without the JIT compiler, or set <code>OSH_TERM_INTEGRATION=0</code> to disable terminal sync frames and prompt markers.
+          </p>
         </section>
 
         <section id="multicall" class="docs-section">

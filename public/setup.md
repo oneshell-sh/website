@@ -1,0 +1,246 @@
+# OneShell (osh) Agent Setup Runbook
+
+Machine-friendly runbook for installing, verifying, activating, upgrading, and rolling back OneShell (`osh` 0.1.1).
+
+Rules for autonomous agents:
+- Prefer **Tier A** activation (interactive trial, `PATH`, or terminal config) by default.
+- Require explicit user confirmation before running `sudo`, editing `/etc/shells`, or changing the login shell with `chsh` / `usermod`.
+- Never register bare osh as a login shell. Only register a dialect shim (`.../libexec/osh/zsh` or `.../libexec/osh/bash`).
+- Always keep the current terminal session open until a new login session is verified.
+- Always revert `chsh` before uninstalling if the account login shell points to an `osh` shim.
+
+Prebuilt release targets (`v0.1.1`): `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`. Intel macOS builds from source.
+
+## 0. Inspect environment
+
+Run these read-only checks first:
+
+```sh
+uname -s
+uname -m
+
+# Account login shell (system record)
+# Linux:
+getent passwd "$USER" | cut -d: -f7
+# macOS:
+dscl . -read "/Users/$USER" UserShell
+
+printf 'SHELL=%s\n' "${SHELL:-}"
+printf 'PATH=%s\n' "$PATH"
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) echo "PATH includes ~/.local/bin" ;;
+  *) echo "PATH missing ~/.local/bin" ;;
+esac
+case ":$PATH:" in
+  *":$HOME/.cargo/bin:"*) echo "PATH includes ~/.cargo/bin" ;;
+  *) echo "PATH missing ~/.cargo/bin" ;;
+esac
+
+command -v curl || true
+command -v brew || true
+command -v cargo-binstall || true
+command -v osh || true
+```
+
+Record the output of the account login shell command so rollback can restore the exact previous path.
+
+## 1. Install osh
+
+Pick one method matching the machine and available tools.
+
+### Hosted release script (Linux and Apple Silicon macOS)
+
+```sh
+curl -fsSL https://oneshell.sh/install.sh | bash
+```
+
+- Binary: `~/.local/bin/osh`
+- Shims: `~/.local/libexec/osh` (`zsh`, `bash`, `rbash`, `sh`, `dash`)
+- If `~/.local/bin` is missing from `PATH`, run:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Pass `--dry-run` to preview actions without writing files: `curl -fsSL https://oneshell.sh/install.sh | bash -s -- --dry-run`.
+
+### Homebrew (macOS and Linux)
+
+```sh
+brew tap oneshell-sh/tap && brew install osh
+```
+
+- Binary: `$(brew --prefix)/bin/osh`
+- Shims: `$(brew --prefix)/opt/osh/libexec/osh`
+
+### cargo-binstall
+
+```sh
+cargo binstall osh && osh install-shims
+```
+
+- Binary: `~/.cargo/bin/osh` (or `$CARGO_HOME/bin/osh`)
+- Shims: `~/.cargo/libexec/osh` (or `$CARGO_HOME/libexec/osh`), NOT `~/.local/libexec/osh`
+- Confirm with `osh shims-dir`.
+
+### Source build (required for Intel macOS or custom builds)
+
+```sh
+git clone https://github.com/oneshell-sh/osh.git && cd osh && scripts/install-local.sh
+```
+
+- Binary: `~/.local/bin/osh` (unless overridden)
+- Shims: `~/.local/libexec/osh` (pass `--no-shims` to skip symlinks)
+
+## 2. Verify non-destructively
+
+Confirm the installed binary and dialect shim load dotfiles cleanly with exit code `0`:
+
+```sh
+osh --version
+# Expected: osh 0.1.1 ...
+
+osh doctor
+
+# Zsh check
+SHIM="$(osh shims-dir)/zsh"
+"$SHIM" -lic 'echo "$ZSH_VERSION"'
+
+# Or Bash check
+SHIM="$(osh shims-dir)/bash"
+"$SHIM" -lic 'echo "$BASH_VERSION"'
+```
+
+Do not proceed to activation if `osh doctor` reports broken paths or the `-lic` smoke test exits non-zero.
+
+## 3. Activate safely
+
+### Tier A: Zero-risk activation (default for autonomous agents)
+
+Interactive trial inside the current terminal (type `exit` to return):
+
+```sh
+osh zsh
+# or: osh bash
+```
+
+`PATH` activation (routes `zsh`, `bash`, `rbash`, `sh`, and `dash` through `osh` without touching `/etc/shells`):
+
+```sh
+export PATH="$(osh shims-dir):$PATH"
+```
+
+Terminal emulator / multiplexer config (replace `/path/to/shim` with the literal output of `echo "$(osh shims-dir)/zsh"` or `/bash`):
+
+- Ghostty (`~/.config/ghostty/config`):
+  ```ini
+  command = /path/to/shim
+  ```
+- tmux (`~/.tmux.conf`):
+  ```tmux
+  set -g default-shell /path/to/shim
+  ```
+- WezTerm (`~/.wezterm.lua`):
+  ```lua
+  config.default_prog = { '/path/to/shim', '-l' }
+  ```
+- Kitty (`~/.config/kitty/kitty.conf`):
+  ```conf
+  shell /path/to/shim
+  ```
+- Alacritty (`~/.config/alacritty/alacritty.toml`):
+  ```toml
+  [terminal.shell]
+  program = "/path/to/shim"
+  ```
+- VS Code / Cursor (`settings.json`):
+  ```json
+  "terminal.integrated.profiles.osx": {
+    "osh-zsh": { "path": "/path/to/shim", "args": ["-l"] }
+  },
+  "terminal.integrated.profiles.linux": {
+    "osh-zsh": { "path": "/path/to/shim", "args": ["-l"] }
+  }
+  ```
+  (Select `osh-zsh` as default via `terminal.integrated.defaultProfile.osx` or `.linux` if desired.)
+- iTerm2: Settings -> Profiles -> General -> Command -> select `Command` and enter `/path/to/shim`.
+
+### Tier B: Default login shell via chsh (explicit user confirmation required)
+
+Stop and obtain explicit user approval before running `sudo` or modifying `/etc/shells`.
+
+1. Record the original login shell path from section 0.
+2. Select a dialect shim. Never register bare `osh` in `/etc/shells` or pass bare `osh` to `chsh` (login passes `-<name>` as `argv[0]`, and bare `osh` runs strictly as the multicall dispatcher).
+3. Smoke-test, register idempotently, and switch:
+
+```sh
+SHIM="$(osh shims-dir)/zsh" # or /bash
+"$SHIM" -lic exit
+grep -qxF "$SHIM" /etc/shells || printf '%s\n' "$SHIM" | sudo tee -a /etc/shells >/dev/null
+chsh -s "$SHIM"
+# Linux fallback when chsh is unavailable:
+# sudo usermod -s "$SHIM" "$USER"
+```
+
+4. Keep the current terminal session open. Open a **new** login session and verify:
+
+```sh
+echo "$SHELL"
+"$SHELL" --version
+# Expected output contains: (osh 0.1.1)
+```
+
+## 4. Upgrade & cache
+
+Re-run the command matching the original install method:
+
+```sh
+# Hosted script:
+curl -fsSL https://oneshell.sh/install.sh | bash
+
+# Homebrew:
+brew upgrade osh
+
+# cargo-binstall:
+cargo binstall osh
+```
+
+Inspect or clear cached startup artifacts:
+
+```sh
+osh cache status
+osh cache clear
+```
+
+## 5. Rollback & uninstall
+
+Always revert the login shell **first**. Never run bare `command -v zsh` when resolving the fallback shell because `PATH` may point to an `osh` shim; restrict `PATH=/usr/bin:/bin`:
+
+```sh
+chsh -s "$(PATH=/usr/bin:/bin command -v zsh || PATH=/usr/bin:/bin command -v bash || echo /bin/sh)"
+# Root recovery if login fails:
+# sudo chsh -s /bin/sh "$USER"
+```
+
+Confirm the account login shell no longer points to `osh`, then uninstall:
+
+```sh
+# Hosted script:
+curl -fsSL https://oneshell.sh/install.sh | bash -s -- --uninstall
+
+# Homebrew:
+brew uninstall osh
+
+# cargo-binstall / Cargo:
+cargo uninstall osh && rm -rf ~/.cargo/libexec/osh
+```
+
+Finally, remove any `osh` `PATH` export from your shell profile and any custom terminal config referencing `libexec/osh`.
+
+## 6. Troubleshooting
+
+- Disable JIT compilation for one command: `osh --no-jit zsh -lic exit` (or `osh --no-jit bash -lic exit`).
+- Disable JIT compilation across subprocesses and scripts: `OSH_NO_JIT=1`.
+- Disable terminal sync frames and prompt markers: `OSH_TERM_INTEGRATION=0`.
+- Clear stale startup caches: `osh cache clear`.
+- Inspect binary path, shims, `PATH` order, cache status, and terminal settings: `osh doctor`.
