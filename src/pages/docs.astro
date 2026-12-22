@@ -31,6 +31,9 @@ const dispatchCommands = [
   { cmd: 'OSH_NO_JIT=1', detail: 'Environment variable equivalent to --no-jit for subprocesses and scripts.' },
   { cmd: 'osh shims-dir', detail: 'Prints the active shims directory (overridable with OSH_SHIMS_DIR).' },
   { cmd: 'osh install-shims [dir]', detail: 'Creates multicall symlinks in dir or the default shims directory.' },
+  { cmd: 'osh doctor', detail: 'Checks binary path, shims, PATH order, cache status, and terminal settings.' },
+  { cmd: 'osh cache [status|clear]', detail: 'Inspects or clears cached startup artifacts safely.' },
+  { cmd: 'OSH_TERM_INTEGRATION=0', detail: 'Disables automatic terminal sync frames and prompt markers.' },
 ] as const;
 
 const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
@@ -192,7 +195,7 @@ const multicallCmd = [
         <section id="compatibility" class="docs-section">
           <h2 class="type-heading">Compatibility</h2>
           <p class="type-body">
-            Compatibility is measured against upstream Zsh 5.9.2 and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>.
+            Compatibility is measured against upstream Zsh 5.9.2 and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux.
           </p>
           <div class="data-table-wrap">
             <table class="data-table">

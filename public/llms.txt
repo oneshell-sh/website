@@ -42,6 +42,8 @@
 - Zsh 5.9.2 test suite: 1,443/1,443 pass
 - GNU Bash 5.3 official suite: 86/86 pass
 - 26 standard Zsh modules built in
+- Interactive PTY verified tools: Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, tmux
+- Management commands: osh doctor, osh cache status, osh cache clear (OSH_TERM_INTEGRATION=0 disables terminal sync frames and prompt markers)
 
 ## Pages
 - https://oneshell.sh/
