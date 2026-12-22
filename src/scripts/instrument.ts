@@ -92,14 +92,19 @@ export function initHeroInstrument() {
       runScene(data.scenes[0].id);
     }
 
+    const DIALECT_RING = ['zsh', 'bash', 'dash', 'sh'] as const;
+    const dialectToggle = document.querySelector<HTMLButtonElement>('[data-dialect-toggle]');
     const dialectCycle = document.querySelector<HTMLElement>('[data-dialect-cycle]');
-    const cycleTimers: number[] = [];
+    let cycleIndex = 0;
+    let cycleInterval: number | undefined;
     let swapTimer: number | undefined;
+    let pausedByUser = reduced;
+    let hoverPaused = false;
 
     function stopDialectCycle() {
-      while (cycleTimers.length > 0) {
-        const id = cycleTimers.pop();
-        if (id !== undefined) window.clearTimeout(id);
+      if (cycleInterval !== undefined) {
+        window.clearInterval(cycleInterval);
+        cycleInterval = undefined;
       }
     }
 
@@ -121,18 +126,53 @@ export function initHeroInstrument() {
       }, 150);
     }
 
-    if (!reduced && dialectCycle) {
-      const sequence = ['bash', 'dash', 'sh', 'zsh'];
-      sequence.forEach((name, idx) => {
-        cycleTimers.push(window.setTimeout(() => swapDialectText(name), (idx + 1) * 1050));
+    function startDialectCycle() {
+      if (pausedByUser || hoverPaused || reduced || !dialectCycle || cycleInterval !== undefined) {
+        return;
+      }
+      cycleInterval = window.setInterval(() => {
+        cycleIndex = (cycleIndex + 1) % DIALECT_RING.length;
+        swapDialectText(DIALECT_RING[cycleIndex]);
+      }, 2000);
+    }
+
+    if (dialectToggle) {
+      dialectToggle.addEventListener('click', () => {
+        pausedByUser = !pausedByUser;
+        dialectToggle.setAttribute('aria-pressed', String(pausedByUser));
+        dialectToggle.setAttribute(
+          'aria-label',
+          pausedByUser ? 'Resume shell dialect cycle' : 'Pause shell dialect cycle',
+        );
+        if (pausedByUser) stopDialectCycle();
+        else startDialectCycle();
+      });
+      dialectToggle.addEventListener('mouseenter', () => {
+        hoverPaused = true;
+        stopDialectCycle();
+      });
+      dialectToggle.addEventListener('mouseleave', () => {
+        hoverPaused = false;
+        startDialectCycle();
+      });
+      dialectToggle.addEventListener('focus', () => {
+        hoverPaused = true;
+        stopDialectCycle();
+      });
+      dialectToggle.addEventListener('blur', () => {
+        hoverPaused = false;
+        startDialectCycle();
       });
     }
+
+    startDialectCycle();
 
     root.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.shellBtn as ShellId | undefined;
         if (id && id in shellData) {
-          stopDialectCycle();
+          const idx = DIALECT_RING.indexOf(id);
+          if (idx >= 0) cycleIndex = idx;
           swapDialectText(id);
           applyShell(id);
         }

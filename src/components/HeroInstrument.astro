@@ -14,7 +14,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     <div class="hero-copy">
       <h1 class="hero-title">Keep your dotfiles. Lose the lag.</h1>
       <p class="hero-sub">
-        One drop-in binary for Zsh, Bash, POSIX sh, and dash, with a built-in JIT. Installs beside your current shell; try it with <code class="sub-try">osh <span class="dialect-slot" data-dialect-cycle>zsh</span></code>.
+        One drop-in binary for Zsh, Bash, POSIX sh, and dash, with a built-in JIT. Installs beside your current shell; try it with <button type="button" class="sub-try" data-dialect-toggle aria-pressed="false" aria-label="Pause shell dialect cycle" title="Click to pause or resume">osh <span class="dialect-slot" data-dialect-cycle>zsh</span></button>.
       </p>
 
       <div class="install-wrap">
@@ -136,10 +136,14 @@ const serializedData = JSON.stringify(SHELL_DATA);
   }
   .hero-sub { margin: 1rem 0 0; font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.55; color: var(--ink-muted); max-width: 62ch; }
   .hero-sub .sub-try {
-    font-family: var(--font-mono); font-size: 0.88em; color: var(--ink-primary);
+    appearance: none; display: inline-flex; align-items: baseline; gap: 0.35em;
+    font-family: var(--font-mono); font-size: 0.88em; line-height: 1.35; color: var(--ink-primary);
     background-color: var(--bg-surface); border: 1px solid var(--border);
     border-radius: 5px; padding: 0.08em 0.36em; white-space: nowrap;
+    cursor: pointer; user-select: text; vertical-align: baseline;
+    transition: border-color var(--t-fast) var(--ease-out);
   }
+  .hero-sub .sub-try:hover { border-color: var(--border-strong); }
   .dialect-slot {
     display: inline-block; width: 4ch; text-align: left;
     color: var(--accent); font-weight: 600;
