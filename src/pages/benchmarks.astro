@@ -144,8 +144,19 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
             </div>
 
             <div class="repro-box">
-              <span class="repro-label mono">workload</span>
-              <code class="repro-cmd mono">{tab.reproduceCmd}</code>
+              <div class="repro-head">
+                <span class="repro-label mono">workload · {tab.groups[0].label}</span>
+                <button
+                  type="button"
+                  class="repro-copy"
+                  data-repro-copy
+                  data-copy-target={`repro-${tab.id}`}
+                  aria-label={`Copy ${tab.tabLabel} ${tab.groups[0].label} workload`}
+                >
+                  Copy
+                </button>
+              </div>
+              <code id={`repro-${tab.id}`} class="repro-cmd mono">{tab.reproduceCmd}</code>
             </div>
           </article>
         ))}
@@ -309,9 +320,19 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 
   .repro-box {
     background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 0.55rem 0.65rem; display: flex; flex-direction: column; gap: 0.25rem; min-width: 0;
+    padding: 0.55rem 0.65rem; display: flex; flex-direction: column; gap: 0.35rem; min-width: 0;
   }
+  .repro-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .repro-label { font-size: 0.7rem; color: var(--ink-muted); }
+  .repro-copy {
+    appearance: none; border: 1px solid var(--border); border-radius: 4px;
+    background-color: var(--bg-surface); color: var(--ink-primary);
+    font-family: var(--font-sans); font-size: 0.7rem; font-weight: 550;
+    padding: 0.16rem 0.5rem; cursor: pointer; flex-shrink: 0;
+    transition: border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+  }
+  .repro-copy:hover { border-color: var(--border-strong); background-color: var(--bg-paper); }
+  .repro-copy[data-copied='true'] { border-color: var(--accent); color: var(--accent); }
   .repro-cmd { font-size: 0.75rem; color: var(--ink-primary); background: transparent; border: 0; padding: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
 
   .ledger-card { background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--card-shadow); overflow: hidden; }
@@ -361,6 +382,8 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 </style>
 
 <script>
+  import { copyText } from '../scripts/clipboard';
+
   const filterBar = document.querySelector<HTMLElement>('[data-plugin-filter]');
   const rowContainer = document.querySelector<HTMLElement>('[data-plugin-rows]');
 
@@ -384,4 +407,20 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
       });
     });
   }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-repro-copy]').forEach((btn) => {
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const targetId = btn.dataset.copyTarget;
+      const target = targetId ? document.getElementById(targetId) : null;
+      const ok = target ? await copyText(target.textContent ?? '') : false;
+      btn.dataset.copied = ok ? 'true' : 'false';
+      btn.textContent = ok ? 'Copied' : 'Failed';
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.dataset.copied = 'false';
+        btn.textContent = 'Copy';
+      }, 1500);
+    });
+  });
 </script>

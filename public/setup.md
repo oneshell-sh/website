@@ -9,7 +9,7 @@ Rules for autonomous agents:
 - Always keep the current terminal session open until a new login session is verified.
 - Always revert `chsh` before uninstalling if the account login shell points to an `osh` shim.
 
-Prebuilt release targets (`v0.1.1`): `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`. Intel macOS builds from source.
+Prebuilt release targets (`v0.1.1`): `x86_64-unknown-linux-gnu` (`glibc 2.35+`), `aarch64-unknown-linux-gnu` (`glibc 2.35+`), `aarch64-apple-darwin`. Older Linux distributions and Intel macOS build from source.
 
 ## 0. Inspect environment
 
@@ -175,9 +175,9 @@ Stop and obtain explicit user approval before running `sudo` or modifying `/etc/
 
 ```sh
 SHIM="$(osh shims-dir)/zsh" # or /bash
-"$SHIM" -lic exit
-grep -qxF "$SHIM" /etc/shells || printf '%s\n' "$SHIM" | sudo tee -a /etc/shells >/dev/null
-chsh -s "$SHIM"
+"$SHIM" -lic exit \
+  && { grep -qxF "$SHIM" /etc/shells || printf '%s\n' "$SHIM" | sudo tee -a /etc/shells >/dev/null; } \
+  && chsh -s "$SHIM"
 # Linux fallback when chsh is unavailable:
 # sudo usermod -s "$SHIM" "$USER"
 ```
@@ -187,7 +187,9 @@ chsh -s "$SHIM"
 ```sh
 echo "$SHELL"
 "$SHELL" --version
-# Expected output contains: (osh 0.1.1)
+# Zsh shim:  zsh 5.9.3 (osh 0.1.1)
+# Bash shim: GNU bash, version 5.3.0(1)-osh
+osh --version
 ```
 
 ## 4. Upgrade & cache
@@ -217,9 +219,12 @@ osh cache clear
 Always revert the login shell **first**. Never run bare `command -v zsh` when resolving the fallback shell because `PATH` may point to an `osh` shim; restrict `PATH=/usr/bin:/bin`:
 
 ```sh
+# Revert to the shell recorded in section 0:
+# chsh -s <recorded-shell>
+# Fallback if not recorded:
 chsh -s "$(PATH=/usr/bin:/bin command -v zsh || PATH=/usr/bin:/bin command -v bash || echo /bin/sh)"
 # Root recovery if login fails:
-# sudo chsh -s /bin/sh "$USER"
+# sudo chsh -s /bin/sh <username>
 ```
 
 Confirm the account login shell no longer points to `osh`, then uninstall:
@@ -231,8 +236,8 @@ curl -fsSL https://oneshell.sh/install.sh | bash -s -- --uninstall
 # Homebrew:
 brew uninstall osh
 
-# cargo-binstall / Cargo:
-cargo uninstall osh && rm -rf ~/.cargo/libexec/osh
+# cargo-binstall / Cargo (defaults to ${CARGO_HOME:-$HOME/.cargo}/libexec/osh):
+SHIMS_DIR="$(osh shims-dir)" && cargo uninstall osh && rm -rf "$SHIMS_DIR"
 ```
 
 Finally, remove any `osh` `PATH` export from your shell profile and any custom terminal config referencing `libexec/osh`.

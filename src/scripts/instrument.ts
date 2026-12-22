@@ -137,32 +137,33 @@ export function initHeroInstrument() {
     }
 
     if (dialectToggle) {
-      dialectToggle.addEventListener('click', () => {
-        pausedByUser = !pausedByUser;
-        dialectToggle.setAttribute('aria-pressed', String(pausedByUser));
-        dialectToggle.setAttribute(
-          'aria-label',
-          pausedByUser ? 'Resume shell dialect cycle' : 'Pause shell dialect cycle',
-        );
-        if (pausedByUser) stopDialectCycle();
-        else startDialectCycle();
-      });
-      dialectToggle.addEventListener('mouseenter', () => {
-        hoverPaused = true;
-        stopDialectCycle();
-      });
-      dialectToggle.addEventListener('mouseleave', () => {
-        hoverPaused = false;
-        startDialectCycle();
-      });
-      dialectToggle.addEventListener('focus', () => {
-        hoverPaused = true;
-        stopDialectCycle();
-      });
-      dialectToggle.addEventListener('blur', () => {
-        hoverPaused = false;
-        startDialectCycle();
-      });
+      if (reduced) {
+        dialectToggle.hidden = true;
+        dialectToggle.disabled = true;
+      } else {
+        dialectToggle.addEventListener('click', () => {
+          pausedByUser = !pausedByUser;
+          dialectToggle.setAttribute('aria-pressed', String(pausedByUser));
+          if (pausedByUser) stopDialectCycle();
+          else startDialectCycle();
+        });
+        dialectToggle.addEventListener('mouseenter', () => {
+          hoverPaused = true;
+          stopDialectCycle();
+        });
+        dialectToggle.addEventListener('mouseleave', () => {
+          hoverPaused = false;
+          startDialectCycle();
+        });
+        dialectToggle.addEventListener('focus', () => {
+          hoverPaused = true;
+          stopDialectCycle();
+        });
+        dialectToggle.addEventListener('blur', () => {
+          hoverPaused = false;
+          startDialectCycle();
+        });
+      }
     }
 
     startDialectCycle();
@@ -197,7 +198,10 @@ export function initHeroInstrument() {
         window.clearTimeout(copyTimer);
         copyTimer = undefined;
       }
-      if (btn) btn.dataset.copied = 'false';
+      if (btn) {
+        btn.dataset.copied = 'false';
+        btn.dataset.copyState = 'idle';
+      }
       if (btnLabel) btnLabel.textContent = 'Copy';
     };
 
@@ -223,6 +227,7 @@ export function initHeroInstrument() {
       if (!text) return;
       const ok = await copyText(text);
       btn.dataset.copied = ok ? 'true' : 'false';
+      btn.dataset.copyState = ok ? 'copied' : 'error';
       if (btnLabel) btnLabel.textContent = ok ? 'Copied' : 'Failed';
       if (status) status.textContent = ok ? copiedStatus : 'Copy failed.';
       if (copyTimer !== undefined) window.clearTimeout(copyTimer);

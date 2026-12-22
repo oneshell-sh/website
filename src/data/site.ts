@@ -27,12 +27,12 @@ export const RELEASE_TARGETS = [
   {
     target: 'x86_64-unknown-linux-gnu',
     platform: 'Linux x86-64',
-    status: 'Prebuilt in v0.1.1',
+    status: 'Prebuilt in v0.1.1 (glibc 2.35+)',
   },
   {
     target: 'aarch64-unknown-linux-gnu',
     platform: 'Linux ARM64',
-    status: 'Prebuilt in v0.1.1',
+    status: 'Prebuilt in v0.1.1 (glibc 2.35+)',
   },
   {
     target: 'aarch64-apple-darwin',

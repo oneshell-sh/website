@@ -19,8 +19,8 @@ export interface BashParityItem {
 export const SUITE_METRICS: readonly SuiteMetric[] = [
   {
     suite: 'Zsh 5.9.3 differential suite',
-    result: '1,454 / 1,454',
-    detail: '100.0% differential pass rate with 0 timeouts in v0.1.1 (Zsh 5.9.3).',
+    result: '1,454 / 1,454 executed',
+    detail: '100.0% pass rate on executed cases in v0.1.1 (384 environment skips across 1,838 parsed cases, 0 timeouts).',
   },
   {
     suite: 'Upstream Test/ztst.zsh runner',

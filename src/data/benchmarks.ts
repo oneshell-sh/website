@@ -30,7 +30,7 @@ export interface PluginBenchRow {
 }
 
 export const PLUGIN_BENCH_METHOD =
-  'osh v0.1.1 (measured at commit 0ee24b2, portable LLVM --release). Linux x86-64 (AMD Ryzen 7 8845HS, 16 threads). Warm startup in default JIT mode on unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
+  'Pre-release benchmark at commit 0ee24b2 (0.1.0, portable LLVM --release; release tag v0.1.1). Linux x86-64 (AMD Ryzen 7 8845HS, 16 threads). Warm startup in default JIT mode on unmodified upstream plugins with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
 
 export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
   {
@@ -75,7 +75,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '26.1 ms',
     nativeMs: '36.6 ms',
     nativeShell: 'bash 5.3.20',
-    delta: '29% faster',
+    delta: '1.40x faster',
   },
   {
     plugin: 'fast-syntax-highlighting',
@@ -86,7 +86,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '7.22 ms',
     nativeMs: '9.47 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '24% faster',
+    delta: '1.31x faster',
   },
   {
     plugin: 'compinit -C',
@@ -97,7 +97,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '5.64 ms',
     nativeMs: '7.33 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '23% faster',
+    delta: '1.30x faster',
   },
   {
     plugin: 'rupa/z',
@@ -108,7 +108,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '1.93 ms',
     nativeMs: '2.45 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '21% faster',
+    delta: '1.27x faster',
   },
   {
     plugin: 'OMZ + fast-syntax-hl',
@@ -119,7 +119,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '39.3 ms',
     nativeMs: '48.4 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '19% faster',
+    delta: '1.23x faster',
   },
   {
     plugin: 'Oh My Zsh (4 plugins)',
@@ -130,7 +130,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '42.6 ms',
     nativeMs: '52.3 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '18% faster',
+    delta: '1.23x faster',
   },
   {
     plugin: 'OMZ + P10k + 3 plugins',
@@ -141,7 +141,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '44.2 ms',
     nativeMs: '54.0 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '18% faster',
+    delta: '1.22x faster',
   },
   {
     plugin: 'bash-completion',
@@ -152,7 +152,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '7.70 ms',
     nativeMs: '9.43 ms',
     nativeShell: 'bash 5.3.20',
-    delta: '18% faster',
+    delta: '1.22x faster',
   },
   {
     plugin: 'zsh-autosuggestions',
@@ -163,7 +163,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '2.73 ms',
     nativeMs: '3.21 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '15% faster',
+    delta: '1.18x faster',
   },
   {
     plugin: 'Oh My Bash (200 prompts)',
@@ -174,7 +174,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '1097.1 ms',
     nativeMs: '1226.2 ms',
     nativeShell: 'bash 5.3.20',
-    delta: '11% faster',
+    delta: '1.12x faster',
   },
   {
     plugin: 'Powerlevel10k',

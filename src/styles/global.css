@@ -351,6 +351,10 @@ samp {
   border: 1px solid var(--border);
 }
 
+:not(pre) > code.nowrap {
+  white-space: nowrap;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {

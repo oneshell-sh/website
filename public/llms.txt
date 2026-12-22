@@ -4,7 +4,7 @@
 
 ## Release
 - Version: 0.1.1 (tag v0.1.1)
-- Prebuilt assets in v0.1.1: x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu, aarch64-apple-darwin (Intel macOS builds from source)
+- Prebuilt assets in v0.1.1: x86_64-unknown-linux-gnu (glibc 2.35+), aarch64-unknown-linux-gnu (glibc 2.35+), aarch64-apple-darwin (older Linux distros and Intel macOS build from source)
 - License: MIT OR Apache-2.0
 - Binary size: ~13.1 MB (Linux x86-64)
 - Source and internals: https://github.com/oneshell-sh/osh
@@ -14,7 +14,7 @@
 - cargo-binstall: cargo binstall osh && osh install-shims (installs binary to ~/.cargo/bin/osh and shims to ~/.cargo/libexec/osh; run osh shims-dir to confirm)
 - Default login shell: register the dialect shim (.../libexec/osh/zsh or .../libexec/osh/bash) in /etc/shells and run chsh -s; never register bare osh
 
-## Benchmarks (osh v0.1.1, measured at commit 0ee24b2, portable LLVM --release, Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
+## Benchmarks (pre-release commit 0ee24b2 (0.1.0), release tag v0.1.1, portable LLVM --release, Linux x86-64, AMD Ryzen 7 8845HS, warm startup, default JIT mode, median of 9 runs after 2 warmups, apples-to-apples dialect pairs)
 - osh zsh vs zsh 5.9.3:
   - Function calls (50k): 2.75 ms vs 354.0 ms (129x faster)
   - Arithmetic loop (200k): 2.49 ms vs 113.9 ms (46x faster)
@@ -31,20 +31,20 @@
   - zsh-syntax-highlighting (100 live highlights): osh zsh 114.8 ms vs zsh 5.9.3 240.2 ms (2.09x faster)
   - zsh-autosuggestions (200 live lookups): osh zsh 5.92 ms vs zsh 5.9.3 12.0 ms (2.03x faster)
   - zsh-syntax-highlighting (source load): osh zsh 4.72 ms vs zsh 5.9.3 8.34 ms (1.77x faster)
-  - Oh My Bash (default startup): osh bash 26.1 ms vs bash 5.3.20 36.6 ms (29% faster)
-  - fast-syntax-highlighting (source load): osh zsh 7.22 ms vs zsh 5.9.3 9.47 ms (24% faster)
-  - compinit -C (warm dump, 2,067 comps): osh zsh 5.64 ms vs zsh 5.9.3 7.33 ms (23% faster)
-  - rupa/z (source load): osh zsh 1.93 ms vs zsh 5.9.3 2.45 ms (21% faster)
-  - OMZ + fast-syntax-hl: osh zsh 39.3 ms vs zsh 5.9.3 48.4 ms (19% faster)
-  - Oh My Zsh (4 plugins): osh zsh 42.6 ms vs zsh 5.9.3 52.3 ms (18% faster)
-  - OMZ + P10k + 3 plugins: osh zsh 44.2 ms vs zsh 5.9.3 54.0 ms (18% faster)
-  - bash-completion (source load): osh bash 7.70 ms vs bash 5.3.20 9.43 ms (18% faster)
-  - zsh-autosuggestions (source load): osh zsh 2.73 ms vs zsh 5.9.3 3.21 ms (15% faster)
-  - Oh My Bash (200 prompt renders): osh bash 1097.1 ms vs bash 5.3.20 1226.2 ms (11% faster)
+  - Oh My Bash (default startup): osh bash 26.1 ms vs bash 5.3.20 36.6 ms (1.40x faster)
+  - fast-syntax-highlighting (source load): osh zsh 7.22 ms vs zsh 5.9.3 9.47 ms (1.31x faster)
+  - compinit -C (warm dump, 2,067 comps): osh zsh 5.64 ms vs zsh 5.9.3 7.33 ms (1.30x faster)
+  - rupa/z (source load): osh zsh 1.93 ms vs zsh 5.9.3 2.45 ms (1.27x faster)
+  - OMZ + fast-syntax-hl: osh zsh 39.3 ms vs zsh 5.9.3 48.4 ms (1.23x faster)
+  - Oh My Zsh (4 plugins): osh zsh 42.6 ms vs zsh 5.9.3 52.3 ms (1.23x faster)
+  - OMZ + P10k + 3 plugins: osh zsh 44.2 ms vs zsh 5.9.3 54.0 ms (1.22x faster)
+  - bash-completion (source load): osh bash 7.70 ms vs bash 5.3.20 9.43 ms (1.22x faster)
+  - zsh-autosuggestions (source load): osh zsh 2.73 ms vs zsh 5.9.3 3.21 ms (1.18x faster)
+  - Oh My Bash (200 prompt renders): osh bash 1097.1 ms vs bash 5.3.20 1226.2 ms (1.12x faster)
   - Powerlevel10k (source load): osh zsh 3.95 ms vs zsh 5.9.3 3.82 ms (0.1 ms slower)
 
 ## Compatibility
-- Zsh 5.9.3 differential suite (v0.1.1): 1,454/1,454 pass
+- Zsh 5.9.3 differential suite (v0.1.1): 1,454/1,454 executed pass (384 env skips across 1,838 parsed)
 - Upstream Test/ztst.zsh runner (65 files): 59 pass, 1 skip (P01privileged), 1 known gap (A05execution), 4 xpass_only files
 - GNU Bash 5.3 official suite: 86/86 pass
 - 26 standard Zsh modules built in

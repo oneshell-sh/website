@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -125,6 +126,7 @@ if (fs.existsSync(installScript)) {
   const dryCases = [
     { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
     { args: ['--version', 'v0.1.1', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.1', 'osh-v0.1.1-'] },
+    { args: ['--version', '0.1.1', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.1', 'osh-v0.1.1-'] },
     { args: ['--uninstall', '--dry-run'], expects: ['mode: uninstall (dry-run)'] },
   ];
 
@@ -141,34 +143,107 @@ if (fs.existsSync(installScript)) {
     }
   }
 
-  // Test login-shell uninstall guard (H1)
-  const tmpGuard = path.join(root, '.verify-uninstall-tmp');
+  // Test login-shell uninstall guard (H1) and dry-run preflight (M4)
+  const tmpGuard = fs.mkdtempSync(path.join(os.tmpdir(), 'osh-verify-uninstall-'));
   const tmpBinDir = path.join(tmpGuard, 'bin');
   const tmpShimsDir = path.join(tmpGuard, 'shims');
+  const nonCanonicalShims = `${tmpShimsDir}/.`;
   try {
     fs.mkdirSync(tmpBinDir, { recursive: true });
     fs.mkdirSync(tmpShimsDir, { recursive: true });
-    const fakeEnv = { ...process.env, SHELL: path.join(tmpShimsDir, 'zsh') };
-    const dryWarn = execFileSync(
+
+    // Non-matching real account login shell should NOT falsely refuse just because $SHELL points to an unrelated shim
+    const realAccountEnv = { ...process.env, SHELL: path.join(tmpShimsDir, 'zsh') };
+    const realAccountOut = execFileSync(
       'bash',
       [installScript, '--uninstall', '--dry-run', '--dest', tmpBinDir, '--shims-dir', tmpShimsDir],
-      { encoding: 'utf8', env: fakeEnv },
+      { encoding: 'utf8', env: realAccountEnv },
+    );
+    if (realAccountOut.includes('warning: login shell')) {
+      errors.push(`install.sh --uninstall --dry-run falsely warned when account shell does not match temp shims:\n${realAccountOut}`);
+    }
+
+    // Fallback to $SHELL when account login shell cannot be resolved; non-canonical /./ path must still match
+    const noAccountEnv = {
+      ...process.env,
+      USER: '__osh_verify_no_account__',
+      SHELL: path.join(tmpShimsDir, 'zsh'),
+    };
+    const dryWarn = execFileSync(
+      'bash',
+      [installScript, '--uninstall', '--dry-run', '--dest', tmpBinDir, '--shims-dir', nonCanonicalShims],
+      { encoding: 'utf8', env: noAccountEnv },
     );
     if (!dryWarn.includes('warning: login shell')) {
-      errors.push(`install.sh --uninstall --dry-run did not warn when SHELL points to osh shim:\n${dryWarn}`);
+      errors.push(`install.sh --uninstall --dry-run did not warn for non-canonical shims path:\n${dryWarn}`);
     }
     let refused = false;
     try {
       execFileSync(
         'bash',
-        [installScript, '--uninstall', '--dest', tmpBinDir, '--shims-dir', tmpShimsDir],
-        { encoding: 'utf8', env: fakeEnv, stdio: 'pipe' },
+        [installScript, '--uninstall', '--dest', tmpBinDir, '--shims-dir', nonCanonicalShims],
+        { encoding: 'utf8', env: noAccountEnv, stdio: 'pipe' },
       );
     } catch (refuseErr) {
       refused = refuseErr.status === 1 && String(refuseErr.stderr || '').includes('refusing to uninstall');
     }
     if (!refused) {
-      errors.push('install.sh --uninstall did not refuse (exit 1) when SHELL points to osh shim');
+      errors.push('install.sh --uninstall did not refuse (exit 1) for non-canonical shims path when SHELL points to osh shim');
+    }
+
+    // Dry-run preflight rejects identical --dest and --shims-dir
+    let sameDirRejected = false;
+    try {
+      execFileSync(
+        'bash',
+        [installScript, '--dry-run', '--dest', tmpBinDir, '--shims-dir', tmpBinDir],
+        { encoding: 'utf8', stdio: 'pipe' },
+      );
+    } catch (sameErr) {
+      sameDirRejected = sameErr.status === 2;
+    }
+    if (!sameDirRejected) {
+      errors.push('install.sh --dry-run did not reject identical --dest and --shims-dir with exit 2');
+    }
+
+    // Dry-run preflight rejects existing regular file conflict inside --shims-dir
+    const conflictShim = path.join(tmpShimsDir, 'bash');
+    fs.writeFileSync(conflictShim, '#!/bin/sh\n');
+    let conflictRejected = false;
+    try {
+      execFileSync(
+        'bash',
+        [installScript, '--dry-run', '--dest', tmpBinDir, '--shims-dir', tmpShimsDir],
+        { encoding: 'utf8', stdio: 'pipe' },
+      );
+    } catch (conflictErr) {
+      conflictRejected = conflictErr.status === 2 && String(conflictErr.stderr || '').includes('non-symlink');
+    }
+    if (!conflictRejected) {
+      errors.push('install.sh --dry-run did not reject regular file conflict in --shims-dir with exit 2');
+    }
+    fs.unlinkSync(conflictShim);
+
+    // Uninstall removes only symlinks targeting the selected binPath, leaving other installations untouched
+    const selectedBin = path.join(tmpBinDir, 'osh');
+    const otherBin = path.join(tmpGuard, 'other-bin', 'osh');
+    fs.mkdirSync(path.dirname(otherBin), { recursive: true });
+    fs.writeFileSync(selectedBin, '#!/bin/sh\n');
+    fs.writeFileSync(otherBin, '#!/bin/sh\n');
+    const ownShim = path.join(tmpShimsDir, 'zsh');
+    const foreignShim = path.join(tmpShimsDir, 'bash');
+    fs.symlinkSync(selectedBin, ownShim);
+    fs.symlinkSync(otherBin, foreignShim);
+    const uninstallOut = execFileSync(
+      'bash',
+      [installScript, '--uninstall', '--dry-run', '--dest', tmpBinDir, '--shims-dir', tmpShimsDir],
+      { encoding: 'utf8', env: realAccountEnv },
+    );
+    if (!uninstallOut.includes(`would remove shim: ${ownShim}`)) {
+      errors.push(`install.sh --uninstall --dry-run did not list own shim:\n${uninstallOut}`);
+    }
+    if (uninstallOut.includes(`would remove shim: ${foreignShim}`)) {
+      errors.push(`install.sh --uninstall --dry-run listed foreign shim pointing to another osh install:\n${uninstallOut}`);
     }
   } finally {
     fs.rmSync(tmpGuard, { recursive: true, force: true });
