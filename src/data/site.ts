@@ -14,7 +14,7 @@ export const SITE = {
   repoUrl: 'https://github.com/oneshell-sh/osh',
   releasesUrl: 'https://github.com/oneshell-sh/osh/releases/tag/v0.1.1',
   description:
-    'Keep your dotfiles. Lose the lag. One drop-in binary for Zsh, Bash, POSIX sh, and dash. Hot loops run up to 129x faster; live Zsh highlighting and suggestions about 2x.',
+    'Keep your dotfiles. Lose the lag. One drop-in binary for Zsh, Bash, POSIX sh, and dash. Hot loops run up to 122x faster; live Zsh highlighting and suggestions about 2x.',
   ogImage: '/og-image.png',
 } as const;
 

@@ -357,23 +357,23 @@ if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
   const llms = fs.readFileSync(llmsPath, 'utf8');
   const benchSrc = fs.readFileSync(benchSrcPath, 'utf8');
   const p10kBlock = benchSrc.match(/plugin:\s*'Powerlevel10k'[\s\S]{0,260}/);
-  if (!p10kBlock || !p10kBlock[0].includes("oshWarm: '3.95 ms'") || !p10kBlock[0].includes("nativeMs: '3.82 ms'")) {
+  if (!p10kBlock || !p10kBlock[0].includes("oshWarm: '4.31 ms'") || !p10kBlock[0].includes("nativeMs: '3.83 ms'")) {
     errors.push('Unexpected Powerlevel10k numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
   }
   const zshCallsBlock = benchSrc.match(/label:\s*'Function calls \(50k\)'[\s\S]{0,260}/);
-  if (!zshCallsBlock || !zshCallsBlock[0].includes("oshDisplay: '2.75 ms'") || !zshCallsBlock[0].includes("nativeDisplay: '354.0 ms'")) {
+  if (!zshCallsBlock || !zshCallsBlock[0].includes("oshDisplay: '2.92 ms'") || !zshCallsBlock[0].includes("nativeDisplay: '356.1 ms'")) {
     errors.push('Unexpected zsh 50k calls numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
   }
   for (const snippet of [
     'Keep your dotfiles. Lose the lag.',
     'v0.1.1',
-    '0ee24b2',
+    'cc5dc3f',
     '~/.cargo/libexec/osh',
     'osh zsh vs zsh 5.9.3',
-    'Function calls (50k): 2.75 ms vs 354.0 ms (129x faster)',
-    'Arithmetic loop (200k): 2.82 ms vs 266.8 ms (95x faster)',
-    'Arithmetic loop (100k): 2.46 ms vs 92.9 ms (38x faster)',
-    'Powerlevel10k (source load): osh zsh 3.95 ms vs zsh 5.9.3 3.82 ms (0.1 ms slower)',
+    'Function calls (50k): 2.92 ms vs 356.1 ms (122x faster)',
+    'Arithmetic loop (200k): 2.74 ms vs 259.8 ms (95x faster)',
+    'Arithmetic loop (100k): 2.20 ms vs 93.7 ms (43x faster)',
+    'Powerlevel10k (source load): osh zsh 4.31 ms vs zsh 5.9.3 3.83 ms (0.5 ms slower)',
     'https://oneshell.sh/benchmarks',
   ]) {
     if (!llms.includes(snippet)) {
