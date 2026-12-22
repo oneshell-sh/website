@@ -31,7 +31,6 @@ export const FOOTER_COLUMNS = [
     heading: 'Product',
     links: [
       { label: 'Benchmarks', href: '/#benchmarks' },
-      { label: 'Key advantages', href: '/#advantages' },
       { label: 'Install osh', href: '/#install' },
     ],
   },

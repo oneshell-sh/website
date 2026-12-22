@@ -1,0 +1,714 @@
+---
+import { SHELL_DATA, SHELL_ORDER } from '../data/instrument';
+
+const initialShell = SHELL_DATA.zsh;
+const initialScene = initialShell.scenes[0];
+const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
+const serializedData = JSON.stringify(SHELL_DATA);
+---
+
+<section class="hero">
+  <div class="container">
+    <h1 class="hero-title">Change your shell. Change <strong>nothing</strong> else.</h1>
+
+    <div class="hero-row">
+      <p class="hero-sub">One binary for zsh, bash, sh, and dash. Keep every rc file and plugin untouched.</p>
+      <div class="install-bar" id="install" data-install-bar>
+        <code class="install-cmd mono" data-install-cmd>{installCmd}</code>
+        <button type="button" class="copy-btn" data-install-copy>Copy</button>
+        <span class="sr-only" aria-live="polite" data-install-status></span>
+      </div>
+    </div>
+
+    <div class="instrument" data-instrument>
+      <div class="shell-rail" role="tablist" aria-label="Select shell dialect">
+        {SHELL_ORDER.map((id) => (
+          <button
+            role="tab"
+            type="button"
+            data-shell-btn={id}
+            aria-selected={id === 'zsh' ? 'true' : 'false'}
+          >
+            {id}
+          </button>
+        ))}
+      </div>
+
+      <div class="bus-wrap" aria-hidden="true">
+        <svg class="bus-svg" viewBox="0 0 800 34" preserveAspectRatio="none">
+          <path data-trace="zsh" class="bus-line active" d="M 100 0 L 100 18 L 355 18 L 355 34" />
+          <path data-trace="bash" class="bus-line" d="M 300 0 L 300 18 L 385 18 L 385 34" />
+          <path data-trace="sh" class="bus-line" d="M 500 0 L 500 18 L 415 18 L 415 34" />
+          <path data-trace="dash" class="bus-line" d="M 700 0 L 700 18 L 445 18 L 445 34" />
+        </svg>
+        <div class="bus-core">osh binary</div>
+      </div>
+
+      <div class="deck">
+        <div class="zero-strip">
+          <div class="zero-meta">
+            <code class="zero-file mono" data-zero-file>{initialShell.rcFile}</code>
+            <span class="zero-badge">0 lines changed</span>
+            <span class="zero-parity mono" data-zero-parity>{initialShell.parityShort}</span>
+          </div>
+          <button type="button" class="zero-link" data-open-diff>View diff</button>
+        </div>
+
+        <div class="deck-bar">
+          <div class="seg" role="tablist" aria-label="Scenario tabs" data-scene-tabs>
+            {initialShell.scenes.map((scene) => (
+              <button
+                role="tab"
+                type="button"
+                data-scene={scene.id}
+                aria-selected={scene.id === initialScene.id ? 'true' : 'false'}
+              >
+                {scene.label}
+              </button>
+            ))}
+          </div>
+          <div class="deck-controls" data-deck-controls>
+            <div class="seg" aria-label="Playback speed">
+              <button type="button" data-speed="1" aria-pressed="false">1x</button>
+              <button type="button" data-speed="0.2" aria-pressed="true">0.2x</button>
+            </div>
+            <button type="button" class="replay-btn" data-replay-btn>Replay</button>
+          </div>
+        </div>
+
+        <div class="deck-body">
+          <div class="race-grid" data-race-grid>
+            <div class="pane">
+              <div class="pane-head">
+                <span class="pane-name mono" data-left-name>{initialScene.leftName}</span>
+                <span class="pane-time mono" data-left-time>344.2 ms</span>
+              </div>
+              <div class="pane-track"><div class="pane-fill" data-left-fill style="width:100%"></div></div>
+              <pre class="pane-term mono" data-left-term>{initialScene.cmd}
+done {initialScene.output}</pre>
+            </div>
+
+            <div class="pane osh">
+              <div class="pane-head">
+                <span class="pane-name mono" data-right-name>{initialScene.rightName}</span>
+                <span class="pane-time mono" data-right-time>2.92 ms</span>
+              </div>
+              <div class="pane-track"><div class="pane-fill" data-right-fill style="width:100%"></div></div>
+              <pre class="pane-term mono" data-right-term>{initialScene.cmd}
+done {initialScene.output}</pre>
+            </div>
+          </div>
+
+          <pre class="mobile-cmd mono" data-mobile-cmd>{initialScene.cmd}</pre>
+
+          <div class="diff-view" data-diff-view>
+            <div class="pane">
+              <div class="pane-head">
+                <span class="pane-name mono" data-diff-file>{initialShell.rcFile}</span>
+                <span class="term-done mono">unchanged</span>
+              </div>
+              <pre class="diff-code mono" data-diff-code></pre>
+            </div>
+            <div class="pane osh">
+              <div class="pane-head">
+                <span class="pane-name mono">Diff summary</span>
+              </div>
+              <div class="diff-num mono">0 lines</div>
+              <p class="diff-desc" data-diff-desc></p>
+              <div class="diff-row"><code class="mono" data-diff-link>{initialShell.symlink}</code><span>symlink to osh</span></div>
+              <div class="diff-row"><code class="mono">additions</code><span>0</span></div>
+              <div class="diff-row"><code class="mono">deletions</code><span>0</span></div>
+            </div>
+          </div>
+
+          <div class="deck-foot">
+            <span class="deck-caption" data-deck-caption>{initialScene.caption}</span>
+            <div class="ratio-readout">
+              <strong class="ratio-num mono" data-ratio-num>{initialScene.ratio}</strong>
+              <span class="ratio-delta mono" data-ratio-delta>{initialScene.delta}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="osh-shell-data" set:html={serializedData} />
+
+<style>
+  .hero {
+    padding: clamp(1.5rem, 3.6vw, 2.75rem) 0 clamp(2.25rem, 4vw, 3rem);
+    background-color: var(--bg-canvas);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2.35rem, 6.1vw, 4.95rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    max-width: 16ch;
+    color: var(--ink-primary);
+  }
+
+  .hero-title strong {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .hero-row {
+    margin-top: 1.05rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.95rem 1.5rem;
+  }
+
+  .hero-sub {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--ink-muted);
+    max-width: 44ch;
+  }
+
+  .install-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-paper);
+    padding: 0.35rem 0.35rem 0.35rem 0.85rem;
+    max-width: 100%;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .install-cmd {
+    font-size: var(--text-sm);
+    color: var(--ink-primary);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .install-cmd::-webkit-scrollbar {
+    display: none;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    border: 0;
+    background-color: var(--ink-primary);
+    color: var(--bg-canvas);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    padding: 0.48rem 0.9rem;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease-out);
+  }
+
+  .copy-btn:hover {
+    background-color: var(--accent);
+  }
+
+  .instrument {
+    margin-top: clamp(1.35rem, 2.8vw, 2rem);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-paper);
+  }
+
+  .shell-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--border);
+  }
+
+  .shell-rail button {
+    border: 0;
+    border-right: 1px solid var(--border);
+    background-color: var(--bg-canvas);
+    color: var(--ink-muted);
+    padding: 0.8rem 0.45rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out);
+  }
+
+  .shell-rail button:last-child {
+    border-right: 0;
+  }
+
+  .shell-rail button[aria-selected='true'] {
+    background-color: var(--ink-primary);
+    color: #FFFFFF;
+  }
+
+  .shell-rail button[aria-selected='true']::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    display: inline-block;
+  }
+
+  .bus-wrap {
+    padding: 0 1rem 0.72rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bus-svg {
+    display: block;
+    width: 100%;
+    height: 34px;
+  }
+
+  .bus-line {
+    fill: none;
+    stroke: #B8B8AE;
+    stroke-width: 1.75;
+    vector-effect: non-scaling-stroke;
+    transition: stroke var(--t-med) var(--ease-out),
+      stroke-width var(--t-med) var(--ease-out);
+  }
+
+  .bus-line.active {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+
+  .bus-core {
+    background-color: var(--ink-primary);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.34rem 1.4rem;
+    letter-spacing: -0.01em;
+  }
+
+  .deck {
+    background-color: var(--stage-bg);
+    color: var(--stage-ink);
+  }
+
+  .zero-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.62rem 1rem;
+    background-color: #151921;
+    border-bottom: 1px solid var(--stage-border);
+  }
+
+  .zero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.9rem;
+    font-size: var(--text-sm);
+  }
+
+  .zero-file {
+    color: var(--stage-ink);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .zero-badge {
+    color: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  .zero-parity {
+    color: var(--stage-muted);
+  }
+
+  .zero-link {
+    border: 0;
+    background: transparent;
+    color: var(--stage-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    padding: 0.18rem 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 107, 53, 0.7);
+    text-underline-offset: 3px;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+
+  .zero-link:hover {
+    color: var(--accent-soft);
+  }
+
+  .deck-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--stage-border);
+    background-color: #12161D;
+  }
+
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--stage-bg);
+    border: 1px solid var(--stage-border);
+    padding: 2px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .seg::-webkit-scrollbar {
+    display: none;
+  }
+
+  .seg :global(button) {
+    border: 0;
+    background: transparent;
+    color: var(--stage-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    padding: 0.38rem 0.72rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--t-fast) var(--ease-out),
+      background-color var(--t-fast) var(--ease-out);
+  }
+
+  .seg :global(button[aria-selected='true']),
+  .seg :global(button[aria-pressed='true']) {
+    background-color: #222731;
+    color: #FFFFFF;
+  }
+
+  .deck-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .replay-btn {
+    border: 1px solid var(--stage-border);
+    background-color: #1C2029;
+    color: var(--stage-ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    padding: 0.38rem 0.8rem;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out);
+  }
+
+  .replay-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-soft);
+  }
+
+  .deck-body {
+    padding: 0.95rem 1rem 1rem;
+  }
+
+  .race-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .race-grid.hidden {
+    display: none;
+  }
+
+  .pane {
+    background-color: var(--stage-surface);
+    border: 1px solid var(--stage-border);
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .pane.osh {
+    border-color: var(--accent);
+  }
+
+  .pane-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .pane-name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--stage-ink);
+  }
+
+  .pane.osh .pane-name {
+    color: var(--accent-soft);
+  }
+
+  .pane-time {
+    font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+    line-height: 1;
+  }
+
+  .pane-track {
+    width: 100%;
+    height: 9px;
+    background-color: #232833;
+    overflow: hidden;
+  }
+
+  .pane-fill {
+    height: 100%;
+    width: 0%;
+    background-color: #64748B;
+  }
+
+  .pane.osh .pane-fill {
+    background-color: var(--accent);
+  }
+
+  .pane-term {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--stage-muted);
+    min-height: 4.5rem;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0;
+  }
+
+  .mobile-cmd {
+    display: none;
+    margin: 0.65rem 0 0;
+    padding: 0.65rem 0.8rem;
+    background-color: var(--stage-surface);
+    border: 1px solid var(--stage-border);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--stage-muted);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  :global(.term-cmd) { color: var(--stage-ink); }
+  :global(.term-hi-kw) { color: #38BDF8; }
+  :global(.term-hi-str) { color: #86EFAC; }
+  :global(.term-hi-flag) { color: #FDE68A; }
+  :global(.term-done) { color: var(--syn-ok); font-weight: 600; }
+  :global(.term-orange) { color: var(--accent-soft); font-weight: 600; }
+
+  .diff-view {
+    display: none;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0.85rem;
+  }
+
+  .diff-view.active {
+    display: grid;
+  }
+
+  .diff-code {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: #CBD5E1;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  :global(.diff-ln) {
+    color: #566376;
+    user-select: none;
+    margin-right: 0.85rem;
+  }
+
+  .diff-num {
+    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+    font-weight: 700;
+    color: var(--accent-soft);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .diff-desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--stage-muted);
+    line-height: 1.5;
+  }
+
+  .diff-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--stage-border);
+    font-size: var(--text-sm);
+    color: var(--stage-muted);
+  }
+
+  .diff-row code {
+    color: var(--stage-ink);
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .deck-foot {
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--stage-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1.25rem;
+  }
+
+  .deck-caption {
+    font-size: var(--text-sm);
+    color: var(--stage-muted);
+    max-width: 56ch;
+  }
+
+  .ratio-readout {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+
+  .ratio-num {
+    font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    color: var(--accent-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ratio-delta {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--stage-ink);
+  }
+
+  @media (max-width: 680px) {
+    .hero {
+      padding: 1.15rem 0 1.75rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.15rem, 9.5vw, 2.75rem);
+    }
+
+    .install-bar {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .bus-wrap {
+      padding: 0 0.5rem 0.55rem;
+    }
+
+    .bus-svg {
+      height: 24px;
+    }
+
+    .race-grid {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .pane {
+      padding: 0.65rem 0.8rem;
+      gap: 0.45rem;
+    }
+
+    .pane-term {
+      display: none;
+    }
+
+    .mobile-cmd.visible {
+      display: block;
+    }
+
+    .diff-view.active {
+      grid-template-columns: 1fr;
+    }
+
+    .diff-code {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .zero-strip {
+      padding: 0.52rem 0.85rem;
+      gap: 0.35rem 0.75rem;
+    }
+
+    .zero-meta {
+      gap: 0.25rem 0.65rem;
+    }
+
+    .zero-parity {
+      display: none;
+    }
+
+    .deck-bar {
+      padding: 0.5rem 0.75rem;
+      gap: 0.5rem;
+    }
+
+    .deck-body {
+      padding: 0.75rem;
+    }
+
+    .ratio-num {
+      font-size: 1.65rem;
+    }
+
+    .deck-controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+</style>
+
+<script>
+  import { initHeroInstrument } from '../scripts/instrument';
+  initHeroInstrument();
+</script>

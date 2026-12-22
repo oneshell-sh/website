@@ -1,55 +1,55 @@
 :root {
-  /* Daylight architectural paper and sheet */
+  /* Swiss bone paper and hairline grid */
   --bg-paper: #FFFFFF;
-  --bg-canvas: #F6F7F9;
-  --bg-surface: #ECEFF3;
+  --bg-canvas: #F9F9F6;
+  --bg-surface: #EFEFE9;
   --bg-elevated: #FFFFFF;
-  --border: #D7DDE5;
-  --border-strong: #B8C2CF;
+  --border: #D6D6CE;
+  --border-strong: #111214;
 
   /* Ink */
-  --ink-primary: #0E1116;
-  --ink-muted: #495464;
+  --ink-primary: #111214;
+  --ink-muted: #545861;
 
-  /* Single deliberate accent */
-  --accent: #D9431F;
-  --accent-hover: #B83415;
-  --accent-soft: #F79A82;
-  --accent-tint: rgba(217, 67, 31, 0.09);
+  /* International signal orange */
+  --accent: #EA4300;
+  --accent-hover: #C83800;
+  --accent-soft: #FF6B35;
+  --accent-tint: rgba(234, 67, 0, 0.09);
 
-  /* Obsidian terminal & stage surfaces */
-  --stage-bg: #0D1014;
-  --stage-surface: #141920;
-  --stage-border: #252E3B;
-  --stage-border-strong: #364354;
-  --stage-ink: #E8EDF3;
-  --stage-muted: #93A1B5;
-  --syn-prompt: #F2785C;
-  --syn-ok: #6ED49B;
+  /* Recessed carbon deck surfaces */
+  --stage-bg: #101216;
+  --stage-surface: #171B22;
+  --stage-border: #272D38;
+  --stage-border-strong: #374151;
+  --stage-ink: #F4F6FA;
+  --stage-muted: #98A2B3;
+  --syn-prompt: #FF6B35;
+  --syn-ok: #22C55E;
   --syn-flag: #7BB3F5;
   --syn-dim: #7C8B9E;
 
-  /* Two font families only */
-  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Two native-first font families (zero render-blocking webfont fetches) */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Strict 3-size body scale below hero (hero h1 & navbar wordmark exempt) */
-  --text-heading: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-heading: clamp(1.75rem, 2.8vw, 2.45rem);
   --text-body: 1rem;
   --text-sm: 0.875rem;
 
   /* Radii & rhythm */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --space-section: clamp(3.75rem, 7vw, 6rem);
-  --container-max: 1120px;
-  --container-wide: 1200px;
-  --gutter: clamp(1.25rem, 3.5vw, 2.5rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --space-section: clamp(3.25rem, 6vw, 5rem);
+  --container-max: 1180px;
+  --container-wide: 1180px;
+  --gutter: clamp(1rem, 3.2vw, 2.25rem);
   --header-h: 64px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 140ms;
+  --t-fast: 150ms;
   --t-med: 220ms;
 }

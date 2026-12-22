@@ -1,0 +1,388 @@
+---
+import { SHELL_DATA, SHELL_ORDER, TERMINAL_UX_ITEMS } from '../data/instrument';
+
+const initialShell = SHELL_DATA.zsh;
+const serializedData = JSON.stringify(SHELL_DATA);
+---
+
+<section id="benchmarks" class="ledger-band" data-proof-ledger>
+  <div class="container">
+    <div class="band-head">
+      <div>
+        <h2 class="band-title" data-ledger-title>{initialShell.benchTitle}</h2>
+        <p class="band-sub" data-ledger-sub>{initialShell.benchSub}</p>
+      </div>
+      <div class="mini-seg" role="tablist" aria-label="Switch shell ledger">
+        {SHELL_ORDER.map((id) => (
+          <button
+            role="tab"
+            type="button"
+            data-ledger-shell={id}
+            aria-selected={id === 'zsh' ? 'true' : 'false'}
+          >
+            {id}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="ledger-grid">
+      <div class="bench-list" data-bench-list>
+        {initialShell.rows.map((r) => {
+          const pct = Math.max(1.5, (r.osh / r.nat) * 100).toFixed(2);
+          return (
+            <div class="bench-row">
+              <div class="bench-label">
+                <strong>{r.label}</strong>
+                <span>{r.sub}</span>
+              </div>
+              <div class="bar-stack">
+                <div class="bar-line">
+                  <div class="bar-bg"><div class="bar-osh" style={`width:${pct}%`}></div></div>
+                  <span class="bar-ms osh mono">{r.oshStr}</span>
+                </div>
+                <div class="bar-line">
+                  <div class="bar-bg"><div class="bar-nat" style="width:100%"></div></div>
+                  <span class="bar-ms mono">{r.natStr}</span>
+                </div>
+              </div>
+              <div class="bench-speed mono">{r.delta}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      <aside class="side-col">
+        <div class="side-block">
+          <h3 class="side-heading">Works unmodified</h3>
+          <div class="eco-list" data-eco-list>
+            {initialShell.eco.map((item) => (
+              <div class="eco-row">
+                <code class="mono">{item.name}</code>
+                <span>{item.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="side-block">
+          <h3 class="side-heading">Built into the terminal</h3>
+          <div class="eco-list">
+            {TERMINAL_UX_ITEMS.map((item) => (
+              <div class="eco-row ux">
+                <strong>{item.name}</strong>
+                <span>{item.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="side-links">
+          <a href="/docs" class="text-link">Documentation</a>
+          <a href="/install.sh" class="text-link">View install.sh</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="osh-ledger-data" set:html={serializedData} />
+
+<style>
+  .ledger-band {
+    padding: clamp(2.75rem, 5.5vw, 4.25rem) 0 clamp(3rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--border);
+    background-color: var(--bg-paper);
+  }
+
+  .band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.15rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .band-title {
+    margin: 0;
+    font-size: var(--text-heading);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    color: var(--ink-primary);
+  }
+
+  .band-sub {
+    margin: 0.45rem 0 0;
+    font-size: var(--text-body);
+    color: var(--ink-muted);
+    max-width: 50ch;
+  }
+
+  .mini-seg {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-paper);
+  }
+
+  .mini-seg button {
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease-out),
+      color var(--t-fast) var(--ease-out);
+  }
+
+  .mini-seg button:last-child {
+    border-right: 0;
+  }
+
+  .mini-seg button[aria-selected='true'] {
+    background-color: var(--ink-primary);
+    color: #FFFFFF;
+  }
+
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: 1.48fr 1fr;
+    gap: clamp(2rem, 4vw, 3.25rem);
+    align-items: start;
+  }
+
+  .bench-list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .bench-list :global(.bench-row) {
+    display: grid;
+    grid-template-columns: 1.35fr 1.45fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bench-list :global(.bench-label strong) {
+    display: block;
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .bench-list :global(.bench-label span) {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    margin-top: 0.1rem;
+  }
+
+  .bench-list :global(.bar-stack) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .bench-list :global(.bar-line) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .bench-list :global(.bar-bg) {
+    height: 8px;
+    background-color: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .bench-list :global(.bar-osh) {
+    height: 100%;
+    background-color: var(--accent);
+    transition: width 280ms var(--ease-out);
+  }
+
+  .bench-list :global(.bar-nat) {
+    height: 100%;
+    background-color: #8D929C;
+  }
+
+  .bench-list :global(.bar-ms) {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+    min-width: 5.25rem;
+    text-align: right;
+  }
+
+  .bench-list :global(.bar-ms.osh) {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .bench-list :global(.bench-speed) {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 6.75rem;
+  }
+
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .side-heading {
+    margin: 0 0 0.7rem;
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .eco-list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .eco-list :global(.eco-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.72rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+
+  .eco-list :global(.eco-row code),
+  .eco-list :global(.eco-row strong) {
+    color: var(--ink-primary);
+    font-weight: 600;
+    flex-shrink: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  .eco-list :global(.eco-row span) {
+    color: var(--ink-muted);
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .eco-list :global(.eco-row.ux) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.18rem;
+  }
+
+  .eco-list :global(.eco-row.ux span) {
+    text-align: left;
+  }
+
+  .side-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .text-link {
+    color: var(--ink-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+
+  .text-link:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .ledger-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .bench-list :global(.bench-row) {
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
+
+    .bench-list :global(.bench-speed) {
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  import type { ShellId, ShellInstrumentData } from '../data/instrument';
+
+  const dataEl = document.getElementById('osh-ledger-data');
+  const section = document.querySelector<HTMLElement>('[data-proof-ledger]');
+
+  if (dataEl?.textContent && section) {
+    const shellData = JSON.parse(dataEl.textContent) as Record<ShellId, ShellInstrumentData>;
+    const titleEl = section.querySelector<HTMLElement>('[data-ledger-title]');
+    const subEl = section.querySelector<HTMLElement>('[data-ledger-sub]');
+    const benchList = section.querySelector<HTMLElement>('[data-bench-list]');
+    const ecoList = section.querySelector<HTMLElement>('[data-eco-list]');
+    let activeShell: ShellId = 'zsh';
+
+    function render(id: ShellId, broadcast: boolean) {
+      activeShell = id;
+      const data = shellData[id];
+      section?.querySelectorAll<HTMLButtonElement>('[data-ledger-shell]').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.ledgerShell === id));
+      });
+      if (titleEl) titleEl.textContent = data.benchTitle;
+      if (subEl) subEl.textContent = data.benchSub;
+      if (benchList) {
+        benchList.innerHTML = data.rows
+          .map((r) => {
+            const pct = Math.max(1.5, (r.osh / r.nat) * 100).toFixed(2);
+            return `<div class="bench-row">
+              <div class="bench-label"><strong>${r.label}</strong><span>${r.sub}</span></div>
+              <div class="bar-stack">
+                <div class="bar-line"><div class="bar-bg"><div class="bar-osh" style="width:${pct}%"></div></div><span class="bar-ms osh mono">${r.oshStr}</span></div>
+                <div class="bar-line"><div class="bar-bg"><div class="bar-nat" style="width:100%"></div></div><span class="bar-ms mono">${r.natStr}</span></div>
+              </div>
+              <div class="bench-speed mono">${r.delta}</div>
+            </div>`;
+          })
+          .join('');
+      }
+      if (ecoList) {
+        ecoList.innerHTML = data.eco
+          .map((item) => `<div class="eco-row"><code class="mono">${item.name}</code><span>${item.detail}</span></div>`)
+          .join('');
+      }
+      if (broadcast) {
+        window.dispatchEvent(new CustomEvent<ShellId>('osh:shell-change', { detail: id }));
+      }
+    }
+
+    section.querySelectorAll<HTMLButtonElement>('[data-ledger-shell]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.ledgerShell as ShellId | undefined;
+        if (id && id in shellData) render(id, true);
+      });
+    });
+
+    window.addEventListener('osh:shell-change', (ev) => {
+      const id = (ev as CustomEvent<ShellId>).detail;
+      if (id && id in shellData && id !== activeShell) {
+        render(id, false);
+      }
+    });
+  }
+</script>
