@@ -13,7 +13,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     <div class="hero-copy">
       <h1 class="hero-title">Change your shell. Change nothing else.</h1>
       <p class="hero-sub">
-        One drop-in binary for Zsh, Bash, and POSIX sh. Up to 118x faster with zero config changes.
+        One drop-in binary for Zsh, Bash, and POSIX sh.
       </p>
 
       <div class="install-wrap">
@@ -23,7 +23,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
           <span class="sr-only" aria-live="polite" data-install-status></span>
         </div>
         <p class="install-note">
-          Try <code>osh zsh</code> first · Keeps system shells untouched · Uninstall anytime
+          Try <code>osh zsh</code> first · Keeps system shells intact · Uninstall anytime
         </p>
       </div>
     </div>
@@ -107,15 +107,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
               <span class="metric-sub" data-ratio-sub>{initialScene.delta}</span>
               <span class="metric-meta mono">identical stdout · warm</span>
             </div>
-          </div>
-
-          <div class="stage-stats" data-stage-stats>
-            {initialShell.stageStats.map((stat) => (
-              <div class="stat-item">
-                <strong class="mono tabular">{stat.val}</strong>
-                <span>{stat.label}</span>
-              </div>
-            ))}
           </div>
         </div>
       </div>
@@ -268,19 +259,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
   .metric-sub { font-size: 0.9rem; font-weight: 500; color: var(--accent-soft); }
   .metric-meta { font-size: 0.72rem; color: #71717A; margin-top: 0.15rem; }
 
-  .stage-stats {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--stage-border); background-color: #141417;
-  }
-  .stage-stats :global(.stat-item) {
-    display: flex; align-items: baseline; justify-content: center; gap: 0.5rem;
-    padding: 0.8rem 0.75rem; font-size: 0.8125rem;
-    border-right: 1px solid var(--stage-border);
-  }
-  .stage-stats :global(.stat-item:last-child) { border-right: 0; }
-  .stage-stats :global(.stat-item strong) { color: #FAFAFA; font-size: 0.9rem; font-weight: 650; white-space: nowrap; }
-  .stage-stats :global(.stat-item span) { color: var(--stage-muted); white-space: nowrap; }
-
   @media (max-width: 760px) {
     .stage-main { grid-template-columns: 1fr; }
     .hero-metric {
@@ -315,11 +293,6 @@ const serializedData = JSON.stringify(SHELL_DATA);
     .lane-status { display: none; }
     .lane-time { font-size: 1.15rem; }
     .lane-track { height: 10px; }
-    .stage-stats :global(.stat-item) {
-      flex-direction: column; align-items: center; gap: 0.14rem;
-      padding: 0.62rem 0.35rem; font-size: 0.7rem; text-align: center;
-    }
-    .stage-stats :global(.stat-item strong) { font-size: 0.82rem; }
   }
 </style>
 

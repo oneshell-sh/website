@@ -21,7 +21,6 @@ export function initHeroInstrument() {
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
     const ratioSub = root.querySelector<HTMLElement>('[data-ratio-sub]');
-    const stageStats = root.querySelector<HTMLElement>('[data-stage-stats]');
     const replayBtn = root.querySelector<HTMLButtonElement>('[data-replay-btn]');
 
     let activeShell: ShellId = 'zsh';
@@ -122,15 +121,6 @@ export function initHeroInstrument() {
         btn.setAttribute('aria-selected', String(btn.dataset.shellBtn === id));
       });
       if (shellTitle) shellTitle.textContent = data.shellLabel;
-
-      if (stageStats) {
-        stageStats.innerHTML = data.stageStats
-          .map(
-            (s) =>
-              `<div class="stat-item"><strong class="mono tabular">${escapeHtml(s.val)}</strong><span>${escapeHtml(s.label)}</span></div>`
-          )
-          .join('');
-      }
 
       if (sceneTabs) {
         sceneTabs.innerHTML = data.scenes

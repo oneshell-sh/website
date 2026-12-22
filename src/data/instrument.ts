@@ -14,16 +14,10 @@ export interface RaceScene {
   output: string;
 }
 
-export interface StageStat {
-  val: string;
-  label: string;
-}
-
 export interface ShellInstrumentData {
   id: ShellId;
   shellLabel: string;
   defaultScene: string;
-  stageStats: readonly StageStat[];
   scenes: readonly RaceScene[];
 }
 
@@ -34,11 +28,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
     id: 'zsh',
     shellLabel: 'osh zsh',
     defaultScene: 'calls50k',
-    stageStats: [
-      { val: '118x', label: 'compute loops' },
-      { val: '2.04x', label: 'live highlighting' },
-      { val: '1,454 / 1,454', label: 'Zsh 5.9.3 tests' },
-    ],
     scenes: [
       {
         id: 'calls50k',
@@ -83,11 +72,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
     id: 'bash',
     shellLabel: 'osh bash',
     defaultScene: 'loop200k',
-    stageStats: [
-      { val: '100x', label: 'arithmetic loops' },
-      { val: '28%', label: 'Oh My Bash' },
-      { val: '86 / 86', label: 'Bash 5.3 tests' },
-    ],
     scenes: [
       {
         id: 'loop200k',
@@ -131,11 +115,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
     id: 'sh',
     shellLabel: 'osh sh',
     defaultScene: 'ploop',
-    stageStats: [
-      { val: '39x', label: 'arithmetic loops' },
-      { val: '30x', label: 'function calls' },
-      { val: '19x', label: 'subshells' },
-    ],
     scenes: [
       {
         id: 'ploop',
@@ -179,11 +158,6 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
     id: 'dash',
     shellLabel: 'osh dash',
     defaultScene: 'ploop',
-    stageStats: [
-      { val: '39x', label: 'arithmetic loops' },
-      { val: '30x', label: 'function calls' },
-      { val: '19x', label: 'subshells' },
-    ],
     scenes: [
       {
         id: 'ploop',

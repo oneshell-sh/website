@@ -1,8 +1,8 @@
 ---
 const PERF_MINI = [
-  { label: 'Oh My Zsh startup', delta: '21%', oshPct: 78.9 },
-  { label: 'Live syntax highlight', delta: '2.04x', oshPct: 49.0 },
-  { label: 'Function calls (50k)', delta: '118x', oshPct: 2.5 },
+  { label: 'Subshells (2,000x)', delta: '36x', oshPct: 2.8 },
+  { label: 'zsh-autosuggestions', delta: '1.70x', oshPct: 58.8 },
+  { label: 'Oh My Bash startup', delta: '28%', oshPct: 72.1 },
 ] as const;
 
 const UX_ITEMS = [
@@ -30,7 +30,7 @@ const COMPAT_TOOLS = [
     <div class="pillars-grid">
       <article class="pillar-card">
         <span class="pillar-label mono">Performance</span>
-        <h2 class="pillar-title">Up to 118x faster</h2>
+        <h2 class="pillar-title">Faster across every workload</h2>
         <p class="pillar-desc">
           Faster cold and warm execution across scripts, interactive plugins, and framework startups.
         </p>
@@ -74,9 +74,9 @@ const COMPAT_TOOLS = [
 
       <article class="pillar-card">
         <span class="pillar-label mono">Full compatibility</span>
-        <h2 class="pillar-title">0 lines of config changed</h2>
+        <h2 class="pillar-title">Drop-in across shells</h2>
         <p class="pillar-desc">
-          Passes <strong>1,454 / 1,454</strong> Zsh 5.9.3 tests and <strong>86 / 86</strong> Bash 5.3 tests unmodified.
+          Verified on <strong>1,454 / 1,454</strong> Zsh 5.9.3 and <strong>86 / 86</strong> Bash 5.3 suite tests.
         </p>
 
         <div class="tool-grid">
@@ -87,18 +87,6 @@ const COMPAT_TOOLS = [
 
         <a href="/docs#compatibility" class="pillar-link">Compatibility docs &rarr;</a>
       </article>
-    </div>
-
-    <div class="closing-bar">
-      <div class="closing-copy">
-        <strong>Ready in one command.</strong>
-        <span>Runs alongside system shells until you switch.</span>
-      </div>
-      <div class="closing-actions">
-        <a href="/#install" class="btn-primary">Install osh</a>
-        <a href="/benchmarks" class="closing-link">Benchmarks</a>
-        <a href="/docs" class="closing-link">Docs</a>
-      </div>
     </div>
   </div>
 </section>
@@ -160,28 +148,10 @@ const COMPAT_TOOLS = [
   }
   .pillar-link:hover { color: var(--accent); }
 
-  .closing-bar {
-    margin-top: clamp(2rem, 4vw, 3rem);
-    background-color: var(--bg-canvas);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--surface-shadow);
-    padding: 1.35rem 1.6rem;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 1rem 1.5rem;
-  }
-  .closing-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem; font-size: var(--text-body); }
-  .closing-copy strong { color: var(--ink-primary); font-weight: 650; }
-  .closing-copy span { color: var(--ink-muted); font-size: var(--text-sm); }
-  .closing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; }
-  .closing-link { font-size: var(--text-sm); font-weight: 550; color: var(--ink-muted); transition: color var(--t-fast) var(--ease-out); }
-  .closing-link:hover { color: var(--ink-primary); }
-
   @media (max-width: 960px) {
     .pillars-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
     .pillar-card { padding: 1.25rem; }
-    .closing-bar { padding: 1.15rem 1.2rem; }
   }
 </style>
