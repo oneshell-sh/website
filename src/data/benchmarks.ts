@@ -127,20 +127,20 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     delta: '13% faster',
   },
   {
+    plugin: 'Powerlevel10k',
+    workload: 'Source load',
+    oshWarm: '3.40 ms',
+    nativeMs: '3.62 ms',
+    nativeShell: 'zsh 5.9.2',
+    delta: '6% faster',
+  },
+  {
     plugin: 'zsh-autosuggestions',
     workload: 'Source load',
     oshWarm: '2.79 ms',
     nativeMs: '2.88 ms',
     nativeShell: 'zsh 5.9.2',
     delta: '3% faster',
-  },
-  {
-    plugin: 'Powerlevel10k',
-    workload: 'Source load',
-    oshWarm: '3.92 ms',
-    nativeMs: '3.57 ms',
-    nativeShell: 'zsh 5.9.2',
-    delta: '0.3 ms slower',
   },
 ];
 

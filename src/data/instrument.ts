@@ -142,11 +142,11 @@ export const SHELL_DATA: Record<ShellId, ShellInstrumentData> = {
       { label: 'Oh My Zsh (4 plugins)', sub: 'Warm startup', osh: 40.4, oshStr: '40.4 ms', nat: 51.2, natStr: '51.2 ms', delta: '21% faster' },
       { label: 'OMZ + P10k + 3 plugins', sub: 'Warm startup', osh: 43.5, oshStr: '43.5 ms', nat: 51.3, natStr: '51.3 ms', delta: '15% faster' },
       { label: 'compinit -C', sub: '1,810 completions', osh: 5.52, oshStr: '5.52 ms', nat: 6.46, natStr: '6.46 ms', delta: '15% faster' },
-      { label: 'Powerlevel10k', sub: 'Source load', osh: 3.92, oshStr: '3.92 ms', nat: 3.57, natStr: '3.57 ms', delta: '0.3 ms slower' },
+      { label: 'Powerlevel10k', sub: 'Source load', osh: 3.40, oshStr: '3.40 ms', nat: 3.62, natStr: '3.62 ms', delta: '6% faster' },
     ],
     eco: [
       { name: 'Oh My Zsh', detail: '4 plugins startup 40.4 ms' },
-      { name: 'Powerlevel10k', detail: 'Source load 3.92 ms' },
+      { name: 'Powerlevel10k', detail: 'Source load 3.40 ms' },
       { name: 'Starship', detail: 'Prompt hooks in PTY' },
       { name: 'fzf + fzf-tab', detail: 'Ctrl-R and Tab picker' },
       { name: 'Atuin', detail: 'Ctrl-R and Esc recovery' },
