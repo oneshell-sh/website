@@ -1,11 +1,11 @@
 ---
 import { formatMs } from '../data/benchmarks';
-import { SHELL_DATA, SHELL_ORDER } from '../data/instrument';
+import { INSTALL_METHODS, SHELL_DATA, SHELL_ORDER } from '../data/instrument';
 
 const initialShell = SHELL_DATA.zsh;
 const initialScene = initialShell.scenes[0];
+const initialInstall = INSTALL_METHODS[0];
 const initRightPct = Math.max(2.5, (initialScene.rightMs / initialScene.leftMs) * 100).toFixed(2);
-const installCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
 const serializedData = JSON.stringify(SHELL_DATA);
 ---
 
@@ -19,9 +19,41 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
       <div class="install-wrap">
         <div class="install-bar" id="install" data-install-bar>
-          <code class="install-cmd mono" data-install-cmd>{installCmd}</code>
-          <button type="button" class="copy-btn" data-install-copy>Copy</button>
+          <code class="install-cmd mono" data-install-cmd>{initialInstall.cmd}</code>
+          <button
+            type="button"
+            class="copy-btn"
+            data-install-copy
+            aria-label={initialInstall.copyLabel}
+          >
+            <span class="copy-label" data-install-copy-label>Copy</span>
+            <svg class="copy-icon copy-icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="copy-icon copy-icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
           <span class="sr-only" aria-live="polite" data-install-status></span>
+        </div>
+        <div class="install-methods">
+          <div class="method-tabs" role="group" aria-label="Select install method" data-install-tabs>
+            {INSTALL_METHODS.map((method, idx) => (
+              <button
+                type="button"
+                class="method-tab"
+                data-install-method={method.id}
+                data-install-cmd-val={method.cmd}
+                data-install-copy-label={method.copyLabel}
+                data-install-copied-status={method.copiedStatus}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {method.label}
+              </button>
+            ))}
+          </div>
+          <a href="/docs" class="method-docs">Docs &rarr;</a>
         </div>
         <p class="install-note">
           Try
@@ -38,7 +70,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
             </span>
             <span class="sr-only">zsh, bash, dash, or sh</span>
           </code>
-          first · Keeps system shells intact · Uninstall anytime
+          first<span class="note-mid"> · Keeps system shells intact</span> · Uninstall anytime
         </p>
       </div>
     </div>
@@ -121,16 +153,45 @@ const serializedData = JSON.stringify(SHELL_DATA);
   }
   .hero-sub { margin: 1rem 0 0; font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.55; color: var(--ink-muted); max-width: 56ch; }
 
-  .install-wrap { margin-top: 1.4rem; display: flex; flex-direction: column; gap: 0.55rem; max-width: fit-content; }
+  .install-wrap { margin-top: 1.4rem; display: flex; flex-direction: column; gap: 0.45rem; width: min(100%, 36rem); }
   .install-bar {
-    display: inline-flex; align-items: center; gap: 0.75rem;
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
     border: 1px solid var(--border); border-radius: 9999px;
     background-color: var(--bg-paper); box-shadow: var(--surface-shadow);
-    padding: 0.34rem 0.34rem 0.34rem 1.05rem; max-width: 100%;
+    padding: 0.34rem 0.34rem 0.34rem 1.05rem;
   }
-  .install-cmd { font-size: var(--text-sm); color: var(--ink-primary); background: transparent; border: 0; padding: 0; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .install-cmd {
+    flex: 1; min-width: 0; font-size: var(--text-sm); color: var(--ink-primary);
+    background: transparent; border: 0; padding: 0 16px 0 0;
+    white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
+  }
   .install-cmd::-webkit-scrollbar { display: none; }
-  .install-note { margin: 0; font-size: 0.8125rem; color: var(--ink-muted); line-height: 1.5; }
+  .install-methods {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding-inline: 0.25rem;
+  }
+  .method-tabs { display: flex; align-items: center; gap: 1.15rem; min-width: 0; }
+  .method-tab {
+    appearance: none; border: 0; border-bottom: 1.5px solid transparent;
+    background: transparent; padding: 0.25rem 0; min-height: 32px;
+    font-size: 0.8125rem; font-weight: 500; color: var(--ink-muted);
+    white-space: nowrap; cursor: pointer;
+    transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+  }
+  .method-tab:hover { color: var(--ink-primary); }
+  .method-tab[aria-pressed='true'] {
+    color: var(--ink-primary); font-weight: 600;
+    border-bottom-color: var(--ink-primary);
+  }
+  .method-docs {
+    font-size: 0.8125rem; font-weight: 550; color: var(--ink-muted);
+    white-space: nowrap; flex-shrink: 0; padding-block: 0.25rem;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+  .method-docs:hover { color: var(--accent); }
+  .install-note { margin: 0.1rem 0 0; padding-inline: 0.25rem; font-size: 0.8125rem; color: var(--ink-muted); line-height: 1.5; }
   .install-note .try-chip {
     display: inline-flex; align-items: baseline; gap: 0.35em;
     font-size: 0.78rem; padding: 0.1em 0.42em; color: var(--ink-muted);
@@ -165,9 +226,11 @@ const serializedData = JSON.stringify(SHELL_DATA);
     flex-shrink: 0; border: 0; border-radius: 9999px;
     background-color: #18181B; color: #FAFAFA; font-size: var(--text-sm);
     font-weight: 550; padding: 0.48rem 1rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     transition: background-color var(--t-fast) var(--ease-out);
   }
   .copy-btn:hover { background-color: #27272A; }
+  .copy-btn .copy-icon { display: none; flex-shrink: 0; }
 
   .instrument { margin-top: clamp(2rem, 3.8vw, 2.75rem); }
   .dialect-pill-wrap { display: flex; justify-content: center; margin-bottom: 1rem; }
@@ -251,22 +314,31 @@ const serializedData = JSON.stringify(SHELL_DATA);
     .stage-main { grid-template-columns: 1fr; }
     .hero-metric {
       order: -1; border-left: 0; border-bottom: 1px solid var(--stage-border);
-      justify-content: center; text-align: center; padding: 0.9rem 1.05rem;
+      flex-direction: row; align-items: baseline; justify-content: center;
+      text-align: center; gap: 0.45rem; padding: 0.65rem 1.05rem;
     }
-    .metric-giant { font-size: 2.3rem; }
-    .tracks-col { padding: 1.1rem 1.05rem; gap: 1.1rem; }
+    .metric-giant { font-size: 2.1rem; }
+    .tracks-col { padding: 1rem 1.05rem; gap: 0.95rem; }
   }
 
   @media (max-width: 680px) {
-    .hero { padding: 1.25rem 0 2rem; }
+    .hero { padding: 1.15rem 0 2rem; }
     .hero-title { font-size: clamp(1.9rem, 8.6vw, 2.4rem); }
-    .hero-sub { margin-top: 0.7rem; font-size: 0.95rem; }
-    .install-wrap { margin-top: 1.05rem; width: 100%; max-width: 100%; }
-    .install-bar { width: 100%; border-radius: 12px; justify-content: space-between; padding-left: 0.8rem; }
-    .copy-btn { border-radius: 8px; padding: 0.44rem 0.85rem; }
-    .install-note { font-size: 0.75rem; }
-    .instrument { margin-top: 1.35rem; }
-    .dialect-pill-wrap { margin-bottom: 0.75rem; }
+    .hero-sub { margin-top: 0.65rem; font-size: 0.95rem; }
+    .install-wrap { margin-top: 0.95rem; width: 100%; }
+    .install-bar { width: 100%; border-radius: 12px; padding-left: 0.8rem; }
+    .copy-btn { border-radius: 8px; padding: 0.48rem; width: 34px; height: 34px; }
+    .copy-btn .copy-label { display: none; }
+    .copy-btn .copy-icon-copy { display: block; }
+    .copy-btn[data-copied='true'] .copy-icon-copy { display: none; }
+    .copy-btn[data-copied='true'] .copy-icon-check { display: block; }
+    .install-methods { padding-inline: 0.1rem; gap: 0.5rem; }
+    .method-tabs { gap: 0.72rem; }
+    .method-tab, .method-docs { font-size: 0.78rem; }
+    .install-note { font-size: 0.75rem; padding-inline: 0.1rem; white-space: nowrap; }
+    .note-mid { display: none; }
+    .instrument { margin-top: 1.1rem; }
+    .dialect-pill-wrap { margin-bottom: 0.65rem; }
     .dialect-pill button { padding: 0.34rem 0.82rem; font-size: 0.78rem; }
     .stage-shell { padding: 4px; border-radius: 14px; }
     .deck { border-radius: 10px; }

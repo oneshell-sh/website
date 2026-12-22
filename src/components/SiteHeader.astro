@@ -12,7 +12,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
 ---
 
 <header
-  class:list={['site-header', { 'is-transparent': transparentAtTop }]}
+  class:list={['site-header', { 'is-transparent': transparentAtTop, 'hide-install': transparentAtTop }]}
   data-site-header
 >
   <div class="container-wide header-inner">
@@ -147,6 +147,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
     transition: background-color var(--t-fast) var(--ease-out);
   }
   .header-install:hover { background-color: #27272A; }
+  .site-header.hide-install .header-install { display: none; }
 
   .menu-toggle {
     display: none; width: 38px; height: 38px; padding: 0;
@@ -193,6 +194,20 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
 
   updateScroll();
   window.addEventListener('scroll', updateScroll, { passive: true });
+
+  if (header?.classList.contains('is-transparent')) {
+    const installEl = document.getElementById('install');
+    if (installEl && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) header.classList.toggle('hide-install', entry.isIntersecting);
+        },
+        { threshold: 0 },
+      );
+      observer.observe(installEl);
+    }
+  }
 
   if (toggle && mobileNav) {
     const closeMenu = () => {

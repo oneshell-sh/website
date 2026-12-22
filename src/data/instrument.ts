@@ -2,6 +2,45 @@ import { getComputeGroup, getPluginRow } from './benchmarks';
 
 export type ShellId = 'zsh' | 'bash' | 'dash';
 
+export interface InstallMethod {
+  id: 'script' | 'brew' | 'binstall' | 'agent';
+  label: string;
+  cmd: string;
+  copyLabel: string;
+  copiedStatus: string;
+}
+
+export const INSTALL_METHODS: readonly InstallMethod[] = [
+  {
+    id: 'script',
+    label: 'Script',
+    cmd: 'curl -fsSL https://oneshell.sh/install.sh | bash',
+    copyLabel: 'Copy install script command',
+    copiedStatus: 'Command copied.',
+  },
+  {
+    id: 'brew',
+    label: 'Homebrew',
+    cmd: 'brew tap oneshell-sh/tap && brew install osh',
+    copyLabel: 'Copy Homebrew install command',
+    copiedStatus: 'Command copied.',
+  },
+  {
+    id: 'binstall',
+    label: 'binstall',
+    cmd: 'cargo binstall osh && osh install-shims',
+    copyLabel: 'Copy cargo-binstall command',
+    copiedStatus: 'Command copied.',
+  },
+  {
+    id: 'agent',
+    label: 'Agent',
+    cmd: 'Read https://oneshell.sh/setup.md and set up osh safely on this machine.',
+    copyLabel: 'Copy agent setup prompt',
+    copiedStatus: 'Prompt copied.',
+  },
+];
+
 export interface RaceScene {
   id: string;
   label: string;

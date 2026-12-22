@@ -106,19 +106,47 @@ export function initHeroInstrument() {
   if (installBar) {
     const cmd = installBar.querySelector<HTMLElement>('[data-install-cmd]');
     const btn = installBar.querySelector<HTMLButtonElement>('[data-install-copy]');
+    const btnLabel = installBar.querySelector<HTMLElement>('[data-install-copy-label]');
     const status = installBar.querySelector<HTMLElement>('[data-install-status]');
+    const methodTabs = document.querySelectorAll<HTMLButtonElement>('[data-install-method]');
+    let copiedStatus = 'Command copied.';
     let copyTimer: number | undefined;
+
+    const resetCopyState = () => {
+      if (copyTimer !== undefined) {
+        window.clearTimeout(copyTimer);
+        copyTimer = undefined;
+      }
+      if (btn) btn.dataset.copied = 'false';
+      if (btnLabel) btnLabel.textContent = 'Copy';
+    };
+
+    methodTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const nextCmd = tab.dataset.installCmdVal;
+        if (!nextCmd || !cmd) return;
+        methodTabs.forEach((item) => {
+          item.setAttribute('aria-pressed', String(item === tab));
+        });
+        cmd.textContent = nextCmd;
+        cmd.scrollLeft = 0;
+        if (btn && tab.dataset.installCopyLabel) {
+          btn.setAttribute('aria-label', tab.dataset.installCopyLabel);
+        }
+        copiedStatus = tab.dataset.installCopiedStatus ?? 'Command copied.';
+        resetCopyState();
+      });
+    });
 
     btn?.addEventListener('click', async () => {
       const text = cmd?.textContent?.trim() ?? '';
       if (!text) return;
       const ok = await copyText(text);
-      btn.textContent = ok ? 'Copied' : 'Failed';
-      if (status) status.textContent = ok ? 'Command copied.' : 'Copy failed.';
+      btn.dataset.copied = ok ? 'true' : 'false';
+      if (btnLabel) btnLabel.textContent = ok ? 'Copied' : 'Failed';
+      if (status) status.textContent = ok ? copiedStatus : 'Copy failed.';
       if (copyTimer !== undefined) window.clearTimeout(copyTimer);
-      copyTimer = window.setTimeout(() => {
-        btn.textContent = 'Copy';
-      }, 1500);
+      copyTimer = window.setTimeout(resetCopyState, 1500);
     });
   }
 }
