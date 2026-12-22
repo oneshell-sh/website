@@ -31,7 +31,7 @@
 
   /* Two native-first font families (zero render-blocking webfont fetches) */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', monospace;
 
   /* Strict 3-size body scale below hero */
   --text-heading: clamp(1.75rem, 2.8vw, 2.35rem);
