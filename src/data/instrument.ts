@@ -21,7 +21,7 @@ export const INSTALL_METHODS: readonly InstallMethod[] = [
   {
     id: 'brew',
     label: 'Homebrew',
-    cmd: 'brew tap oneshell-sh/tap && brew install osh',
+    cmd: 'brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh',
     copyLabel: 'Copy Homebrew install command',
     copiedStatus: 'Command copied.',
   },

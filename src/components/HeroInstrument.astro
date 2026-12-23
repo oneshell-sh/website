@@ -230,7 +230,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
   .copy-btn[data-copy-state='error']:hover { background-color: #991B1B; }
   .copy-btn .copy-icon { display: none; flex-shrink: 0; }
 
-  .instrument { margin-top: clamp(2rem, 3.8vw, 2.75rem); }
+  .instrument { margin-top: clamp(2rem, 3.8vw, 2.75rem); max-width: 820px; }
   .dialect-pill-wrap { display: flex; justify-content: flex-start; margin-bottom: 1rem; }
   .dialect-pill {
     display: inline-flex; align-items: center; gap: 2px;
@@ -275,10 +275,10 @@ const serializedData = JSON.stringify(SHELL_DATA);
   .seg :global(button:hover) { color: #E4E4E7; }
   .seg :global(button[aria-pressed='true']) { background-color: #27272A; color: #FAFAFA; }
 
-  .stage-main { display: grid; grid-template-columns: 1.55fr 0.72fr; align-items: stretch; }
+  .stage-main { display: grid; grid-template-columns: 1.5fr 0.78fr; align-items: stretch; }
   .tracks-col {
-    padding: 1.65rem 1.5rem; display: flex; flex-direction: column;
-    justify-content: center; gap: 1.4rem; min-width: 0;
+    padding: 1.9rem 1.65rem; display: flex; flex-direction: column;
+    justify-content: center; gap: 1.55rem; min-width: 0;
   }
   .lane { display: flex; flex-direction: column; gap: 0.52rem; }
   .lane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
@@ -297,7 +297,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
   .hero-metric {
     border-left: 1px solid var(--stage-border);
-    padding: 1.65rem 1.4rem;
+    padding: 1.9rem 1.5rem;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; gap: 0.35rem;
     background: radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.08), transparent 72%);

@@ -10,7 +10,7 @@
 - Source and internals: https://github.com/oneshell-sh/osh
 - Installer: https://oneshell.sh/install.sh (supports --uninstall and --dry-run)
 - Agent setup runbook: https://oneshell.sh/setup.md
-- Homebrew: brew tap oneshell-sh/tap && brew install osh (shims at $(brew --prefix)/opt/osh/libexec/osh)
+- Homebrew: brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh (Homebrew 6.0+ requires brew trust; shims at $(brew --prefix)/opt/osh/libexec/osh)
 - cargo-binstall: cargo binstall osh && osh install-shims (installs binary to ~/.cargo/bin/osh and shims to ~/.cargo/libexec/osh; run osh shims-dir to confirm)
 - Default login shell: register the dialect shim (.../libexec/osh/zsh or .../libexec/osh/bash) in /etc/shells and run chsh -s; never register bare osh
 

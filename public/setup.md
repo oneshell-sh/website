@@ -67,8 +67,10 @@ Pass `--dry-run` to preview actions without writing files: `curl -fsSL https://o
 ### Homebrew (macOS and Linux)
 
 ```sh
-brew tap oneshell-sh/tap && brew install osh
+brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh
 ```
+
+Homebrew 6.0+ requires trusting third-party taps first (omit `brew trust` on Homebrew < 6.0, or use `brew trust --formula oneshell-sh/tap/osh` to trust only this formula).
 
 - Binary: `$(brew --prefix)/bin/osh`
 - Shims: `$(brew --prefix)/opt/osh/libexec/osh`
