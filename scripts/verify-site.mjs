@@ -27,6 +27,7 @@ const requiredDist = [
   '404.html',
   'install.sh',
   'setup.md',
+  'SKILL.md',
   'theme-init.js',
   'favicon.svg',
   'logo.svg',
@@ -71,8 +72,8 @@ if (fs.existsSync(headersPath)) {
       errors.push(`dist/_headers CSP missing required directive: ${directive}`);
     }
   }
-  if (!headers.includes('/setup.md') || !headers.includes('text/markdown')) {
-    errors.push('dist/_headers missing /setup.md text/markdown Content-Type rule');
+  if (!headers.includes('/setup.md') || !headers.includes('/SKILL.md') || !headers.includes('text/markdown')) {
+    errors.push('dist/_headers missing /setup.md or /SKILL.md text/markdown Content-Type rule');
   }
 }
 
@@ -97,6 +98,15 @@ if (fs.existsSync(setupMdPath)) {
   }
   if (!/never register bare osh/i.test(setupMd)) {
     errors.push('dist/setup.md missing required "never register bare osh" warning');
+  }
+}
+
+// 1d. Verify cross-agent skill (SKILL.md)
+const skillMdPath = path.join(distDir, 'SKILL.md');
+if (fs.existsSync(skillMdPath)) {
+  const skillMd = fs.readFileSync(skillMdPath, 'utf8');
+  if (!skillMd.startsWith('---\n') || !skillMd.includes('name: osh') || !skillMd.includes('osh login-shell')) {
+    errors.push('dist/SKILL.md missing expected frontmatter or osh login-shell guidance');
   }
 }
 
@@ -136,8 +146,8 @@ if (fs.existsSync(installScript)) {
 
   const dryCases = [
     { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
-    { args: ['--version', 'v0.1.1', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.1', 'osh-v0.1.1-'] },
-    { args: ['--version', '0.1.1', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.1', 'osh-v0.1.1-'] },
+    { args: ['--version', 'v0.1.2', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.2', 'osh-v0.1.2-'] },
+    { args: ['--version', '0.1.2', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.2', 'osh-v0.1.2-'] },
     { args: ['--uninstall', '--dry-run'], expects: ['mode: uninstall (dry-run)'] },
   ];
 
@@ -377,8 +387,10 @@ if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
   }
   for (const snippet of [
     'Keep your dotfiles. Lose the lag.',
+    'v0.1.2',
     'v0.1.1',
     'cc5dc3f',
+    'SKILL.md',
     '~/.cargo/libexec/osh',
     'osh zsh vs zsh 5.9.3',
     'Function calls (50k): 2.92 ms vs 356.1 ms (122x faster)',

@@ -1,6 +1,6 @@
 # OneShell (osh) Agent Setup Runbook
 
-Machine-friendly runbook for installing, verifying, activating, upgrading, and rolling back OneShell (`osh` 0.1.1).
+Machine-friendly runbook for installing, verifying, activating, upgrading, and rolling back OneShell (`osh` 0.1.2).
 
 Rules for autonomous agents:
 - Prefer **Tier A** activation (interactive trial, `PATH`, or terminal config) by default.
@@ -9,7 +9,7 @@ Rules for autonomous agents:
 - Always keep the current terminal session open until a new login session is verified.
 - Always revert `chsh` before uninstalling if the account login shell points to an `osh` shim.
 
-Prebuilt release targets (`v0.1.1`): `x86_64-unknown-linux-gnu` (`glibc 2.35+`), `aarch64-unknown-linux-gnu` (`glibc 2.35+`), `aarch64-apple-darwin`. Older Linux distributions and Intel macOS build from source.
+Prebuilt release targets (`v0.1.2`): `x86_64-unknown-linux-gnu` (`glibc 2.28+`), `aarch64-unknown-linux-gnu` (`glibc 2.28+`), `aarch64-apple-darwin`, `x86_64-apple-darwin`. Older Linux distributions build from source.
 
 ## 0. Inspect environment
 
@@ -48,7 +48,7 @@ Record the output of the account login shell command so rollback can restore the
 
 Pick one method matching the machine and available tools.
 
-### Hosted release script (Linux and Apple Silicon macOS)
+### Hosted release script (Linux and macOS)
 
 ```sh
 curl -fsSL https://oneshell.sh/install.sh | bash
@@ -85,7 +85,7 @@ cargo binstall osh && osh install-shims
 - Shims: `~/.cargo/libexec/osh` (or `$CARGO_HOME/libexec/osh`), NOT `~/.local/libexec/osh`
 - Confirm with `osh shims-dir`.
 
-### Source build (required for Intel macOS or custom builds)
+### Source build (older Linux or custom builds)
 
 ```sh
 git clone https://github.com/oneshell-sh/osh.git && cd osh && scripts/install-local.sh
@@ -100,7 +100,7 @@ Confirm the installed binary and dialect shim load dotfiles cleanly with exit co
 
 ```sh
 osh --version
-# Expected: osh 0.1.1 ...
+# Expected: osh 0.1.2 ...
 
 osh doctor
 
@@ -176,12 +176,14 @@ Stop and obtain explicit user approval before running `sudo` or modifying `/etc/
 3. Smoke-test, register idempotently, and switch:
 
 ```sh
-SHIM="$(osh shims-dir)/zsh" # or /bash
-"$SHIM" -lic exit \
-  && { grep -qxF "$SHIM" /etc/shells || printf '%s\n' "$SHIM" | sudo tee -a /etc/shells >/dev/null; } \
-  && chsh -s "$SHIM"
+# Preview without changing /etc/shells or chsh
+osh login-shell set zsh --dry-run
+
+# Smoke-test, record previous shell, register in /etc/shells, and switch
+osh login-shell set zsh    # or: osh login-shell set bash
+osh login-shell status
 # Linux fallback when chsh is unavailable:
-# sudo usermod -s "$SHIM" "$USER"
+# sudo usermod -s "$(osh shims-dir)/zsh" "$USER"
 ```
 
 4. Keep the current terminal session open. Open a **new** login session and verify:
@@ -189,7 +191,7 @@ SHIM="$(osh shims-dir)/zsh" # or /bash
 ```sh
 echo "$SHELL"
 "$SHELL" --version
-# Zsh shim:  zsh 5.9.3 (osh 0.1.1)
+# Zsh shim:  zsh 5.9.3 (osh 0.1.2)
 # Bash shim: GNU bash, version 5.3.0(1)-osh
 osh --version
 ```
@@ -221,9 +223,9 @@ osh cache clear
 Always revert the login shell **first**. Never run bare `command -v zsh` when resolving the fallback shell because `PATH` may point to an `osh` shim; restrict `PATH=/usr/bin:/bin`:
 
 ```sh
-# Revert to the shell recorded in section 0:
-# chsh -s <recorded-shell>
-# Fallback if not recorded:
+# Revert to the shell recorded by osh login-shell:
+osh login-shell revert
+# Manual fallback if not recorded:
 chsh -s "$(PATH=/usr/bin:/bin command -v zsh || PATH=/usr/bin:/bin command -v bash || echo /bin/sh)"
 # Root recovery if login fails:
 # sudo chsh -s /bin/sh <username>

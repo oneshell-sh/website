@@ -12,7 +12,7 @@ const tocItems = [
 ] as const;
 
 const installFlags = [
-  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.1.' },
+  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.2.' },
   { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
   { flag: '--shims-dir <dir>', def: '<prefix>/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks (defaults to <prefix>/libexec/osh when --dest ends in /bin, otherwise ~/.local/libexec/osh).' },
   { flag: '--no-shims', def: 'Off', detail: 'Installs only the osh binary and skips symlink creation.' },
@@ -32,7 +32,8 @@ const dispatchCommands = [
   { cmd: 'OSH_NO_JIT=1', detail: 'Environment variable equivalent to --no-jit for subprocesses and scripts.' },
   { cmd: 'osh shims-dir', detail: 'Prints the active shims directory (overridable with OSH_SHIMS_DIR).' },
   { cmd: 'osh install-shims [dir]', detail: 'Creates multicall symlinks in dir or the default shims directory.' },
-  { cmd: 'osh doctor', detail: 'Checks binary path, shims, PATH order, cache status, and terminal settings.' },
+  { cmd: 'osh login-shell [status|set|revert]', detail: 'Smoke-tests a dialect shim, registers /etc/shells, switches chsh, or reverts safely.' },
+  { cmd: 'osh doctor', detail: 'Checks binary path, shims, PATH order, cache status, login shell, and terminal settings.' },
   { cmd: 'osh cache [status|clear]', detail: 'Inspects or clears cached startup artifacts safely.' },
   { cmd: 'OSH_TERM_INTEGRATION=0', detail: 'Disables automatic terminal sync frames and prompt markers.' },
 ] as const;
@@ -62,28 +63,18 @@ const activateCmd = [
   '# cargo-binstall:    export PATH="$HOME/.cargo/libexec/osh:$PATH"',
 ].join('\n');
 const replaceChshCmd = [
-  '# Record your current shell and keep this terminal session open',
-  'echo "Previous shell: $SHELL"',
+  '# Preview without touching /etc/shells or chsh',
+  'osh login-shell set zsh --dry-run',
   '',
-  '# Choose the dialect shim (never bare osh)',
-  'SHIM="$(osh shims-dir)/zsh"',
-  '# Or explicitly:',
-  '#   Installer script: ~/.local/libexec/osh/zsh',
-  '#   Homebrew:         $(brew --prefix)/opt/osh/libexec/osh/zsh',
-  '#   cargo-binstall:   ~/.cargo/libexec/osh/zsh',
-  '# For Bash instead: replace trailing /zsh with /bash',
-  '',
-  '# Smoke-test, register in /etc/shells without duplicates, then switch',
-  '"$SHIM" -lic exit \\',
-  '  && { grep -qxF "$SHIM" /etc/shells || printf \'%s\\n\' "$SHIM" | sudo tee -a /etc/shells >/dev/null; } \\',
-  '  && chsh -s "$SHIM"',
-  '# Linux fallback when chsh is unavailable: sudo usermod -s "$SHIM" "$USER"',
+  '# Switch default login shell (records previous shell automatically)',
+  'osh login-shell set zsh    # or: osh login-shell set bash',
+  'osh login-shell status',
 ].join('\n');
 const rollbackChshCmd = [
-  '# Revert default login shell to your recorded shell:',
-  '# chsh -s <recorded-shell>',
+  '# Revert default login shell to your recorded previous shell:',
+  'osh login-shell revert',
   '',
-  '# Or fall back to the first system shell:',
+  '# Manual fallback if needed:',
   'chsh -s "$(PATH=/usr/bin:/bin command -v zsh || PATH=/usr/bin:/bin command -v bash || echo /bin/sh)"',
   '',
   '# Root recovery if login fails:',
@@ -127,6 +118,7 @@ const multicallCmd = [
           <div class="toc-extra">
             <a href={SITE.repoUrl} class="text-link type-sm" target="_blank" rel="noopener noreferrer">GitHub repository</a>
             <a href="/setup.md" class="text-link type-sm">Agent setup (setup.md)</a>
+            <a href="/SKILL.md" class="text-link type-sm">Agent skill (SKILL.md)</a>
             <a href="/install.sh" class="text-link type-sm">Inspect install.sh</a>
           </div>
         </nav>
@@ -138,7 +130,7 @@ const multicallCmd = [
         <section id="install" class="docs-section">
           <h2 class="type-heading">Install osh</h2>
           <p class="type-body">
-            Install the latest prebuilt release binary with the hosted installer script. The script verifies checksums against <code>SHA256SUMS</code>, runs a <code class="nowrap">--version</code> check before replacing any existing binary, and writes multicall symlinks without touching <code>/bin</code>. Release <code>{SITE.releaseTag}</code> ships prebuilt binaries for Linux x86-64 (<code class="nowrap">glibc 2.35+</code>), Linux ARM64 (<code class="nowrap">glibc 2.35+</code>), and macOS Apple Silicon; older Linux distributions and macOS Intel build from source.
+            Install the latest prebuilt release binary with the hosted installer script. The script verifies checksums against <code>SHA256SUMS</code>, runs a <code class="nowrap">--version</code> check before replacing any existing binary, and writes multicall symlinks without touching <code>/bin</code>. Release <code>{SITE.releaseTag}</code> ships prebuilt binaries for Linux x86-64 (<code class="nowrap">glibc 2.28+</code>), Linux ARM64 (<code class="nowrap">glibc 2.28+</code>), macOS Apple Silicon, and macOS Intel; older Linux distributions build from source.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -153,7 +145,7 @@ const multicallCmd = [
 
           <h3 class="type-subheading">Agent-assisted setup</h3>
           <p class="type-body">
-            Give a coding agent the <a href="/setup.md" class="text-link">agent setup runbook</a> so it inspects your environment, verifies shims non-destructively, and defaults to reversible activation.
+            Give a coding agent the <a href="/setup.md" class="text-link">agent setup runbook</a> or install the cross-agent <a href="/SKILL.md" class="text-link"><code>SKILL.md</code></a> (Claude Code, Codex, Antigravity, OpenCode, Cursor, Gemini CLI, and Copilot) so it inspects your environment, verifies shims non-destructively, and defaults to reversible activation.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -165,7 +157,7 @@ const multicallCmd = [
 
           <h3 class="type-subheading">Homebrew (macOS and Linux)</h3>
           <p class="type-body">
-            Install via the official tap <code>oneshell-sh/tap</code>. Homebrew 6.0+ requires <code>brew trust oneshell-sh/tap</code> (or <code>brew trust --formula oneshell-sh/tap/osh</code> for only this formula; omit <code>brew trust</code> on Homebrew &lt; 6.0). Linux x86-64, Linux ARM64, and macOS Apple Silicon install prebuilt <code>{SITE.releaseTag}</code> binaries; macOS Intel builds from source with Cargo. Shims are linked at <code>$(brew --prefix)/opt/osh/libexec/osh</code>.
+            Install via the official tap <code>oneshell-sh/tap</code>. Homebrew 6.0+ requires <code>brew trust oneshell-sh/tap</code> (or <code>brew trust --formula oneshell-sh/tap/osh</code> for only this formula; omit <code>brew trust</code> on Homebrew &lt; 6.0). All four platforms (Linux x86-64, Linux ARM64, macOS Apple Silicon, and macOS Intel) install prebuilt <code>{SITE.releaseTag}</code> binaries. Shims are linked at <code>$(brew --prefix)/opt/osh/libexec/osh</code>.
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -282,7 +274,7 @@ const multicallCmd = [
             <pre tabindex="0"><code id="cmd-replace-chsh">{replaceChshCmd}</code></pre>
           </div>
           <p class="type-body">
-            Keep your existing terminal open, start a new login session, and run <code>echo "$SHELL"</code>, <code>"$SHELL" <span class="nowrap">--version</span></code> (Zsh shim prints <code>zsh 5.9.3 (osh 0.1.1)</code>; Bash shim prints <code>GNU bash, version 5.3.0(1)-osh</code>), and <code>osh <span class="nowrap">--version</span></code>. On Linux without <code>chsh</code>, use <code>sudo usermod -s "$SHIM" "$USER"</code>. To roll back at any time:
+            Keep your existing terminal open, start a new login session, and run <code>echo "$SHELL"</code>, <code>"$SHELL" <span class="nowrap">--version</span></code> (Zsh shim prints <code>zsh 5.9.3 (osh 0.1.2)</code>; Bash shim prints <code>GNU bash, version 5.3.0(1)-osh</code>), and <code>osh <span class="nowrap">--version</span></code>. On Linux without <code>chsh</code>, use <code>sudo usermod -s "$(osh shims-dir)/zsh" "$USER"</code>. To roll back at any time:
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
