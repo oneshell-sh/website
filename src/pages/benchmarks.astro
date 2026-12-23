@@ -66,19 +66,19 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
                         x="0"
                         y={rowY + 3}
                         font-size="12"
-                        fill="#54545E"
+                        fill="var(--ink-muted)"
                         font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"
                       >
                         {bar.label}
                       </text>
-                      <rect x="142" y={rowY - 6} width={oshW.toFixed(1)} height="5" rx="1" fill="#2563EB" />
-                      <rect x="142" y={rowY + 1} width="150" height="5" rx="1" fill="#D4D4D8" />
+                      <rect x="142" y={rowY - 6} width={oshW.toFixed(1)} height="5" rx="1" fill="var(--accent)" />
+                      <rect x="142" y={rowY + 1} width="150" height="5" rx="1" fill="var(--bar-native)" />
                       <text
                         x="340"
                         y={rowY + 3}
                         font-size="12"
                         font-weight="600"
-                        fill="#2563EB"
+                        fill="var(--accent)"
                         text-anchor="end"
                         font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"
                       >
@@ -254,7 +254,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .bench-title { margin: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; color: var(--ink-primary); }
   .bench-sub { margin: 0.75rem 0 0; font-size: var(--text-body); line-height: 1.6; color: var(--ink-muted); }
   .bench-sub code { white-space: nowrap; }
-  .method-link { display: inline-block; margin-left: 0.4rem; color: var(--accent); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(37, 99, 235, 0.35); text-underline-offset: 3px; }
+  .method-link { display: inline-block; margin-left: 0.4rem; color: var(--accent); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent-underline); text-underline-offset: 3px; }
   .method-link:hover { color: var(--accent-hover); text-decoration-color: var(--accent-hover); }
 
   .overview-grid, .compute-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
@@ -289,7 +289,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .metric-cap { font-size: 0.75rem; color: var(--ink-muted); line-height: 1.3; }
   .metric-badge {
     align-self: center; font-size: 0.68rem; font-weight: 700; color: var(--accent);
-    background-color: var(--accent-tint); border: 1px solid rgba(37, 99, 235, 0.22);
+    background-color: var(--accent-tint); border: 1px solid var(--accent-border);
     border-radius: var(--radius-sm); padding: 0.22rem 0.4rem; white-space: nowrap;
   }
 
@@ -316,7 +316,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .pair-track, .plugin-track { height: 7px; background-color: var(--bg-surface); overflow: hidden; border-radius: 1px; }
   .pair-fill { height: 100%; border-radius: 1px; }
   .pair-fill.osh { background-color: var(--accent); }
-  .pair-fill.nat { background-color: #A1A1AA; }
+  .pair-fill.nat { background-color: var(--bar-pair-native); }
 
   .repro-box {
     background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-sm);

@@ -156,10 +156,10 @@ samp {
   gap: 0.5rem;
   min-height: 40px;
   padding: 0 1.25rem;
-  border: 1px solid #18181B;
+  border: 1px solid var(--btn-bg);
   border-radius: 9999px;
-  background-color: #18181B;
-  color: #FAFAFA;
+  background-color: var(--btn-bg);
+  color: var(--btn-ink);
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1;
@@ -169,8 +169,8 @@ samp {
 }
 
 .btn-primary:hover {
-  background-color: #27272A;
-  border-color: #27272A;
+  background-color: var(--btn-bg-hover);
+  border-color: var(--btn-bg-hover);
 }
 
 .btn-primary:active {
@@ -182,7 +182,7 @@ samp {
   color: var(--accent);
   font-weight: 550;
   text-decoration: underline;
-  text-decoration-color: rgba(37, 99, 235, 0.35);
+  text-decoration-color: var(--accent-underline);
   text-underline-offset: 3px;
   transition: text-decoration-color var(--t-fast) var(--ease-out),
     color var(--t-fast) var(--ease-out);
@@ -234,7 +234,7 @@ samp {
 .segmented-tab[aria-pressed='true'] {
   background-color: var(--bg-paper);
   color: var(--ink-primary);
-  box-shadow: 0 1px 2px rgba(14, 17, 22, 0.08);
+  box-shadow: var(--surface-shadow);
 }
 
 /* Copy control */

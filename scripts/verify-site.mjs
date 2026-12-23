@@ -27,6 +27,7 @@ const requiredDist = [
   '404.html',
   'install.sh',
   'setup.md',
+  'theme-init.js',
   'favicon.svg',
   'logo.svg',
   'logo.png',
@@ -72,6 +73,16 @@ if (fs.existsSync(headersPath)) {
   }
   if (!headers.includes('/setup.md') || !headers.includes('text/markdown')) {
     errors.push('dist/_headers missing /setup.md text/markdown Content-Type rule');
+  }
+}
+
+// 1b2. Check syntax of classic theme init script
+const themeInitPath = path.join(distDir, 'theme-init.js');
+if (fs.existsSync(themeInitPath)) {
+  try {
+    execFileSync('node', ['--check', themeInitPath], { encoding: 'utf8' });
+  } catch (err) {
+    errors.push(`dist/theme-init.js failed node --check: ${err.message}`);
   }
 }
 

@@ -58,6 +58,27 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
       >
         GitHub
       </a>
+      <button
+        type="button"
+        class="theme-toggle"
+        data-theme-cycle
+        data-theme-pref="system"
+        aria-label="Theme: system (click to switch to light)"
+        title="Theme: system (click to switch to light)"
+      >
+        <svg class="theme-icon theme-icon-system" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <svg class="theme-icon theme-icon-light" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="theme-icon theme-icon-dark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
       <a href="/#install" class="header-install">Install</a>
       <button
         type="button"
@@ -100,7 +121,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
     top: 0;
     z-index: 100;
     height: var(--header-h);
-    background-color: rgba(251, 251, 251, 0.92);
+    background-color: var(--header-bg);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
@@ -114,7 +135,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
     -webkit-backdrop-filter: none;
   }
   .site-header.is-transparent.is-scrolled {
-    background-color: rgba(251, 251, 251, 0.94);
+    background-color: var(--header-bg-scrolled);
     border-bottom-color: var(--border);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -138,15 +159,28 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
   .nav-link:hover, .nav-link.is-active { color: var(--ink-primary); }
   .nav-link.is-active { font-weight: 600; }
 
-  .header-actions { display: flex; align-items: center; gap: 0.9rem; flex-shrink: 0; }
+  .header-actions { display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+  .theme-toggle {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; padding: 0; flex-shrink: 0;
+    border: 1px solid var(--border); border-radius: 9999px;
+    background-color: var(--bg-paper); color: var(--ink-muted); cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+  }
+  .theme-toggle:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+  .theme-toggle .theme-icon { display: none; }
+  :global(html:not([data-theme-pref])) .theme-toggle .theme-icon-system,
+  :global(html[data-theme-pref='system']) .theme-toggle .theme-icon-system { display: block; }
+  :global(html[data-theme-pref='light']) .theme-toggle .theme-icon-light { display: block; }
+  :global(html[data-theme-pref='dark']) .theme-toggle .theme-icon-dark { display: block; }
   .header-install {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 34px; padding: 0 0.95rem; border-radius: 9999px;
-    background-color: #18181B; color: #FAFAFA; font-size: var(--text-sm);
+    background-color: var(--btn-bg); color: var(--btn-ink); font-size: var(--text-sm);
     font-weight: 550; white-space: nowrap;
     transition: background-color var(--t-fast) var(--ease-out);
   }
-  .header-install:hover { background-color: #27272A; }
+  .header-install:hover { background-color: var(--btn-bg-hover); }
   .site-header.hide-install .header-install { display: none; }
 
   .menu-toggle {
@@ -183,6 +217,10 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
 </style>
 
 <script>
+  import { initThemeControls } from '../scripts/theme';
+
+  initThemeControls();
+
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const mobileNav = document.querySelector<HTMLElement>('[data-mobile-nav]');
