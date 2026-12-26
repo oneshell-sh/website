@@ -7,7 +7,7 @@ import {
 } from '../data/blood';
 import { initBloodRainReveal } from './bloodRainReveal';
 import { initInkCanvas } from './bloodAmbientCanvas';
-import { copyText } from './clipboard';
+import { createBarAnimator, initCommandBar, initDialectRoller } from './heroWidgets';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -137,16 +137,7 @@ function initBloodInstrument(): void {
 
     let activeDialect: BloodDialectId = 'zsh';
     let currentScene: BloodRaceScene | null = null;
-    let rafId = 0;
-    const BAR_ANIM_MS = 520;
-
-    const applyBarScale = (progress: number) => {
-      const clamped = Math.max(0, Math.min(1, progress));
-      const t = `scaleX(${clamped.toFixed(4)})`;
-      if (bloodFill) bloodFill.style.transform = t;
-      if (rustFill) rustFill.style.transform = t;
-      if (nativeFill) nativeFill.style.transform = t;
-    };
+    const bars = createBarAnimator([bloodFill, rustFill, nativeFill], reducedMq, 520);
 
     const setFinalValues = (scene: BloodRaceScene) => {
       const pcts = bloodTripleBarPcts(scene.bloodMs, scene.rustMs, scene.nativeMs);
@@ -164,31 +155,8 @@ function initBloodInstrument(): void {
       if (replayNote) replayNote.textContent = 'Measured ratio';
     };
 
-    const animateBars = () => {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-      if (reducedMq.matches) {
-        applyBarScale(1);
-        return;
-      }
-      const start = performance.now();
-      applyBarScale(0);
-      const tick = (now: number) => {
-        const raw = Math.min(1, (now - start) / BAR_ANIM_MS);
-        const eased = 1 - Math.pow(1 - raw, 3);
-        applyBarScale(eased);
-        if (raw < 1) {
-          rafId = window.requestAnimationFrame(tick);
-        } else {
-          rafId = 0;
-        }
-      };
-      rafId = window.requestAnimationFrame(tick);
-    };
-
     const runScene = (sceneId: string, announce: boolean, deferAnim = false) => {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
+      bars.cancel();
       const data = raceData[activeDialect];
       if (!data) return;
       const scene = data.scenes.find((s) => s.id === sceneId) ?? data.scenes[0];
@@ -204,66 +172,13 @@ function initBloodInstrument(): void {
       }
 
       if (deferAnim) {
-        applyBarScale(1);
+        bars.setScale(1);
         return;
       }
-      animateBars();
+      bars.animate();
     };
 
-    const DIALECT_RING: readonly string[] = ['zsh', 'bash', 'dash', 'sh'];
-    const dialectSlot = document.querySelector<HTMLElement>('[data-blood-dialect-cycle]');
-    const dialectChip = dialectSlot?.closest<HTMLElement>('.sub-try') ?? null;
-    let cycleIndex = 0;
-    let cycleTimer: number | undefined;
-    let swapTimer: number | undefined;
-    let hoverPaused = false;
-
-    const stopDialectCycle = () => {
-      if (cycleTimer !== undefined) {
-        window.clearInterval(cycleTimer);
-        cycleTimer = undefined;
-      }
-      if (swapTimer !== undefined) {
-        window.clearTimeout(swapTimer);
-        swapTimer = undefined;
-      }
-      dialectSlot?.classList.remove('is-swapping');
-    };
-
-    const swapDialectText = (next: string) => {
-      if (!dialectSlot || dialectSlot.textContent === next) return;
-      if (swapTimer !== undefined) {
-        window.clearTimeout(swapTimer);
-        swapTimer = undefined;
-      }
-      if (reducedMq.matches) {
-        dialectSlot.textContent = next;
-        return;
-      }
-      dialectSlot.classList.add('is-swapping');
-      swapTimer = window.setTimeout(() => {
-        dialectSlot.textContent = next;
-        dialectSlot.classList.remove('is-swapping');
-        swapTimer = undefined;
-      }, 150);
-    };
-
-    const startDialectCycle = () => {
-      if (hoverPaused || reducedMq.matches || !dialectSlot || cycleTimer !== undefined) return;
-      cycleTimer = window.setInterval(() => {
-        cycleIndex = (cycleIndex + 1) % DIALECT_RING.length;
-        swapDialectText(DIALECT_RING[cycleIndex]);
-      }, 2000);
-    };
-
-    dialectChip?.addEventListener('mouseenter', () => {
-      hoverPaused = true;
-      stopDialectCycle();
-    });
-    dialectChip?.addEventListener('mouseleave', () => {
-      hoverPaused = false;
-      startDialectCycle();
-    });
+    const roller = initDialectRoller('[data-blood-dialect-cycle]', reducedMq);
 
     const applyDialect = (id: BloodDialectId, announce: boolean, deferAnim = false) => {
       const data = raceData[id];
@@ -273,9 +188,7 @@ function initBloodInstrument(): void {
       root.querySelectorAll<HTMLButtonElement>('[data-blood-dialect-btn]').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.bloodDialectBtn === id));
       });
-      const idx = DIALECT_RING.indexOf(id);
-      if (idx >= 0) cycleIndex = idx;
-      swapDialectText(id);
+      roller.syncTo(id);
 
       if (sceneTabs) {
         const buttons = data.scenes.map((scene) => {
@@ -302,76 +215,33 @@ function initBloodInstrument(): void {
 
     reducedMq.addEventListener('change', (event) => {
       if (event.matches) {
-        stopDialectCycle();
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
+        roller.stop();
+        bars.cancel();
         if (currentScene) setFinalValues(currentScene);
-        applyBarScale(1);
+        bars.setScale(1);
       } else {
-        startDialectCycle();
+        roller.start();
       }
     });
-
-    startDialectCycle();
 
     const rainActive =
       document.documentElement.dataset.bloodWipe === 'in' || Boolean(window.__oshBloodRainActive);
     applyDialect('zsh', false, rainActive);
     if (rainActive) {
-      window.addEventListener('osh:blood-rain-end', () => animateBars(), { once: true });
+      window.addEventListener('osh:blood-rain-end', () => bars.animate(), { once: true });
     }
   }
 
-  // Command bar tabs + copy (guarded against async tab-switch race)
-  const cmdBar = document.querySelector<HTMLElement>('[data-blood-cmd-bar]');
-  if (cmdBar) {
-    const cmdEl = cmdBar.querySelector<HTMLElement>('[data-blood-cmd]');
-    const copyBtn = cmdBar.querySelector<HTMLButtonElement>('[data-blood-copy]');
-    const copyLabel = cmdBar.querySelector<HTMLElement>('[data-blood-copy-label]');
-    const statusEl = cmdBar.querySelector<HTMLElement>('[data-blood-copy-status]');
-    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-blood-cmd-btn]');
-    let resetTimer: number | undefined;
-    let copySeq = 0;
-
-    const resetCopy = () => {
-      if (resetTimer !== undefined) {
-        window.clearTimeout(resetTimer);
-        resetTimer = undefined;
-      }
-      if (copyBtn) copyBtn.dataset.copyState = 'idle';
-      if (copyLabel) copyLabel.textContent = 'Copy';
-    };
-
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const nextCmd = tab.dataset.cmdVal;
-        if (!nextCmd || !cmdEl) return;
-        copySeq += 1;
-        tabs.forEach((other) => {
-          other.setAttribute('aria-pressed', String(other === tab));
-        });
-        cmdEl.textContent = nextCmd;
-        cmdEl.scrollLeft = 0;
-        if (copyBtn && tab.dataset.cmdCopyLabel) {
-          copyBtn.setAttribute('aria-label', tab.dataset.cmdCopyLabel);
-        }
-        resetCopy();
-      });
-    });
-
-    copyBtn?.addEventListener('click', async () => {
-      const text = cmdEl?.textContent?.trim() ?? '';
-      if (!text) return;
-      const seq = ++copySeq;
-      const ok = await copyText(text);
-      if (seq !== copySeq) return;
-      copyBtn.dataset.copyState = ok ? 'copied' : 'error';
-      if (copyLabel) copyLabel.textContent = ok ? 'Copied' : 'Failed';
-      if (statusEl) statusEl.textContent = ok ? 'Command copied.' : 'Copy failed.';
-      if (resetTimer !== undefined) window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(resetCopy, 1500);
-    });
-  }
+  initCommandBar({
+    barSelector: '[data-blood-cmd-bar]',
+    cmdSelector: '[data-blood-cmd]',
+    copyBtnSelector: '[data-blood-copy]',
+    copyLabelSelector: '[data-blood-copy-label]',
+    statusSelector: '[data-blood-copy-status]',
+    tabSelector: '[data-blood-cmd-btn]',
+    getCmd: (tab) => tab.dataset.cmdVal,
+    getCopyLabel: (tab) => tab.dataset.cmdCopyLabel,
+  });
 }
 
 declare global {

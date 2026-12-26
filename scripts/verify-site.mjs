@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { verifySeoAndBlog } from './verify-seo.mjs';
+import { verifyHeroInvariants } from './verify-invariants.mjs';
 
 const root = process.cwd();
 const distDir = path.join(root, 'dist');
@@ -565,6 +566,7 @@ for (const srcFile of srcFiles) {
 }
 
 errors.push(...verifySeoAndBlog({ root, distDir, srcDir }));
+errors.push(...verifyHeroInvariants({ root, distDir, srcDir }));
 
 if (errors.length > 0) {
   console.error(`verify-site failed with ${errors.length} error(s):`);

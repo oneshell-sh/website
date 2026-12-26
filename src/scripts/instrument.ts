@@ -1,6 +1,6 @@
 import { barWidthPct, formatMs } from '../data/benchmarks';
 import type { RaceScene, ShellId, ShellInstrumentData } from '../data/instrument';
-import { copyText } from './clipboard';
+import { createBarAnimator, initCommandBar, initDialectRoller } from './heroWidgets';
 
 declare global {
   interface Window {
@@ -78,14 +78,7 @@ export function initHeroInstrument(): void {
 
     let activeShell: ShellId = 'zsh';
     let currentScene: RaceScene | null = null;
-    let rafId = 0;
-
-    const applyBarScale = (progress: number) => {
-      const clamped = Math.max(0, Math.min(1, progress));
-      const t = `scaleX(${clamped.toFixed(4)})`;
-      if (leftFill) leftFill.style.transform = t;
-      if (rightFill) rightFill.style.transform = t;
-    };
+    const bars = createBarAnimator([leftFill, rightFill], reducedMq, BAR_ANIM_MS);
 
     const setFinalValues = (scene: RaceScene) => {
       const lMs = Math.max(scene.leftMs, 0.01);
@@ -101,31 +94,8 @@ export function initHeroInstrument(): void {
       if (replayNote) replayNote.textContent = 'Measured ratio';
     };
 
-    const animateBars = () => {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-      if (reducedMq.matches) {
-        applyBarScale(1);
-        return;
-      }
-      const start = performance.now();
-      applyBarScale(0);
-      const tick = (now: number) => {
-        const raw = Math.min(1, (now - start) / BAR_ANIM_MS);
-        const eased = 1 - Math.pow(1 - raw, 3);
-        applyBarScale(eased);
-        if (raw < 1) {
-          rafId = window.requestAnimationFrame(tick);
-        } else {
-          rafId = 0;
-        }
-      };
-      rafId = window.requestAnimationFrame(tick);
-    };
-
     const runScene = (sceneId: string, announce: boolean, deferAnim = false) => {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
+      bars.cancel();
       const data = shellData[activeShell];
       if (!data) return;
       const scene = data.scenes.find((s) => s.id === sceneId) ?? data.scenes[0];
@@ -141,10 +111,10 @@ export function initHeroInstrument(): void {
       }
 
       if (deferAnim) {
-        applyBarScale(1);
+        bars.setScale(1);
         return;
       }
-      animateBars();
+      bars.animate();
     };
 
     const applyShell = (id: ShellId, announce: boolean, deferAnim = false) => {
@@ -172,82 +142,24 @@ export function initHeroInstrument(): void {
       runScene(data.scenes[0].id, announce, deferAnim);
     };
 
-    const DIALECT_RING: readonly string[] = ['zsh', 'bash', 'dash', 'sh'];
-    const dialectCycle = document.querySelector<HTMLElement>('[data-dialect-cycle]');
-    const dialectChip = dialectCycle?.closest<HTMLElement>('.sub-try') ?? null;
-    let cycleIndex = 0;
-    let cycleTimer: number | undefined;
-    let swapTimer: number | undefined;
-    let hoverPaused = false;
-
-    const stopDialectCycle = () => {
-      if (cycleTimer !== undefined) {
-        window.clearInterval(cycleTimer);
-        cycleTimer = undefined;
-      }
-      if (swapTimer !== undefined) {
-        window.clearTimeout(swapTimer);
-        swapTimer = undefined;
-      }
-      dialectCycle?.classList.remove('is-swapping');
-    };
-
-    const swapDialectText = (next: string) => {
-      if (!dialectCycle || dialectCycle.textContent === next) return;
-      if (swapTimer !== undefined) {
-        window.clearTimeout(swapTimer);
-        swapTimer = undefined;
-      }
-      if (reducedMq.matches) {
-        dialectCycle.textContent = next;
-        return;
-      }
-      dialectCycle.classList.add('is-swapping');
-      swapTimer = window.setTimeout(() => {
-        dialectCycle.textContent = next;
-        dialectCycle.classList.remove('is-swapping');
-        swapTimer = undefined;
-      }, 150);
-    };
-
-    const startDialectCycle = () => {
-      if (hoverPaused || reducedMq.matches || !dialectCycle || cycleTimer !== undefined) return;
-      cycleTimer = window.setInterval(() => {
-        cycleIndex = (cycleIndex + 1) % DIALECT_RING.length;
-        swapDialectText(DIALECT_RING[cycleIndex]);
-      }, 2000);
-    };
-
-    dialectChip?.addEventListener('mouseenter', () => {
-      hoverPaused = true;
-      stopDialectCycle();
-    });
-    dialectChip?.addEventListener('mouseleave', () => {
-      hoverPaused = false;
-      startDialectCycle();
-    });
+    const roller = initDialectRoller('[data-dialect-cycle]', reducedMq);
 
     reducedMq.addEventListener('change', (event) => {
       if (event.matches) {
-        stopDialectCycle();
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
+        roller.stop();
+        bars.cancel();
         if (currentScene) setFinalValues(currentScene);
-        applyBarScale(1);
+        bars.setScale(1);
       } else {
-        startDialectCycle();
+        roller.start();
       }
     });
-
-    startDialectCycle();
 
     root.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.shellBtn;
         if (isShellId(id) && id in shellData) {
-          const idx = DIALECT_RING.indexOf(id);
-          if (idx >= 0) cycleIndex = idx;
-          swapDialectText(id);
+          roller.syncTo(id);
           applyShell(id, true);
         }
       });
@@ -257,63 +169,20 @@ export function initHeroInstrument(): void {
       document.documentElement.dataset.bloodReturn === 'out' || Boolean(window.__oshReturnActive);
     applyShell('zsh', false, returnActive);
     if (returnActive) {
-      window.addEventListener('osh:blood-return-end', () => animateBars(), { once: true });
+      window.addEventListener('osh:blood-return-end', () => bars.animate(), { once: true });
     }
   }
 
-  const installBar = document.querySelector<HTMLElement>('[data-install-bar]');
-  if (installBar) {
-    const cmd = installBar.querySelector<HTMLElement>('[data-install-cmd]');
-    const btn = installBar.querySelector<HTMLButtonElement>('[data-install-copy]');
-    const btnLabel = installBar.querySelector<HTMLElement>('[data-install-copy-label]');
-    const status = installBar.querySelector<HTMLElement>('[data-install-status]');
-    const methodTabs = document.querySelectorAll<HTMLButtonElement>('[data-install-method]');
-    let copiedStatus = 'Command copied.';
-    let copyTimer: number | undefined;
-    let copySeq = 0;
-
-    const resetCopyState = () => {
-      if (copyTimer !== undefined) {
-        window.clearTimeout(copyTimer);
-        copyTimer = undefined;
-      }
-      if (btn) {
-        btn.dataset.copied = 'false';
-        btn.dataset.copyState = 'idle';
-      }
-      if (btnLabel) btnLabel.textContent = 'Copy';
-    };
-
-    methodTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const nextCmd = tab.dataset.installCmdVal;
-        if (!nextCmd || !cmd) return;
-        copySeq += 1;
-        methodTabs.forEach((item) => {
-          item.setAttribute('aria-pressed', String(item === tab));
-        });
-        cmd.textContent = nextCmd;
-        cmd.scrollLeft = 0;
-        if (btn && tab.dataset.installCopyLabel) {
-          btn.setAttribute('aria-label', tab.dataset.installCopyLabel);
-        }
-        copiedStatus = tab.dataset.installCopiedStatus ?? 'Command copied.';
-        resetCopyState();
-      });
-    });
-
-    btn?.addEventListener('click', async () => {
-      const text = cmd?.textContent?.trim() ?? '';
-      if (!text) return;
-      const seq = ++copySeq;
-      const ok = await copyText(text);
-      if (seq !== copySeq) return;
-      btn.dataset.copied = ok ? 'true' : 'false';
-      btn.dataset.copyState = ok ? 'copied' : 'error';
-      if (btnLabel) btnLabel.textContent = ok ? 'Copied' : 'Failed';
-      if (status) status.textContent = ok ? copiedStatus : 'Copy failed.';
-      if (copyTimer !== undefined) window.clearTimeout(copyTimer);
-      copyTimer = window.setTimeout(resetCopyState, 1500);
-    });
-  }
+  initCommandBar({
+    barSelector: '[data-install-bar]',
+    cmdSelector: '[data-install-cmd]',
+    copyBtnSelector: '[data-install-copy]',
+    copyLabelSelector: '[data-install-copy-label]',
+    statusSelector: '[data-install-status]',
+    tabSelector: '[data-install-method]',
+    getCmd: (tab) => tab.dataset.installCmdVal,
+    getCopyLabel: (tab) => tab.dataset.installCopyLabel,
+    getCopiedStatus: (tab) => tab.dataset.installCopiedStatus,
+    mirrorDataCopied: true,
+  });
 }
