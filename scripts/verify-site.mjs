@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { verifySeoAndBlog } from './verify-seo.mjs';
 import { verifyHeroInvariants, verifySiteInvariants } from './verify-invariants.mjs';
+import { checkProseHygiene, walk } from './verify-utils.mjs';
 
 const root = process.cwd();
 const distDir = path.join(root, 'dist');
@@ -35,16 +36,6 @@ const measuredCommit = extractConstant('src/data/benchmarks.ts', /commit:\s*'([^
 
 if (fs.existsSync(path.join(root, 'public', 'llms.txt'))) {
   errors.push('Remove static public/llms.txt; /llms.txt is generated from src/pages/llms.txt.ts');
-}
-
-function walk(dir, out = []) {
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
-    else out.push(full);
-  }
-  return out;
 }
 
 // 1. Required dist artifacts
@@ -516,19 +507,6 @@ if (fs.existsSync(distLlmsPath)) {
 
 // 6. Source hygiene checks (LOC cap, transition: all, forbidden prose patterns)
 const srcFiles = walk(srcDir).filter((f) => /\.(astro|ts|css|js|mjs)$/.test(f));
-const slopTerms = [
-  /\bseamless(?:ly)?\b/i,
-  /\belevate\b/i,
-  /\breimagined\b/i,
-  /\bdelve\b/i,
-  /\bshowcase\b/i,
-  /\blandscape\b/i,
-  /\bvibrant\b/i,
-  /\bboasts\b/i,
-  /\bserves as\b/i,
-  /\bstands as\b/i,
-  /\bnot just\b/i,
-];
 
 for (const srcFile of srcFiles) {
   const content = fs.readFileSync(srcFile, 'utf8');
@@ -540,18 +518,7 @@ for (const srcFile of srcFiles) {
   if (/transition\s*:\s*all\b/.test(content)) {
     errors.push(`Forbidden 'transition: all' in ${relFile}`);
   }
-  if (content.includes('\u2014')) {
-    errors.push(`Forbidden em-dash in ${relFile}`);
-  }
-  if (content.includes(' \u2013 ')) {
-    errors.push(`Forbidden spaced en-dash in ${relFile}`);
-  }
-  for (const re of slopTerms) {
-    const m = content.match(re);
-    if (m) {
-      errors.push(`Forbidden copy term "${m[0]}" in ${relFile}`);
-    }
-  }
+  errors.push(...checkProseHygiene(content, relFile));
   if (/\b(?:eyebrow|kicker)\b/i.test(content)) {
     errors.push(`Forbidden eyebrow/kicker pattern in ${relFile}`);
   }

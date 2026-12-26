@@ -1,22 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { assertHeaderRules, checkProseHygiene, walk } from './verify-utils.mjs';
 
 export const EXPECTED_BLOG_SLUGS = [
   'introducing-oneshell',
   'inside-osh-tier2-jit-and-formal-verification',
   'rewriting-oneshell-in-blood',
 ];
-
-function walk(dir, out = []) {
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
-    else out.push(full);
-  }
-  return out;
-}
 
 function expectedCanonicalForHtml(distDir, htmlFile) {
   const rel = path.relative(distDir, htmlFile).split(path.sep).join('/');
@@ -78,11 +69,7 @@ export function verifySeoAndBlog({ root, distDir, srcDir }) {
   const headersPath = path.join(distDir, '_headers');
   if (fs.existsSync(headersPath)) {
     const headers = fs.readFileSync(headersPath, 'utf8');
-    for (const pathRule of ['/llms.txt', '/llms-full.txt', '/rss.xml', '/og/*']) {
-      if (!headers.includes(pathRule)) {
-        errors.push(`dist/_headers missing rule for ${pathRule}`);
-      }
-    }
+    errors.push(...assertHeaderRules(headers, ['/llms.txt', '/llms-full.txt', '/rss.xml', '/og/*']));
   }
 
   // 3. robots.txt checks
@@ -269,45 +256,10 @@ export function verifySeoAndBlog({ root, distDir, srcDir }) {
     ...walk(contentDir).filter((f) => f.endsWith('.md')),
     path.join(srcDir, 'data', 'faq.ts'),
   ].filter((f) => fs.existsSync(f));
-  const bannedTerms = [
-    /\bseamless(?:ly)?\b/i,
-    /\belevate\b/i,
-    /\breimagined\b/i,
-    /\bdelve\b/i,
-    /\bshowcase\b/i,
-    /\blandscape\b/i,
-    /\bvibrant\b/i,
-    /\bboasts\b/i,
-    /\bserves as\b/i,
-    /\bstands as\b/i,
-    /\bnot just\b/i,
-    /\bcrucial\b/i,
-    /\badditionally\b/i,
-    /\bfoster\b/i,
-    /\bpivotal\b/i,
-    /\bunderscore\b/i,
-    /\btestament\b/i,
-    /\butilize\b/i,
-    /\bleverage\b/i,
-  ];
   for (const proseFile of proseFiles) {
     const rel = path.relative(root, proseFile).split(path.sep).join('/');
     const text = fs.readFileSync(proseFile, 'utf8');
-    if (text.includes('\u2014')) {
-      errors.push(`Forbidden em-dash in ${rel}`);
-    }
-    if (text.includes(' \u2013 ')) {
-      errors.push(`Forbidden spaced en-dash in ${rel}`);
-    }
-    if (/OSHB\s+v8\b/i.test(text) || /BYTECODE_CACHE_VERSION\s*=\s*8\b/.test(text)) {
-      errors.push(`Stale OSHB v8 cache version in ${rel} (live osh is v10)`);
-    }
-    for (const re of bannedTerms) {
-      const m = text.match(re);
-      if (m) {
-        errors.push(`Forbidden copy term "${m[0]}" in ${rel}`);
-      }
-    }
+    errors.push(...checkProseHygiene(text, rel, { checkOshbV8: true }));
   }
 
   // 9. IndexNow key, header rule, and dry-run checks for IndexNow & GSC scripts

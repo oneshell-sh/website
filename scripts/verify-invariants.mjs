@@ -1,16 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-
-function walk(dir, out = []) {
-  if (!fs.existsSync(dir)) return out;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
-    else out.push(full);
-  }
-  return out;
-}
+import { assertHeaderRules, walk } from './verify-utils.mjs';
 
 export function verifyHeroInvariants({ distDir, srcDir }) {
   const errors = [];
@@ -155,12 +146,16 @@ export function verifySiteInvariants({ root, distDir, srcDir }) {
       .filter((entry) => entry.isFile() && /^og-.*\.png$/.test(entry.name))
       .map((entry) => entry.name)
       .sort();
+    errors.push(
+      ...assertHeaderRules(
+        headersText,
+        ogFiles.map((name) => `/${name}`),
+        'dist/_headers missing cache rule for',
+      ),
+    );
     for (const name of ogFiles) {
       if (!fs.existsSync(path.join(distDir, name))) {
         errors.push(`Missing built OG image: dist/${name}`);
-      }
-      if (!headersText.includes(`/${name}`)) {
-        errors.push(`dist/_headers missing cache rule for /${name}`);
       }
     }
   }
