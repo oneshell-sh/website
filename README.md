@@ -1,6 +1,6 @@
 # OneShell Website
 
-Marketing, docs, and benchmark site for [oneshell.sh](https://oneshell.sh).
+Marketing, docs, benchmarks, blog, and GEO endpoints for [oneshell.sh](https://oneshell.sh).
 
 ## Stack
 
@@ -21,7 +21,7 @@ bun run dev
 bun run check && bun run build && bun run verify
 ```
 
-`scripts/verify-site.mjs` validates required dist artifacts, CSP and `_headers`, `install.sh` syntax and dry-run behavior, internal links and anchors, sitemap URLs, `public/llms.txt` sync against `src/data/benchmarks.ts`, and source hygiene rules (750-line cap, no `transition: all`, no em-dashes, no banned copy terms).
+`scripts/verify-site.mjs` validates required dist artifacts, CSP and `_headers`, `install.sh` syntax and dry-run behavior, internal links and anchors, sitemap URLs, generated `/llms.txt` sync against `src/data/*`, and source hygiene rules (750-line cap, no `transition: all`, no em-dashes, no banned copy terms). It also runs `scripts/verify-seo.mjs` for canonical URLs, title and description lengths, single `<h1>`, Schema.org JSON-LD parsing, `FAQPage`, `Dataset`, `BlogPosting`, RSS 2.0, `llms-full.txt`, and blog/FAQ prose hygiene.
 
 ## Key Paths
 
@@ -29,6 +29,16 @@ bun run check && bun run build && bun run verify
 | --- | --- |
 | `src/data/benchmarks.ts` | Benchmark timings, speedup ratios, and methodology notes |
 | `src/data/compatibility.ts` | Suite pass rates, Zsh module list, and Bash parity items |
+| `src/data/faq.ts` | Canonical FAQ entries rendered on `/docs#faq` and `FAQPage` JSON-LD |
+| `src/data/seo.ts` | Shared Schema.org JSON-LD builders and canonical URL helpers |
+| `src/content/blog/` | Markdown technical blog posts (Astro 5 Content Layer) |
+| `src/pages/blog/` | Blog index and article pages |
+| `src/pages/rss.xml.ts` | RSS 2.0 feed endpoint |
+| `src/pages/llms.txt.ts` | Concise GEO summary endpoint generated from `src/data/*` |
+| `src/pages/llms-full.txt.ts` | Full plain-text GEO corpus including benchmarks, FAQ, and posts |
+| `scripts/verify-seo.mjs` | SEO, GEO, RSS, sitemap, and blog/FAQ hygiene gate |
+| `scripts/verify-invariants.mjs` | Hero UX, CSS scoping, classic script, and `../osh` mirror gates |
+| `scripts/generate-og.mjs` | Generates `1200x630` PNG OG cards into `public/og/` via `rsvg-convert` |
 | `src/styles/tokens.css` | Color palette, typography, spacing, and motion tokens |
 | `public/install.sh` | Installer script served at `/install.sh` |
 | `public/setup.md` | Agent setup runbook served at `/setup.md` |
