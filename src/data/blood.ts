@@ -38,17 +38,20 @@ export interface BloodSafetyItem {
   readonly desc: string;
 }
 
+export const BLOOD_VERSION = '0.1.0-alpha.2';
+const BLOOD_TAG = `v${BLOOD_VERSION}`;
+
 export const BLOOD_META = {
   toolchain: 'Blood v0.0.23',
-  versionLabel: 'v0.1.0-alpha.2',
+  versionLabel: BLOOD_TAG,
   binarySize: '7.85 MiB',
   bloodLangUrl: 'https://blood-lang.org',
   oshRepoUrl: 'https://github.com/oneshell-sh/osh-blood',
-  releaseUrl: 'https://github.com/oneshell-sh/osh-blood/releases/tag/v0.1.0-alpha.2',
+  releaseUrl: `https://github.com/oneshell-sh/osh-blood/releases/tag/${BLOOD_TAG}`,
   benchScriptUrl: 'https://github.com/oneshell-sh/osh-blood/blob/main/scripts/bench-vs-rust.py',
   tlaUrl: 'https://github.com/oneshell-sh/osh-blood/tree/main/docs/tla',
   benchMeta:
-    'osh-blood v0.1.0-alpha.2 (Blood v0.0.23) vs Rust osh 0.1.2 · Linux x86-64, performance governor, median of 9 runs',
+    `osh-blood ${BLOOD_TAG} (Blood v0.0.23) vs Rust osh 0.1.2 · Linux x86-64, performance governor, median of 9 runs`,
 } as const;
 
 export const BLOOD_COMMANDS: readonly BloodCommand[] = [

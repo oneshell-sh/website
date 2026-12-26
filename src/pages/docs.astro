@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CompatibilitySection from '../components/CompatibilitySection.astro';
+import { FAQ_ITEMS } from '../data/faq';
+import { breadcrumbJsonLd, faqJsonLd } from '../data/seo';
 import { RELEASE_TARGETS, SITE } from '../data/site';
 
 const tocItems = [
@@ -8,8 +10,17 @@ const tocItems = [
   { id: 'replace-shell', label: 'Replace your shell' },
   { id: 'multicall', label: 'Multicall dispatch' },
   { id: 'compatibility', label: 'Compatibility' },
+  { id: 'faq', label: 'FAQ' },
   { id: 'license', label: 'License' },
 ] as const;
+
+const docsStructuredData = [
+  breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Documentation', path: '/docs' },
+  ]),
+  faqJsonLd(FAQ_ITEMS),
+];
 
 const installFlags = [
   { flag: '--blood', def: 'Off', detail: 'Installs the experimental Blood edition from oneshell-sh/osh-blood isolated into ~/.local/opt/osh-blood/bin with --no-shims by default (latest release including pre-releases; Linux x86-64/ARM64 and macOS Apple Silicon).' },
@@ -84,8 +95,9 @@ const multicallCmd = [
 
 <BaseLayout
   title="Documentation | OneShell (osh)"
-  description="Install OneShell (osh), configure multicall shims, and review Zsh 5.9.3, Bash 5.3, and plugin compatibility tables."
+  description="Install OneShell (osh), configure multicall shims, review Zsh 5.9.3 and Bash 5.3 compatibility tables, and read answers to common setup questions."
   canonicalPath="/docs"
+  structuredData={docsStructuredData}
 >
   <div class="container docs-page">
     <header class="docs-header">
@@ -327,6 +339,28 @@ const multicallCmd = [
 
         <CompatibilitySection />
 
+        <section id="faq" class="docs-section">
+          <h2 class="type-heading">Frequently asked questions</h2>
+          <p class="type-body muted">
+            Short answers on compatibility, JIT execution, benchmarks, safe trials, and the Blood Edition alpha.
+          </p>
+          <div class="faq-list">
+            {FAQ_ITEMS.map((item) => (
+              <div id={`faq-${item.id}`} class="faq-item">
+                <h3 class="type-subheading">{item.question}</h3>
+                <p class="type-body">{item.answer}</p>
+                {item.links && item.links.length > 0 && (
+                  <div class="faq-links">
+                    {item.links.map((link) => (
+                      <a href={link.href} class="text-link type-sm">{link.label}</a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section id="license" class="docs-section">
           <h2 class="type-heading">License and source</h2>
           <p class="type-body">
@@ -450,6 +484,26 @@ const multicallCmd = [
   .spec-rows > div:last-child { border-bottom: 0; }
   .spec-rows dd { margin: 0; font-weight: 550; }
   .source-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; padding-top: 0.25rem; }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+  .faq-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-item h3 { margin-top: 0; }
+  .faq-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding-top: 0.1rem;
+  }
 
   @media (max-width: 900px) {
     .docs-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 0; }

@@ -5,6 +5,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import BloodRibbon from '../components/BloodRibbon.astro';
 import { SITE } from '../data/site';
+import { normalizeCanonicalUrl, softwareAppJsonLd } from '../data/seo';
 
 interface Props {
   title?: string;
@@ -13,6 +14,14 @@ interface Props {
   canonicalPath?: string;
   noindex?: boolean;
   enableBloodReturn?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  ogImageAlt?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: readonly string[];
+  structuredData?: readonly Record<string, unknown>[];
 }
 
 const {
@@ -22,26 +31,19 @@ const {
   canonicalPath,
   noindex = false,
   enableBloodReturn = false,
+  ogType = 'website',
+  ogImage = SITE.ogImage,
+  ogImageAlt = 'OneShell (osh) drop-in multicall shell benchmark overview',
+  publishedTime,
+  modifiedTime,
+  articleSection,
+  articleTags = [],
+  structuredData,
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, SITE.url).href;
-const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: `${SITE.name} (${SITE.shortName})`,
-  url: SITE.url,
-  downloadUrl: SITE.releasesUrl,
-  softwareVersion: SITE.version,
-  license: [
-    'https://opensource.org/licenses/MIT',
-    'https://opensource.org/licenses/Apache-2.0',
-  ],
-  operatingSystem: 'Linux, macOS',
-  applicationCategory: 'DeveloperApplication',
-  description: SITE.description,
-};
+const canonicalUrl = normalizeCanonicalUrl(canonicalPath ?? Astro.url.pathname);
+const ogImageUrl = new URL(ogImage, SITE.url).href;
+const jsonLdEntries = noindex ? [] : (structuredData ?? [softwareAppJsonLd()]);
 ---
 
 <!doctype html>
@@ -55,11 +57,15 @@ const jsonLd = {
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#FBFBFB" />
+    <link rel="alternate" type="application/rss+xml" title="OneShell Blog RSS" href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="OneShell LLMs Summary" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="OneShell Full LLMs Context" href="/llms-full.txt" />
+    <meta name="theme-color" content="#FBFBFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
     <script is:inline src="/theme-init.js"></script>
     {enableBloodReturn && <script is:inline src="/blood-exit-init.js"></script>}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -67,15 +73,28 @@ const jsonLd = {
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="OneShell (osh) drop-in multicall shell benchmark overview" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {ogType === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {ogType === 'article' && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    {ogType === 'article' && articleSection && (
+      <meta property="article:section" content={articleSection} />
+    )}
+    {ogType === 'article' &&
+      articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content="OneShell (osh) drop-in multicall shell benchmark overview" />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {jsonLdEntries.map((entry) => (
+      <script type="application/ld+json" set:html={JSON.stringify(entry)} />
+    ))}
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>

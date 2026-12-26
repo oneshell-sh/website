@@ -35,7 +35,9 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
 
       <nav class="desktop-nav" aria-label="Primary">
         {NAV_ITEMS.map((item) => {
-          const isActive = normalized === item.href;
+          const isActive =
+            normalized === item.href ||
+            (item.href !== '/' && normalized.startsWith(`${item.href}/`));
           return (
             <a
               href={item.href}

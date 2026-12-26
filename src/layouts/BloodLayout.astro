@@ -4,6 +4,7 @@ import '../styles/global.css';
 import '../styles/blood.css';
 import BrandMark from '../components/BrandMark.astro';
 import { BLOOD_META, BLOOD_PEAK_VS_RUST } from '../data/blood';
+import { breadcrumbJsonLd } from '../data/seo';
 import { NAV_ITEMS, SITE } from '../data/site';
 
 interface Props {
@@ -24,16 +25,28 @@ const jsonLd = {
   '@type': 'SoftwareApplication',
   name: 'OneShell Blood',
   url: canonicalUrl,
+  codeRepository: BLOOD_META.oshRepoUrl,
   downloadUrl: BLOOD_META.releaseUrl,
   softwareVersion: BLOOD_META.versionLabel,
+  programmingLanguage: 'Blood',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Linux (x86-64, ARM64), macOS (Apple Silicon)',
   license: [
     'https://opensource.org/licenses/MIT',
     'https://opensource.org/licenses/Apache-2.0',
   ],
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
   description,
 };
+
+const breadcrumbLd = breadcrumbJsonLd([
+  { name: 'Home', path: '/' },
+  { name: 'Blood Edition', path: '/blood' },
+]);
 ---
 
 <!doctype html>
@@ -46,6 +59,9 @@ const jsonLd = {
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon-blood.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="OneShell Blog RSS" href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="OneShell LLMs Summary" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="OneShell Full LLMs Context" href="/llms-full.txt" />
     <meta name="theme-color" content="#0A0A0A" />
     <script is:inline src="/blood-enter-init.js"></script>
 
@@ -66,6 +82,7 @@ const jsonLd = {
     <meta name="twitter:image:alt" content="OneShell (osh) Blood Edition experimental alpha benchmark overview" />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
   </head>
   <body class="blood-page">
     <a href="#main-content" class="skip-link">Skip to content</a>
@@ -180,6 +197,8 @@ const jsonLd = {
           ))}
           <a href={BLOOD_META.bloodLangUrl} target="_blank" rel="noopener noreferrer">blood-lang.org</a>
           <a href={BLOOD_META.oshRepoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="/rss.xml">RSS</a>
+          <a href="/llms.txt">llms.txt</a>
           <a href="/install.sh">install.sh</a>
         </nav>
 

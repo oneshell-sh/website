@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PluginRatioPlot from '../components/PluginRatioPlot.astro';
 import BloodBenchSection from '../components/BloodBenchSection.astro';
 import { BENCH_SUMMARY_CARDS } from '../data/benchOverview';
+import { benchmarkDatasetJsonLd, breadcrumbJsonLd } from '../data/seo';
 import {
   BENCH_META,
   DIALECT_BENCH_TABS,
@@ -48,12 +49,21 @@ const subnavItems = [
   { id: 'method', label: 'Methodology' },
   { id: 'blood', label: 'Blood Edition' },
 ] as const;
+
+const benchStructuredData = [
+  breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Benchmarks', path: '/benchmarks' },
+  ]),
+  benchmarkDatasetJsonLd(),
+];
 ---
 
 <BaseLayout
   title="Benchmarks | OneShell (osh)"
   description="Warm default-mode benchmarks comparing osh against unmodified zsh 5.9.3, bash 5.3, and dash across compute loops, plugins, frameworks, and completions."
   canonicalPath="/benchmarks"
+  structuredData={benchStructuredData}
 >
   <section id="overview" class="bench-hero paper-grid">
     <div class="container">

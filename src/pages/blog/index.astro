@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  estimateReadingMinutes,
+  formatDisplayDate,
+  formatIsoDate,
+  getPublishedPosts,
+} from '../../data/blog';
+import { blogCollectionJsonLd, breadcrumbJsonLd } from '../../data/seo';
+
+const posts = await getPublishedPosts();
+
+const blogStructuredData = [
+  breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+  ]),
+  blogCollectionJsonLd(posts),
+];
+---
+
+<BaseLayout
+  title="Blog | OneShell (osh)"
+  description="Engineering posts, release notes, JIT internals, formal verification writeups, and benchmarks for OneShell (osh) and Blood Edition."
+  canonicalPath="/blog"
+  structuredData={blogStructuredData}
+>
+  <section class="blog-hero paper-grid">
+    <div class="container blog-hero-inner">
+      <div class="blog-hero-copy">
+        <h1 class="blog-title">Blog</h1>
+        <p class="blog-sub">
+          Release notes, JIT compiler internals, formal verification results, and the experimental Blood rewrite.
+        </p>
+      </div>
+      <div class="blog-feeds">
+        <a href="/rss.xml" class="feed-pill mono">RSS feed</a>
+        <a href="/llms.txt" class="feed-pill mono">llms.txt</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="blog-list-band">
+    <div class="container">
+      <div class="post-grid">
+        {posts.map((post) => {
+          const readMin = estimateReadingMinutes(post.body);
+          return (
+            <article class="post-card">
+              <a href={`/blog/${post.id}`} class="post-media-link" aria-label={post.data.title}>
+                <img
+                  src={post.data.ogImage}
+                  alt={post.data.ogImageAlt}
+                  width="1200"
+                  height="630"
+                  loading="eager"
+                  class="post-cover"
+                />
+              </a>
+              <div class="post-body">
+                <div class="post-meta mono">
+                  <span class:list={['post-section', { 'is-blood': post.data.section === 'Experiments' }]}>
+                    {post.data.section}
+                  </span>
+                  <time datetime={formatIsoDate(post.data.pubDate)}>
+                    {formatDisplayDate(post.data.pubDate)}
+                  </time>
+                  <span>{readMin} min read</span>
+                </div>
+
+                <h2 class="post-title">
+                  <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                </h2>
+
+                <p class="post-tldr">{post.data.tldr}</p>
+
+                <div class="post-tags" aria-label="Topics">
+                  {post.data.tags.map((tag) => (
+                    <span class="tag-chip mono">{tag}</span>
+                  ))}
+                </div>
+
+                <a href={`/blog/${post.id}`} class="post-read-link">Read article &rarr;</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-hero {
+    padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 clamp(2rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--border);
+  }
+  .blog-hero-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .blog-hero-copy {
+    max-width: 62ch;
+  }
+  .blog-title {
+    margin: 0;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    color: var(--ink-primary);
+  }
+  .blog-sub {
+    margin: 0.7rem 0 0;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .blog-feeds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+  .feed-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .feed-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .blog-list-band {
+    background-color: var(--bg-paper);
+    padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 clamp(3.5rem, 6vw, 5rem);
+  }
+  .post-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .post-card {
+    display: grid;
+    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--surface-shadow);
+    overflow: hidden;
+    transition: border-color var(--t-fast) var(--ease-out);
+  }
+  .post-card:hover {
+    border-color: var(--border-strong);
+  }
+  .post-media-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border);
+  }
+  .post-cover {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    aspect-ratio: 1200 / 630;
+  }
+  .post-body {
+    padding: 1.45rem 1.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.9rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+  .post-section {
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .post-section.is-blood {
+    color: #dc1f3a;
+  }
+  :global(html[data-theme='dark']) .post-section.is-blood {
+    color: #ff6b7c;
+  }
+  .post-title {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    font-weight: 650;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: var(--ink-primary);
+  }
+  .post-title a:hover {
+    color: var(--accent);
+  }
+  .post-tldr {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--ink-muted);
+    max-width: 66ch;
+  }
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+  }
+  .tag-chip {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.18rem 0.48rem;
+  }
+  .post-read-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    transition: color var(--t-fast) var(--ease-out);
+  }
+  .post-read-link:hover {
+    color: var(--accent-hover);
+  }
+  @media (max-width: 860px) {
+    .post-card {
+      grid-template-columns: 1fr;
+    }
+    .post-media-link {
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-body {
+      padding: 1.25rem;
+    }
+  }
+</style>

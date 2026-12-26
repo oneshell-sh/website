@@ -1,4 +1,28 @@
 User-agent: *
 Allow: /
 
+# AI search and citation crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
 Sitemap: https://oneshell.sh/sitemap-index.xml
+# LLMs summary: https://oneshell.sh/llms.txt
+# LLMs full context: https://oneshell.sh/llms-full.txt

@@ -1,0 +1,151 @@
+---
+import { estimateReadingMinutes, formatDisplayDate, formatIsoDate, getPublishedPosts } from '../data/blog';
+
+const posts = await getPublishedPosts();
+---
+
+<section class="blog-strip" aria-labelledby="blog-strip-heading">
+  <div class="container">
+    <div class="strip-head">
+      <div>
+        <h2 id="blog-strip-heading" class="type-heading">Engineering notes</h2>
+        <p class="strip-sub">Release details, JIT internals, formal verification, and the Blood rewrite.</p>
+      </div>
+      <a href="/blog" class="strip-all">All posts &rarr;</a>
+    </div>
+
+    <div class="strip-grid">
+      {posts.map((post) => {
+        const readMin = estimateReadingMinutes(post.body);
+        return (
+          <article class="strip-card">
+            <div class="strip-meta mono">
+              <span class:list={['strip-section', { 'is-blood': post.data.section === 'Experiments' }]}>
+                {post.data.section}
+              </span>
+              <time datetime={formatIsoDate(post.data.pubDate)}>
+                {formatDisplayDate(post.data.pubDate)}
+              </time>
+              <span>{readMin} min</span>
+            </div>
+            <h3 class="strip-title">
+              <a href={`/blog/${post.id}`}>{post.data.title}</a>
+            </h3>
+            <p class="strip-desc">{post.data.description}</p>
+            <a href={`/blog/${post.id}`} class="strip-link">Read article &rarr;</a>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .blog-strip {
+    background-color: var(--bg-canvas);
+    border-top: 1px solid var(--border);
+    padding: clamp(2.75rem, 5.5vw, 4rem) 0 clamp(3rem, 6vw, 4.5rem);
+  }
+  .strip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .strip-sub {
+    margin: 0.45rem 0 0;
+    font-size: var(--text-body);
+    color: var(--ink-muted);
+    max-width: 58ch;
+  }
+  .strip-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+  .strip-all:hover {
+    color: var(--accent-hover);
+  }
+  .strip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .strip-card {
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--surface-shadow);
+    padding: 1.35rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+    transition: border-color var(--t-fast) var(--ease-out);
+  }
+  .strip-card:hover {
+    border-color: var(--border-strong);
+  }
+  .strip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+  .strip-section {
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .strip-section.is-blood {
+    color: #dc1f3a;
+  }
+  :global(html[data-theme='dark']) .strip-section.is-blood {
+    color: #ff6b7c;
+  }
+  .strip-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.28;
+    letter-spacing: -0.018em;
+    color: var(--ink-primary);
+  }
+  .strip-title a:hover {
+    color: var(--accent);
+  }
+  .strip-desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--ink-muted);
+    flex: 1;
+  }
+  .strip-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-primary);
+    transition: color var(--t-fast) var(--ease-out);
+  }
+  .strip-link:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 960px) {
+    .strip-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -19,6 +19,18 @@
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=300
 
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=300
+
 /benchmarks-summary.json
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=300
@@ -30,4 +42,7 @@
   Cache-Control: public, max-age=86400
 
 /og-blood.png
+  Cache-Control: public, max-age=86400
+
+/og/*
   Cache-Control: public, max-age=86400

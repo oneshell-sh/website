@@ -2,12 +2,39 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { verifySeoAndBlog } from './verify-seo.mjs';
 
 const root = process.cwd();
 const distDir = path.join(root, 'dist');
 const srcDir = path.join(root, 'src');
 
 const errors = [];
+
+// Read canonical version & benchmark constants from src/data/* (single source of truth)
+function extractConstant(relPath, regex, label) {
+  const full = path.join(root, relPath);
+  if (!fs.existsSync(full)) {
+    errors.push(`Missing canonical data file: ${relPath}`);
+    return null;
+  }
+  const match = fs.readFileSync(full, 'utf8').match(regex);
+  if (!match) {
+    errors.push(`Could not parse ${label} from ${relPath}`);
+    return null;
+  }
+  return match[1];
+}
+
+const siteVersion = extractConstant('src/data/site.ts', /export const SITE_VERSION = '([^']+)'/, 'SITE_VERSION');
+const siteReleaseTag = siteVersion ? `v${siteVersion}` : null;
+const bloodVersion = extractConstant('src/data/blood.ts', /export const BLOOD_VERSION = '([^']+)'/, 'BLOOD_VERSION');
+const bloodReleaseTag = bloodVersion ? `v${bloodVersion}` : null;
+const measuredVersion = extractConstant('src/data/benchmarks.ts', /oshVersion:\s*'([^']+)'/, 'BENCH_META.oshVersion');
+const measuredCommit = extractConstant('src/data/benchmarks.ts', /commit:\s*'([^']+)'/, 'BENCH_META.commit');
+
+if (fs.existsSync(path.join(root, 'public', 'llms.txt'))) {
+  errors.push('Remove static public/llms.txt; /llms.txt is generated from src/pages/llms.txt.ts');
+}
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -106,6 +133,9 @@ if (fs.existsSync(setupMdPath)) {
   if (!/never register bare osh/i.test(setupMd)) {
     errors.push('dist/setup.md missing required "never register bare osh" warning');
   }
+  if (siteVersion && (!setupMd.includes(`osh\` ${siteVersion}`) || !setupMd.includes(siteReleaseTag))) {
+    errors.push(`public/setup.md version drifted from src/data/site.ts (expected ${siteVersion} / ${siteReleaseTag})`);
+  }
 }
 
 // 1d. Verify cross-agent skill (SKILL.md)
@@ -114,6 +144,9 @@ if (fs.existsSync(skillMdPath)) {
   const skillMd = fs.readFileSync(skillMdPath, 'utf8');
   if (!skillMd.startsWith('---\n') || !skillMd.includes('name: osh') || !skillMd.includes('osh login-shell')) {
     errors.push('dist/SKILL.md missing expected frontmatter or osh login-shell guidance');
+  }
+  if (siteReleaseTag && (!skillMd.includes(`Prebuilt \`${siteReleaseTag}\``) || !skillMd.includes(`osh ${siteVersion}`))) {
+    errors.push(`public/SKILL.md version drifted from src/data/site.ts (expected ${siteVersion} / ${siteReleaseTag})`);
   }
 }
 
@@ -128,8 +161,11 @@ if (fs.existsSync(summaryJsonPath)) {
     if (data.kind !== 'summary_medians_only') {
       errors.push(`dist/benchmarks-summary.json unexpected kind: ${data.kind}`);
     }
-    if (data.siteRelease !== 'v0.1.3' || data.measuredRelease !== 'v0.1.1') {
-      errors.push(`dist/benchmarks-summary.json unexpected versions: site=${data.siteRelease} measured=${data.measuredRelease}`);
+    if (siteReleaseTag && measuredVersion && (data.siteRelease !== siteReleaseTag || data.measuredRelease !== measuredVersion)) {
+      errors.push(`dist/benchmarks-summary.json unexpected versions: site=${data.siteRelease} (expected ${siteReleaseTag}) measured=${data.measuredRelease} (expected ${measuredVersion})`);
+    }
+    if (bloodReleaseTag && data.bloodEdition?.version !== bloodReleaseTag) {
+      errors.push(`dist/benchmarks-summary.json bloodEdition.version=${data.bloodEdition?.version} (expected ${bloodReleaseTag} from src/data/blood.ts)`);
     }
     if (!Array.isArray(data.compute) || data.compute.length !== 3) {
       errors.push('dist/benchmarks-summary.json expected 3 compute dialect tabs');
@@ -147,14 +183,14 @@ if (fs.existsSync(summaryJsonPath)) {
 
 // 1f. Verify dist/docs/index.html direct release archive & checksum links
 const docsHtmlPath = path.join(distDir, 'docs', 'index.html');
-if (fs.existsSync(docsHtmlPath)) {
+if (fs.existsSync(docsHtmlPath) && siteReleaseTag) {
   const docsHtml = fs.readFileSync(docsHtmlPath, 'utf8');
   const expectedReleaseUrls = [
-    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-x86_64-unknown-linux-gnu.tar.gz',
-    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-aarch64-unknown-linux-gnu.tar.gz',
-    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-aarch64-apple-darwin.tar.gz',
-    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-x86_64-apple-darwin.tar.gz',
-    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/SHA256SUMS',
+    `https://github.com/oneshell-sh/osh/releases/download/${siteReleaseTag}/osh-${siteReleaseTag}-x86_64-unknown-linux-gnu.tar.gz`,
+    `https://github.com/oneshell-sh/osh/releases/download/${siteReleaseTag}/osh-${siteReleaseTag}-aarch64-unknown-linux-gnu.tar.gz`,
+    `https://github.com/oneshell-sh/osh/releases/download/${siteReleaseTag}/osh-${siteReleaseTag}-aarch64-apple-darwin.tar.gz`,
+    `https://github.com/oneshell-sh/osh/releases/download/${siteReleaseTag}/osh-${siteReleaseTag}-x86_64-apple-darwin.tar.gz`,
+    `https://github.com/oneshell-sh/osh/releases/download/${siteReleaseTag}/SHA256SUMS`,
   ];
   for (const url of expectedReleaseUrls) {
     if (!docsHtml.includes(url)) {
@@ -200,9 +236,11 @@ if (fs.existsSync(installScript)) {
   const dryCases = [
     { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
     { args: ['--blood', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: latest', 'resolved at install time', '/.local/opt/osh-blood/bin/osh', 'shims: disabled'] },
-    { args: ['--blood', '--version', 'v0.1.0-alpha.2', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: v0.1.0-alpha.2', 'osh-v0.1.0-alpha.2-'] },
-    { args: ['--version', 'v0.1.3', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.3', 'osh-v0.1.3-'] },
-    { args: ['--version', '0.1.3', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.3', 'osh-v0.1.3-'] },
+    ...(bloodReleaseTag ? [{ args: ['--blood', '--version', bloodReleaseTag, '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', `version: ${bloodReleaseTag}`, `osh-${bloodReleaseTag}-`] }] : []),
+    ...(siteReleaseTag && siteVersion ? [
+      { args: ['--version', siteReleaseTag, '--dry-run'], expects: ['repo: oneshell-sh/osh', `version: ${siteReleaseTag}`, `osh-${siteReleaseTag}-`] },
+      { args: ['--version', siteVersion, '--dry-run'], expects: ['repo: oneshell-sh/osh', `version: ${siteReleaseTag}`, `osh-${siteReleaseTag}-`] },
+    ] : []),
     { args: ['--uninstall', '--dry-run'], expects: ['mode: uninstall (dry-run)'] },
   ];
 
@@ -457,38 +495,29 @@ if (fs.existsSync(notFoundPath)) {
   }
 }
 
-// 5. Cross-file consistency check between public/llms.txt and src/data/benchmarks.ts
-const llmsPath = path.join(root, 'public', 'llms.txt');
-const benchSrcPath = path.join(srcDir, 'data', 'benchmarks.ts');
-if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
-  const llms = fs.readFileSync(llmsPath, 'utf8');
-  const benchSrc = fs.readFileSync(benchSrcPath, 'utf8');
-  const p10kBlock = benchSrc.match(/plugin:\s*'Powerlevel10k'[\s\S]{0,260}/);
-  if (!p10kBlock || !p10kBlock[0].includes("oshWarm: '4.31 ms'") || !p10kBlock[0].includes("nativeMs: '3.83 ms'")) {
-    errors.push('Unexpected Powerlevel10k numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
-  }
-  const zshCallsBlock = benchSrc.match(/label:\s*'Function calls \(50k\)'[\s\S]{0,260}/);
-  if (!zshCallsBlock || !zshCallsBlock[0].includes("oshDisplay: '2.92 ms'") || !zshCallsBlock[0].includes("nativeDisplay: '356.1 ms'")) {
-    errors.push('Unexpected zsh 50k calls numbers in src/data/benchmarks.ts; update verify-site.mjs and llms.txt together');
-  }
+// 5. Verify generated dist/llms.txt matches canonical data sources
+const distLlmsPath = path.join(distDir, 'llms.txt');
+if (fs.existsSync(distLlmsPath)) {
+  const llms = fs.readFileSync(distLlmsPath, 'utf8');
   for (const snippet of [
     'Keep your dotfiles. Lose the lag.',
-    'v0.1.3',
-    'v0.1.1',
-    'cc5dc3f',
+    siteReleaseTag,
+    measuredVersion,
+    measuredCommit,
+    bloodReleaseTag,
     'SKILL.md',
     '~/.cargo/libexec/osh',
     'osh zsh vs zsh 5.9.3',
-    'Function calls (50k): 2.92 ms vs 356.1 ms (122x faster)',
-    'Arithmetic loop (200k): 2.74 ms vs 259.8 ms (95x faster)',
-    'Arithmetic loop (100k): 2.20 ms vs 93.7 ms (43x faster)',
-    'Powerlevel10k (source load): osh zsh 4.31 ms vs zsh 5.9.3 3.83 ms (1.12x slower, 0.5 ms)',
     'https://oneshell.sh/benchmarks',
     'https://oneshell.sh/benchmarks-summary.json',
-  ]) {
+    'https://oneshell.sh/blood',
+  ].filter(Boolean)) {
     if (!llms.includes(snippet)) {
-      errors.push(`public/llms.txt missing expected synced entry: "${snippet}"`);
+      errors.push(`dist/llms.txt missing expected entry from src/pages/llms.txt.ts: "${snippet}"`);
     }
+  }
+  if (llms.includes('\u2014') || llms.includes(' \u2013 ')) {
+    errors.push('dist/llms.txt contains forbidden em-dash or spaced en-dash');
   }
 }
 
@@ -534,6 +563,8 @@ for (const srcFile of srcFiles) {
     errors.push(`Forbidden eyebrow/kicker pattern in ${relFile}`);
   }
 }
+
+errors.push(...verifySeoAndBlog({ root, distDir, srcDir }));
 
 if (errors.length > 0) {
   console.error(`verify-site failed with ${errors.length} error(s):`);

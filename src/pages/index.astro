@@ -3,9 +3,18 @@ import '../styles/bloodReturn.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroInstrument from '../components/HeroInstrument.astro';
 import PillarsBand from '../components/PillarsBand.astro';
+import BlogStrip from '../components/BlogStrip.astro';
+import { organizationJsonLd, softwareAppJsonLd, websiteJsonLd } from '../data/seo';
+
+const homeStructuredData = [organizationJsonLd(), websiteJsonLd(), softwareAppJsonLd()];
 ---
 
-<BaseLayout transparentHeader={true} enableBloodReturn={true}>
+<BaseLayout
+  transparentHeader={true}
+  enableBloodReturn={true}
+  structuredData={homeStructuredData}
+>
   <HeroInstrument />
   <PillarsBand />
+  <BlogStrip />
 </BaseLayout>
