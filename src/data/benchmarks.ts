@@ -29,6 +29,24 @@ export interface PluginBenchRow {
   delta: string;
 }
 
+export const MIN_BAR_PCT = 2;
+
+export const BENCH_META = {
+  oshVersion: 'v0.1.1',
+  commit: 'cc5dc3f',
+  buildProfile: 'portable LLVM --release',
+  host: 'Linux x86-64, AMD Ryzen 7 8845HS (16 threads, powersave)',
+  hostShort: 'Ryzen 7 8845HS · Linux x86-64',
+  mode: 'Warm default JIT',
+  sampling: 'Median of 9 runs after 2 warmups',
+  verification: 'Identical stdout verified',
+  baselines: {
+    zsh: 'zsh 5.9.3',
+    bash: 'bash 5.3.20',
+    posix: 'dash 0.5.13.5-1',
+  },
+} as const;
+
 export const PLUGIN_BENCH_METHOD =
   'Official osh v0.1.1 release binary (tag v0.1.1, commit cc5dc3f, portable LLVM --release). Linux x86-64 (AMD Ryzen 7 8845HS, 16 threads, powersave governor). Warm startup in default JIT mode vs zsh 5.9.3, bash 5.3.20, and dash 0.5.13.5-1 with isolated completion cache per shell. Median of 9 runs after 2 warmups; identical output verified.';
 
@@ -185,7 +203,7 @@ export const PLUGIN_BENCH_ROWS: readonly PluginBenchRow[] = [
     oshWarm: '4.31 ms',
     nativeMs: '3.83 ms',
     nativeShell: 'zsh 5.9.3',
-    delta: '0.5 ms slower',
+    delta: '1.12x slower (0.5 ms)',
   },
 ];
 
@@ -226,8 +244,12 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
         nativeDisplay: '817.2 ms',
       },
     ],
-    reproduceCmd:
-      'add3() { (( r = $1 + $2 + $3 )); }; s=0; i=0; while (( i < 50000 )); do add3 $i 7 13; (( s += r )); (( i++ )); done; echo $s',
+    reproduceCmd: [
+      `s='add3() { (( r = $1 + $2 + $3 )); }; s=0; i=0; while (( i < 50000 )); do add3 $i 7 13; (( s += r )); (( i++ )); done; echo $s'`,
+      'test "$(osh zsh -fc "$s")" = "$(zsh -fc "$s")" && echo "stdout identical"',
+      'time osh zsh -fc "$s" >/dev/null',
+      'time zsh -fc "$s" >/dev/null',
+    ].join('\n'),
   },
   {
     id: 'bash',
@@ -265,8 +287,12 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
         nativeDisplay: '849.4 ms',
       },
     ],
-    reproduceCmd:
-      's=0; i=0; while (( i < 200000 )); do (( s += (i * 3) ^ (i >> 1) )); (( i++ )); done; echo $s',
+    reproduceCmd: [
+      `s='s=0; i=0; while (( i < 200000 )); do (( s += (i * 3) ^ (i >> 1) )); (( i++ )); done; echo $s'`,
+      'test "$(osh bash --norc --noprofile -c "$s")" = "$(bash --norc --noprofile -c "$s")" && echo "stdout identical"',
+      'time osh bash --norc --noprofile -c "$s" >/dev/null',
+      'time bash --norc --noprofile -c "$s" >/dev/null',
+    ].join('\n'),
   },
   {
     id: 'posix',
@@ -304,20 +330,29 @@ export const DIALECT_BENCH_TABS: readonly DialectBenchTab[] = [
         nativeDisplay: '368.3 ms',
       },
     ],
-    reproduceCmd:
-      's=0; i=0; while [ "$i" -lt 100000 ]; do s=$(( s + ((i * 3) ^ (i >> 1)) )); i=$(( i + 1 )); done; echo "$s"',
+    reproduceCmd: [
+      `s='s=0; i=0; while [ "$i" -lt 100000 ]; do s=$(( s + ((i * 3) ^ (i >> 1)) )); i=$(( i + 1 )); done; echo "$s"'`,
+      'test "$(osh dash -c "$s")" = "$(dash -c "$s")" && echo "stdout identical"',
+      'time osh dash -c "$s" >/dev/null',
+      'time dash -c "$s" >/dev/null',
+    ].join('\n'),
   },
 ];
 
 export const TOTAL_BENCHMARKS =
   DIALECT_BENCH_TABS.reduce((sum, tab) => sum + tab.groups.length, 0) + PLUGIN_BENCH_ROWS.length;
 
+export function barWidthPct(valueMs: number, maxMs: number): number {
+  if (maxMs <= 0) return 100;
+  return Math.min(100, Math.max(MIN_BAR_PCT, Number(((valueMs / maxMs) * 100).toFixed(2))));
+}
+
 export function formatMs(val: number): string {
   return val < 10 ? `${val.toFixed(2)} ms` : `${val.toFixed(1)} ms`;
 }
 
 export function shortSpeedup(value: string): string {
-  return value.replace(/\s+faster$/i, '');
+  return value.replace(/\s+faster$/i, '').replace(/\s*\([^)]*\)$/, '');
 }
 
 export function getComputeGroup(tabId: DialectBenchTab['id'], index: number): BenchGroup {

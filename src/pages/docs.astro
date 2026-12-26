@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CompatibilitySection from '../components/CompatibilitySection.astro';
 import { RELEASE_TARGETS, SITE } from '../data/site';
-import { BASH_PARITY, SUITE_METRICS, ZSH_MODULES, ZSH_PRECOMMAND_PARITY } from '../data/compatibility';
 
 const tocItems = [
   { id: 'install', label: 'Install' },
@@ -12,7 +12,8 @@ const tocItems = [
 ] as const;
 
 const installFlags = [
-  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.2.' },
+  { flag: '--blood', def: 'Off', detail: 'Installs the drop-in Blood edition from oneshell-sh/osh-blood (latest release including pre-releases; Linux x86-64/ARM64 and macOS Apple Silicon).' },
+  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.3.' },
   { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
   { flag: '--shims-dir <dir>', def: '<prefix>/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks (defaults to <prefix>/libexec/osh when --dest ends in /bin, otherwise ~/.local/libexec/osh).' },
   { flag: '--no-shims', def: 'Off', detail: 'Installs only the osh binary and skips symlink creation.' },
@@ -37,15 +38,6 @@ const dispatchCommands = [
   { cmd: 'osh cache [status|clear]', detail: 'Inspects or clears cached startup artifacts safely.' },
   { cmd: 'OSH_TERM_INTEGRATION=0', detail: 'Disables automatic terminal sync frames and prompt markers.' },
 ] as const;
-
-const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
-  profiling: 'Profiling',
-  system: 'System',
-  network: 'Network',
-  pattern: 'Pattern',
-  language: 'Language',
-  ui: 'Interface',
-};
 
 const agentSetupPrompt = 'Read https://oneshell.sh/setup.md and set up osh safely on this machine.';
 const releaseCmd = 'curl -fsSL https://oneshell.sh/install.sh | bash';
@@ -201,18 +193,27 @@ const multicallCmd = [
           <h3 class="type-subheading">Release targets</h3>
           <div class="data-table-wrap" tabindex="0">
             <table class="data-table">
-              <thead><tr><th scope="col">Target triple</th><th scope="col">Platform</th><th scope="col">Status</th></tr></thead>
+              <thead><tr><th scope="col">Target triple</th><th scope="col">Platform</th><th scope="col">Status</th><th scope="col">Direct archive</th></tr></thead>
               <tbody>
                 {RELEASE_TARGETS.map((row) => (
                   <tr>
-                    <td class="mono type-sm">{row.target}</td>
+                    <td class="mono type-sm nowrap-cell">{row.target}</td>
                     <td class="type-sm">{row.platform}</td>
                     <td class="type-sm muted">{row.status}</td>
+                    <td class="mono type-sm nowrap-cell">
+                      <a href={row.downloadUrl} class="text-link" target="_blank" rel="noopener noreferrer">{row.archive}</a>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p class="type-sm muted">
+            <a href={SITE.checksumsUrl} class="text-link" target="_blank" rel="noopener noreferrer">SHA256SUMS</a>
+            {' · '}
+            <a href={SITE.releasesUrl} class="text-link" target="_blank" rel="noopener noreferrer">All {SITE.releaseTag} release assets</a>.
+            Verify archives with <code>sha256sum -c SHA256SUMS</code> (or <code>shasum -a 256 -c SHA256SUMS</code> on macOS). After extracting the <code>osh</code> binary manually, run <code>osh install-shims</code> to create multicall symlinks.
+          </p>
 
           <h3 class="type-subheading">Build from source</h3>
           <p class="type-body">
@@ -274,7 +275,7 @@ const multicallCmd = [
             <pre tabindex="0"><code id="cmd-replace-chsh">{replaceChshCmd}</code></pre>
           </div>
           <p class="type-body">
-            Keep your existing terminal open, start a new login session, and run <code>echo "$SHELL"</code>, <code>"$SHELL" <span class="nowrap">--version</span></code> (Zsh shim prints <code>zsh 5.9.3 (osh 0.1.2)</code>; Bash shim prints <code>GNU bash, version 5.3.0(1)-osh</code>), and <code>osh <span class="nowrap">--version</span></code>. On Linux without <code>chsh</code>, use <code>sudo usermod -s "$(osh shims-dir)/zsh" "$USER"</code>. To roll back at any time:
+            Keep your existing terminal open, start a new login session, and run <code>echo "$SHELL"</code>, <code>"$SHELL" <span class="nowrap">--version</span></code> (Zsh shim prints <code>zsh 5.9.3 (osh 0.1.3)</code>; Bash shim prints <code>GNU bash, version 5.3.0(1)-osh</code>), and <code>osh <span class="nowrap">--version</span></code>. On Linux without <code>chsh</code>, use <code>sudo usermod -s "$(osh shims-dir)/zsh" "$USER"</code>. To roll back at any time:
           </p>
           <div class="code-panel">
             <div class="code-panel-bar">
@@ -318,63 +319,7 @@ const multicallCmd = [
           </div>
         </section>
 
-        <section id="compatibility" class="docs-section">
-          <h2 class="type-heading">Compatibility</h2>
-          <p class="type-body">
-            Compatibility is measured against upstream Zsh 5.9.3 and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux.
-          </p>
-          <div class="data-table-wrap" tabindex="0">
-            <table class="data-table">
-              <thead><tr><th scope="col">Suite</th><th scope="col">Result</th><th scope="col">Notes</th></tr></thead>
-              <tbody>
-                {SUITE_METRICS.map((metric) => (
-                  <tr>
-                    <td class="type-sm">{metric.suite}</td>
-                    <td class="mono type-sm tabular nowrap-cell">{metric.result}</td>
-                    <td class="type-sm muted">{metric.detail}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <h3 class="type-subheading">Standard Zsh modules ({ZSH_MODULES.length})</h3>
-          <p class="type-body">Precommand and builtin parity also covers <code>{ZSH_PRECOMMAND_PARITY}</code>.</p>
-          <div class="data-table-wrap" tabindex="0">
-            <table class="data-table">
-              <thead><tr><th scope="col">Module</th><th scope="col">Area</th><th scope="col">Provided behavior</th></tr></thead>
-              <tbody>
-                {ZSH_MODULES.map((mod) => (
-                  <tr>
-                    <td class="mono type-sm nowrap-cell">{mod.name}</td>
-                    <td class="type-sm muted nowrap-cell">{groupLabel[mod.group]}</td>
-                    <td class="type-sm">{mod.provides}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <h3 class="type-subheading">GNU Bash 5.3 parity items</h3>
-          <div class="data-table-wrap" tabindex="0">
-            <table class="data-table">
-              <thead><tr><th scope="col">Capability</th><th scope="col">Scope</th><th scope="col">Behavior</th></tr></thead>
-              <tbody>
-                {BASH_PARITY.map((item) => (
-                  <tr>
-                    <td class="mono type-sm">{item.capability}</td>
-                    <td class="type-sm muted nowrap-cell">{item.scope}</td>
-                    <td class="type-sm">{item.detail}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <p class="type-body">
-            For unmodified plugin and framework warm startup measurements, see <a href="/benchmarks#plugins" class="text-link">plugin benchmarks</a>.
-          </p>
-        </section>
+        <CompatibilitySection />
 
         <section id="license" class="docs-section">
           <h2 class="type-heading">License and source</h2>

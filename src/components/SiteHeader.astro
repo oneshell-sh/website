@@ -101,6 +101,12 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
           {item.label}
         </a>
       ))}
+      <a href="/blood" class="mobile-nav-link mobile-blood-link" data-mobile-link data-blood-enter>
+        <svg width="11" height="15" viewBox="354 297.48 316 450.54" fill="currentColor" aria-hidden="true">
+          <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"></path>
+        </svg>
+        <span>Blood Edition</span>
+      </a>
       <a
         href={SITE.repoUrl}
         class="mobile-nav-link"
@@ -202,6 +208,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
   }
   .mobile-nav-inner { display: flex; flex-direction: column; padding-block: 0.65rem 1.1rem; }
   .mobile-nav-link { padding: 0.72rem 0; font-size: var(--text-body); font-weight: 500; color: var(--ink-primary); border-bottom: 1px solid var(--border); }
+  .mobile-blood-link { display: inline-flex; align-items: center; gap: 0.45rem; color: #dc1f3a; font-weight: 600; }
   .mobile-nav-link:last-child { border-bottom: 0; }
 
   @media (max-width: 760px) {

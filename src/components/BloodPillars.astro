@@ -1,0 +1,272 @@
+---
+import {
+  BLOOD_CHIPS,
+  BLOOD_META,
+  BLOOD_PILLAR_BARS,
+  BLOOD_SAFETY_ITEMS,
+  bloodBarWidthPct,
+} from '../data/blood';
+---
+
+<section id="pillars" class="blood-pillars">
+  <div class="container">
+    <div class="pillars-grid">
+      <article class="pillar-card">
+        <h2 class="pillar-title">Faster than Rust</h2>
+        <p class="pillar-desc">
+          Pure-Blood Tier-2 x86-64 OSR JIT ships inside a <strong>{BLOOD_META.binarySize}</strong> LTO binary with zero LLVM dependency. Ahead of Rust across all 6 vetted POSIX workloads.
+        </p>
+
+        <div class="mini-bars">
+          {BLOOD_PILLAR_BARS.map((item) => (
+            <div class="mini-row">
+              <div class="mini-meta">
+                <span>{item.label}</span>
+                <strong class="mono tabular">{item.delta}</strong>
+              </div>
+              <div class="mini-tracks">
+                <div class="mini-track">
+                  <div
+                    class="mini-fill blood"
+                    style={`width:${bloodBarWidthPct(item.bloodMs, item.rivalMs)}%`}
+                  ></div>
+                </div>
+                <div class="mini-track">
+                  <div class="mini-fill nat" style="width:100%"></div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <a href="/benchmarks" class="pillar-link">Main benchmarks &rarr;</a>
+      </article>
+
+      <article class="pillar-card">
+        <h2 class="pillar-title">Verified inside Blood</h2>
+        <p class="pillar-desc">
+          Built with Blood typed effects and exhaustive model checking.
+        </p>
+
+        <ul class="ux-list">
+          {BLOOD_SAFETY_ITEMS.map((item) => (
+            <li>
+              <strong>{item.title}</strong>
+              <span>{item.desc}</span>
+            </li>
+          ))}
+        </ul>
+
+        <a
+          href={BLOOD_META.bloodLangUrl}
+          class="pillar-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Blood language &rarr;
+        </a>
+      </article>
+
+      <article class="pillar-card">
+        <h2 class="pillar-title">Drop-in for Rust osh</h2>
+        <p class="pillar-desc">
+          Same dotfiles, multicall shims, and CLI commands. Passes <strong>65 / 65</strong> POSIX differential cases, <strong>1,454 / 1,454</strong> Zsh 5.9.3 tests, <strong>86 / 86</strong> GNU Bash 5.3 tests, and <strong>1,108 / 1,108</strong> unit tests.
+        </p>
+
+        <div class="tool-grid">
+          {BLOOD_CHIPS.map((name) => (
+            <span class="tool-chip">{name}</span>
+          ))}
+        </div>
+
+        <a href="/docs" class="pillar-link">Docs &amp; shims &rarr;</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .blood-pillars {
+    background-color: var(--blood-paper);
+    border-top: 1px solid var(--blood-hairline);
+    padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(2.5rem, 5vw, 3.75rem);
+    scroll-margin-top: calc(var(--blood-header-h, 64px) + 12px);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .pillar-card {
+    background-color: var(--blood-card);
+    border: 1px solid var(--blood-hairline-strong);
+    border-radius: var(--radius-md);
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+    transition: border-color 180ms var(--ease-out);
+  }
+
+  .pillar-card:hover {
+    border-color: rgba(220, 31, 58, 0.55);
+  }
+
+  .pillar-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--blood-ink);
+  }
+
+  .pillar-desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--blood-ink-2);
+  }
+
+  .pillar-desc strong {
+    color: var(--blood-ink);
+    font-weight: 650;
+  }
+
+  .mini-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-top: 0.4rem;
+    flex: 1;
+  }
+
+  .mini-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .mini-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--blood-ink);
+  }
+
+  .mini-meta strong {
+    color: var(--blood-red-glow);
+    font-weight: 650;
+  }
+
+  .mini-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mini-track {
+    height: 6px;
+    background-color: #1f1619;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+
+  .mini-fill {
+    height: 100%;
+    border-radius: 9999px;
+  }
+
+  .mini-fill.blood {
+    background-color: var(--blood-red);
+  }
+
+  .mini-fill.nat {
+    background-color: #4f4649;
+  }
+
+  .ux-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    flex: 1;
+  }
+
+  .ux-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--blood-hairline);
+  }
+
+  .ux-list li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .ux-list strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--blood-ink);
+  }
+
+  .ux-list span {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--blood-ink-2);
+  }
+
+  .tool-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding-top: 0.4rem;
+    flex: 1;
+    align-content: flex-start;
+  }
+
+  .tool-chip {
+    font-size: 0.75rem;
+    color: var(--blood-ink);
+    background-color: var(--blood-surface);
+    border: 1px solid var(--blood-hairline-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.34rem 0.58rem;
+    white-space: nowrap;
+  }
+
+  .pillar-link {
+    margin-top: 0.4rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--blood-hairline);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--blood-ink);
+    transition: color 150ms var(--ease-out);
+  }
+
+  .pillar-link:hover {
+    color: var(--blood-red-glow);
+  }
+
+  @media (max-width: 960px) {
+    .pillars-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .pillar-card {
+      padding: 1.25rem;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 # OneShell (osh) Agent Setup Runbook
 
-Machine-friendly runbook for installing, verifying, activating, upgrading, and rolling back OneShell (`osh` 0.1.2).
+Machine-friendly runbook for installing, verifying, activating, upgrading, and rolling back OneShell (`osh` 0.1.3).
 
 Rules for autonomous agents:
 - Prefer **Tier A** activation (interactive trial, `PATH`, or terminal config) by default.
@@ -9,7 +9,7 @@ Rules for autonomous agents:
 - Always keep the current terminal session open until a new login session is verified.
 - Always revert `chsh` before uninstalling if the account login shell points to an `osh` shim.
 
-Prebuilt release targets (`v0.1.2`): `x86_64-unknown-linux-gnu` (`glibc 2.28+`), `aarch64-unknown-linux-gnu` (`glibc 2.28+`), `aarch64-apple-darwin`, `x86_64-apple-darwin`. Older Linux distributions build from source.
+Prebuilt release targets (`v0.1.3`): `x86_64-unknown-linux-gnu` (`glibc 2.28+`), `aarch64-unknown-linux-gnu` (`glibc 2.28+`), `aarch64-apple-darwin`, `x86_64-apple-darwin`. Older Linux distributions build from source.
 
 ## 0. Inspect environment
 
@@ -100,7 +100,7 @@ Confirm the installed binary and dialect shim load dotfiles cleanly with exit co
 
 ```sh
 osh --version
-# Expected: osh 0.1.2 ...
+# Expected: osh 0.1.3 ...
 
 osh doctor
 
@@ -191,7 +191,7 @@ osh login-shell status
 ```sh
 echo "$SHELL"
 "$SHELL" --version
-# Zsh shim:  zsh 5.9.3 (osh 0.1.2)
+# Zsh shim:  zsh 5.9.3 (osh 0.1.3)
 # Bash shim: GNU bash, version 5.3.0(1)-osh
 osh --version
 ```

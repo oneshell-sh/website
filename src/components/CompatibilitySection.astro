@@ -1,0 +1,143 @@
+---
+import {
+  BASH_PARITY,
+  COMPAT_EXCLUSIONS,
+  COMPAT_REPRO_CMD,
+  SUITE_METRICS,
+  ZSH_MODULES,
+  ZSH_PRECOMMAND_PARITY,
+} from '../data/compatibility';
+import { SITE } from '../data/site';
+
+const groupLabel: Record<(typeof ZSH_MODULES)[number]['group'], string> = {
+  profiling: 'Profiling',
+  system: 'System',
+  network: 'Network',
+  pattern: 'Pattern',
+  language: 'Language',
+  ui: 'Interface',
+};
+---
+
+<section id="compatibility" class="docs-section">
+  <h2 class="type-heading">Compatibility</h2>
+  <p class="type-body">
+    Compatibility is measured against upstream Zsh 5.9.3 and GNU Bash 5.3 suites plus live parity checks against <code>/usr/bin/zsh</code>. Interactive PTY checks also verify Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, and tmux. Suite counts below were recorded on <code>v0.1.1</code>; the site ships <code>{SITE.releaseTag}</code>.
+  </p>
+
+  <div class="data-table-wrap" tabindex="0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Suite</th>
+          <th scope="col">Measured</th>
+          <th scope="col">Result</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {SUITE_METRICS.map((metric) => (
+          <tr>
+            <td class="type-sm">{metric.suite}</td>
+            <td class="mono type-sm muted nowrap-cell">{metric.measuredVersion}</td>
+            <td class="mono type-sm tabular nowrap-cell">{metric.result}</td>
+            <td class="type-sm muted">{metric.detail}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="type-subheading">Exclusions and known gaps</h3>
+  <div class="data-table-wrap" tabindex="0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Status</th>
+          <th scope="col">Suite</th>
+          <th scope="col">Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {COMPAT_EXCLUSIONS.map((item) => (
+          <tr>
+            <td class="mono type-sm">{item.item}</td>
+            <td class="type-sm nowrap-cell">{item.status}</td>
+            <td class="type-sm muted nowrap-cell">{item.suite}</td>
+            <td class="type-sm muted">{item.reason}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="type-subheading">Run verification suites locally</h3>
+  <div class="code-panel">
+    <div class="code-panel-bar">
+      <span>Build and run Zsh and Bash suites</span>
+      <button
+        type="button"
+        class="copy-btn"
+        data-copy-btn
+        data-copy-target="cmd-compat-repro"
+        aria-label="Copy verification suite commands"
+      >
+        Copy
+      </button>
+    </div>
+    <pre tabindex="0"><code id="cmd-compat-repro">{COMPAT_REPRO_CMD}</code></pre>
+  </div>
+  <p class="type-sm muted">
+    On Linux, <code>check-ztst.sh</code> requires <code>zsh</code> and <code>run-bash-tests.py</code> requires <code>bwrap</code> (bubblewrap).
+  </p>
+
+  <h3 class="type-subheading">Standard Zsh modules ({ZSH_MODULES.length})</h3>
+  <p class="type-body">Precommand and builtin parity also covers <code>{ZSH_PRECOMMAND_PARITY}</code>.</p>
+  <div class="data-table-wrap" tabindex="0">
+    <table class="data-table">
+      <thead><tr><th scope="col">Module</th><th scope="col">Area</th><th scope="col">Provided behavior</th></tr></thead>
+      <tbody>
+        {ZSH_MODULES.map((mod) => (
+          <tr>
+            <td class="mono type-sm nowrap-cell">{mod.name}</td>
+            <td class="type-sm muted nowrap-cell">{groupLabel[mod.group]}</td>
+            <td class="type-sm">{mod.provides}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="type-subheading">GNU Bash 5.3 parity items</h3>
+  <div class="data-table-wrap" tabindex="0">
+    <table class="data-table">
+      <thead><tr><th scope="col">Capability</th><th scope="col">Scope</th><th scope="col">Behavior</th></tr></thead>
+      <tbody>
+        {BASH_PARITY.map((item) => (
+          <tr>
+            <td class="mono type-sm">{item.capability}</td>
+            <td class="type-sm muted nowrap-cell">{item.scope}</td>
+            <td class="type-sm">{item.detail}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="type-body">
+    For unmodified plugin and framework warm startup measurements, see <a href="/benchmarks#plugins" class="text-link">plugin benchmarks</a>.
+  </p>
+</section>
+
+<style>
+  .docs-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding-bottom: clamp(2.25rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--border);
+  }
+  .docs-section h3 { margin-top: 0.65rem; }
+  .nowrap-cell { white-space: nowrap; }
+</style>

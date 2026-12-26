@@ -24,17 +24,20 @@ const requiredDist = [
   'index.html',
   'benchmarks/index.html',
   'docs/index.html',
+  'blood/index.html',
   '404.html',
   'install.sh',
   'setup.md',
   'SKILL.md',
   'theme-init.js',
   'favicon.svg',
+  'favicon-blood.svg',
   'logo.svg',
   'logo.png',
   'apple-touch-icon.png',
   'robots.txt',
   'llms.txt',
+  'benchmarks-summary.json',
   'sitemap-index.xml',
   'og-image.png',
   '_headers',
@@ -75,6 +78,9 @@ if (fs.existsSync(headersPath)) {
   if (!headers.includes('/setup.md') || !headers.includes('/SKILL.md') || !headers.includes('text/markdown')) {
     errors.push('dist/_headers missing /setup.md or /SKILL.md text/markdown Content-Type rule');
   }
+  if (!headers.includes('/benchmarks-summary.json') || !headers.includes('application/json')) {
+    errors.push('dist/_headers missing /benchmarks-summary.json application/json Content-Type rule');
+  }
 }
 
 // 1b2. Check syntax of classic theme init script
@@ -107,6 +113,52 @@ if (fs.existsSync(skillMdPath)) {
   const skillMd = fs.readFileSync(skillMdPath, 'utf8');
   if (!skillMd.startsWith('---\n') || !skillMd.includes('name: osh') || !skillMd.includes('osh login-shell')) {
     errors.push('dist/SKILL.md missing expected frontmatter or osh login-shell guidance');
+  }
+}
+
+// 1e. Verify dist/benchmarks-summary.json
+const summaryJsonPath = path.join(distDir, 'benchmarks-summary.json');
+if (fs.existsSync(summaryJsonPath)) {
+  try {
+    const data = JSON.parse(fs.readFileSync(summaryJsonPath, 'utf8'));
+    if (data.schema !== 'oneshell-benchmarks-summary-v1') {
+      errors.push(`dist/benchmarks-summary.json unexpected schema: ${data.schema}`);
+    }
+    if (data.kind !== 'summary_medians_only') {
+      errors.push(`dist/benchmarks-summary.json unexpected kind: ${data.kind}`);
+    }
+    if (data.siteRelease !== 'v0.1.3' || data.measuredRelease !== 'v0.1.1') {
+      errors.push(`dist/benchmarks-summary.json unexpected versions: site=${data.siteRelease} measured=${data.measuredRelease}`);
+    }
+    if (!Array.isArray(data.compute) || data.compute.length !== 3) {
+      errors.push('dist/benchmarks-summary.json expected 3 compute dialect tabs');
+    }
+    if (!Array.isArray(data.plugins) || data.plugins.length !== 14) {
+      errors.push('dist/benchmarks-summary.json expected 14 plugin benchmark rows');
+    }
+    if (!Array.isArray(data.compatibility) || data.compatibility.length !== 4) {
+      errors.push('dist/benchmarks-summary.json expected 4 compatibility suite metrics');
+    }
+  } catch (err) {
+    errors.push(`dist/benchmarks-summary.json failed JSON parse: ${err.message}`);
+  }
+}
+
+// 1f. Verify dist/docs/index.html direct release archive & checksum links
+const docsHtmlPath = path.join(distDir, 'docs', 'index.html');
+if (fs.existsSync(docsHtmlPath)) {
+  const docsHtml = fs.readFileSync(docsHtmlPath, 'utf8');
+  const expectedReleaseUrls = [
+    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-x86_64-unknown-linux-gnu.tar.gz',
+    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-aarch64-unknown-linux-gnu.tar.gz',
+    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-aarch64-apple-darwin.tar.gz',
+    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/osh-v0.1.3-x86_64-apple-darwin.tar.gz',
+    'https://github.com/oneshell-sh/osh/releases/download/v0.1.3/SHA256SUMS',
+  ];
+  for (const url of expectedReleaseUrls) {
+    if (!docsHtml.includes(url)) {
+      errors.push(`dist/docs/index.html missing direct release URL: ${url}`);
+    }
   }
 }
 
@@ -146,8 +198,10 @@ if (fs.existsSync(installScript)) {
 
   const dryCases = [
     { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
-    { args: ['--version', 'v0.1.2', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.2', 'osh-v0.1.2-'] },
-    { args: ['--version', '0.1.2', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.2', 'osh-v0.1.2-'] },
+    { args: ['--blood', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: latest', 'resolved at install time'] },
+    { args: ['--blood', '--version', 'v0.1.0-alpha.1', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: v0.1.0-alpha.1', 'osh-v0.1.0-alpha.1-'] },
+    { args: ['--version', 'v0.1.3', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.3', 'osh-v0.1.3-'] },
+    { args: ['--version', '0.1.3', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.3', 'osh-v0.1.3-'] },
     { args: ['--uninstall', '--dry-run'], expects: ['mode: uninstall (dry-run)'] },
   ];
 
@@ -354,11 +408,19 @@ for (const htmlFile of htmlFiles) {
 const sitemapPath = path.join(distDir, 'sitemap-0.xml');
 if (fs.existsSync(sitemapPath)) {
   const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
-  if (sitemapXml.includes('/docs/</loc>') || sitemapXml.includes('/benchmarks/</loc>')) {
+  if (
+    sitemapXml.includes('/docs/</loc>') ||
+    sitemapXml.includes('/benchmarks/</loc>') ||
+    sitemapXml.includes('/blood/</loc>')
+  ) {
     errors.push('dist/sitemap-0.xml contains trailing-slash URLs that conflict with canonical URLs');
   }
-  if (!sitemapXml.includes('https://oneshell.sh/docs</loc>') || !sitemapXml.includes('https://oneshell.sh/benchmarks</loc>')) {
-    errors.push('dist/sitemap-0.xml missing expected non-trailing-slash URLs (/docs, /benchmarks)');
+  if (
+    !sitemapXml.includes('https://oneshell.sh/docs</loc>') ||
+    !sitemapXml.includes('https://oneshell.sh/benchmarks</loc>') ||
+    !sitemapXml.includes('https://oneshell.sh/blood</loc>')
+  ) {
+    errors.push('dist/sitemap-0.xml missing expected non-trailing-slash URLs (/docs, /benchmarks, /blood)');
   }
 }
 
@@ -387,7 +449,7 @@ if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
   }
   for (const snippet of [
     'Keep your dotfiles. Lose the lag.',
-    'v0.1.2',
+    'v0.1.3',
     'v0.1.1',
     'cc5dc3f',
     'SKILL.md',
@@ -396,8 +458,9 @@ if (fs.existsSync(llmsPath) && fs.existsSync(benchSrcPath)) {
     'Function calls (50k): 2.92 ms vs 356.1 ms (122x faster)',
     'Arithmetic loop (200k): 2.74 ms vs 259.8 ms (95x faster)',
     'Arithmetic loop (100k): 2.20 ms vs 93.7 ms (43x faster)',
-    'Powerlevel10k (source load): osh zsh 4.31 ms vs zsh 5.9.3 3.83 ms (0.5 ms slower)',
+    'Powerlevel10k (source load): osh zsh 4.31 ms vs zsh 5.9.3 3.83 ms (1.12x slower, 0.5 ms)',
     'https://oneshell.sh/benchmarks',
+    'https://oneshell.sh/benchmarks-summary.json',
   ]) {
     if (!llms.includes(snippet)) {
       errors.push(`public/llms.txt missing expected synced entry: "${snippet}"`);

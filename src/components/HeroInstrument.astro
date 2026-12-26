@@ -1,11 +1,17 @@
 ---
-import { formatMs } from '../data/benchmarks';
+import {
+  BENCH_META,
+  MIN_BAR_PCT,
+  TOTAL_BENCHMARKS,
+  barWidthPct,
+  formatMs,
+} from '../data/benchmarks';
 import { INSTALL_METHODS, SHELL_DATA, SHELL_ORDER } from '../data/instrument';
 
 const initialShell = SHELL_DATA.zsh;
 const initialScene = initialShell.scenes[0];
 const initialInstall = INSTALL_METHODS[0];
-const initRightPct = Math.max(2.5, (initialScene.rightMs / initialScene.leftMs) * 100).toFixed(2);
+const initRightPct = barWidthPct(initialScene.rightMs, initialScene.leftMs).toFixed(2);
 const serializedData = JSON.stringify(SHELL_DATA);
 ---
 
@@ -121,6 +127,15 @@ const serializedData = JSON.stringify(SHELL_DATA);
               <span class="metric-sub mono">faster</span>
               <span class="sr-only" data-ratio-sr>than {initialScene.leftName}</span>
             </div>
+          </div>
+
+          <div class="deck-foot">
+            <span class="deck-meta mono">
+              Measured on osh {BENCH_META.oshVersion} ({BENCH_META.hostShort}, median of 9 runs) · <span data-replay-note>Replay slowed 4x</span> · bars &lt;{MIN_BAR_PCT}% clamped
+            </span>
+            <a href="/benchmarks#method" class="deck-method-link mono">
+              Method &amp; all {TOTAL_BENCHMARKS} benchmarks &rarr;
+            </a>
           </div>
         </div>
       </div>
@@ -307,6 +322,19 @@ const serializedData = JSON.stringify(SHELL_DATA);
     letter-spacing: -0.05em; line-height: 0.94; color: #FAFAFA;
   }
   .metric-sub { font-size: 0.78rem; font-weight: 550; color: var(--stage-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .deck-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.45rem 1rem; padding: 0.62rem 1.25rem;
+    background-color: var(--stage-bg); border-top: 1px solid var(--stage-border);
+    font-size: 0.75rem; line-height: 1.45; color: var(--stage-muted);
+  }
+  .deck-meta { min-width: 0; }
+  .deck-method-link {
+    color: var(--accent-soft); font-weight: 600; white-space: nowrap; flex-shrink: 0;
+    transition: color var(--t-fast) var(--ease-out);
+  }
+  .deck-method-link:hover { color: #FFFFFF; }
 
   @media (max-width: 760px) {
     .stage-main { grid-template-columns: 1fr; }

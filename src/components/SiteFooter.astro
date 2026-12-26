@@ -13,6 +13,7 @@ import { SITE } from '../data/site';
     <nav class="footer-links" aria-label="Footer">
       <a href="/benchmarks">Benchmarks</a>
       <a href="/docs">Docs</a>
+      <a href="/blood" class="footer-blood-link">Blood Edition</a>
       <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="/install.sh">install.sh</a>
     </nav>
@@ -66,6 +67,7 @@ import { SITE } from '../data/site';
   .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
   .footer-links a { color: var(--ink-muted); transition: color var(--t-fast) var(--ease-out); }
   .footer-links a:hover { color: var(--ink-primary); }
+  .footer-links a.footer-blood-link:hover { color: #dc1f3a; }
   .footer-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; }
   .theme-switch {
     display: inline-flex; align-items: center; gap: 2px;

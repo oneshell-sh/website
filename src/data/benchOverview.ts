@@ -1,6 +1,7 @@
 import {
   DIALECT_BENCH_TABS,
   PLUGIN_BENCH_ROWS,
+  barWidthPct,
   getComputeGroup,
   getPluginRow,
   shortSpeedup,
@@ -11,7 +12,9 @@ import {
 export interface BenchMiniBar {
   label: string;
   oshPct: number;
+  nativePct: number;
   speedLabel: string;
+  isSlower?: boolean;
 }
 
 export interface BenchSummaryCard {
@@ -28,24 +31,25 @@ export interface BenchSummaryCard {
   bars: readonly BenchMiniBar[];
 }
 
-function pctFromMs(oshMs: number, nativeMs: number): number {
-  if (nativeMs <= 0) return 100;
-  return Number(((oshMs / nativeMs) * 100).toFixed(2));
-}
-
 function barFromGroup(label: string, group: BenchGroup): BenchMiniBar {
+  const maxMs = Math.max(group.oshMs, group.nativeMs);
   return {
     label,
-    oshPct: pctFromMs(group.oshMs, group.nativeMs),
+    oshPct: barWidthPct(group.oshMs, maxMs),
+    nativePct: barWidthPct(group.nativeMs, maxMs),
     speedLabel: shortSpeedup(group.speedup),
+    isSlower: group.oshMs > group.nativeMs,
   };
 }
 
 function barFromPlugin(label: string, row: PluginBenchRow): BenchMiniBar {
+  const maxMs = Math.max(row.oshMs, row.nativeMsNum);
   return {
     label,
-    oshPct: pctFromMs(row.oshMs, row.nativeMsNum),
+    oshPct: barWidthPct(row.oshMs, maxMs),
+    nativePct: barWidthPct(row.nativeMsNum, maxMs),
     speedLabel: shortSpeedup(row.delta),
+    isSlower: row.oshMs > row.nativeMsNum,
   };
 }
 
@@ -63,7 +67,7 @@ const zshSyntaxLive = getPluginRow('zsh-syntax-highlighting', '100 live highligh
 const zshAutoLive = getPluginRow('zsh-autosuggestions', '200 live lookups');
 const zshSyntaxLoad = getPluginRow('zsh-syntax-highlighting', 'Source load');
 const fastSyntaxLoad = getPluginRow('fast-syntax-highlighting', 'Source load');
-const rupaZLoad = getPluginRow('rupa/z', 'z.sh source load');
+const p10kLoad = getPluginRow('Powerlevel10k', 'Source load');
 
 const ombDefault = getPluginRow('Oh My Bash (default)', 'font theme');
 const compinitC = getPluginRow('compinit -C', 'Warm dump');
@@ -107,7 +111,7 @@ export const BENCH_SUMMARY_CARDS: readonly BenchSummaryCard[] = [
       barFromPlugin('autosuggest (live)', zshAutoLive),
       barFromPlugin('syntax-hl (load)', zshSyntaxLoad),
       barFromPlugin('fast-syntax-hl', fastSyntaxLoad),
-      barFromPlugin('rupa/z', rupaZLoad),
+      barFromPlugin('Powerlevel10k', p10kLoad),
     ],
   },
   {

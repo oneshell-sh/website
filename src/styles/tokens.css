@@ -32,8 +32,8 @@
   --accent-underline: rgba(37, 99, 235, 0.35);
 
   /* Chart native bars */
-  --bar-native: #D4D4D8;
-  --bar-pair-native: #A1A1AA;
+  --bar-native: #B4B4BC;
+  --bar-pair-native: #94949E;
   --brand-tile-border: transparent;
 
   /* Obsidian terminal stage surfaces */

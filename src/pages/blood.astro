@@ -1,0 +1,15 @@
+---
+import BloodLayout from '../layouts/BloodLayout.astro';
+import BloodHero from '../components/BloodHero.astro';
+import BloodPillars from '../components/BloodPillars.astro';
+---
+
+<BloodLayout>
+  <BloodHero />
+  <BloodPillars />
+</BloodLayout>
+
+<script>
+  import { initBloodPage } from '../scripts/blood';
+  initBloodPage();
+</script>

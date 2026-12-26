@@ -1,15 +1,51 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PluginRatioPlot from '../components/PluginRatioPlot.astro';
 import { BENCH_SUMMARY_CARDS } from '../data/benchOverview';
 import {
+  BENCH_META,
   DIALECT_BENCH_TABS,
+  MIN_BAR_PCT,
   PLUGIN_BENCH_METHOD,
   PLUGIN_BENCH_ROWS,
+  barWidthPct,
 } from '../data/benchmarks';
+import { SITE } from '../data/site';
 
 const shellGroup = (shell: string) => (shell.toLowerCase().startsWith('bash') ? 'bash' : 'zsh');
 const zshCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 'zsh').length;
 const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 'bash').length;
+const MAX_OVERVIEW_BAR_W = 114;
+
+const proofItems = [
+  {
+    label: 'Measured build',
+    value: `osh ${BENCH_META.oshVersion} (${BENCH_META.commit})`,
+    sub: `Site ships ${SITE.releaseTag}`,
+  },
+  {
+    label: 'Host',
+    value: 'Ryzen 7 8845HS',
+    sub: 'Linux x86-64, 16 threads, powersave',
+  },
+  {
+    label: 'Sampling',
+    value: 'Median of 9 runs',
+    sub: 'After 2 warmups, warm JIT mode',
+  },
+  {
+    label: 'Verification',
+    value: 'Identical stdout',
+    sub: `Bars below ${MIN_BAR_PCT}% clamped`,
+  },
+] as const;
+
+const subnavItems = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'compute', label: 'Compute' },
+  { id: 'plugins', label: 'Plugins' },
+  { id: 'method', label: 'Methodology' },
+] as const;
 ---
 
 <BaseLayout
@@ -17,7 +53,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   description="Warm default-mode benchmarks comparing osh against unmodified zsh 5.9.3, bash 5.3, and dash across compute loops, plugins, frameworks, and completions."
   canonicalPath="/benchmarks"
 >
-  <section class="bench-hero paper-grid">
+  <section id="overview" class="bench-hero paper-grid">
     <div class="container">
       <div class="hero-lead">
         <h1 class="bench-title">Benchmarks</h1>
@@ -26,6 +62,16 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
           <a href="#method" class="method-link">How we measure &darr;</a>
         </p>
       </div>
+
+      <dl class="proof-strip">
+        {proofItems.map((item) => (
+          <div class="proof-card">
+            <dt class="proof-label mono">{item.label}</dt>
+            <dd class="proof-val">{item.value}</dd>
+            <dd class="proof-sub">{item.sub}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div class="overview-grid">
         {BENCH_SUMMARY_CARDS.map((card) => {
@@ -59,26 +105,28 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
               >
                 {card.bars.map((bar, idx) => {
                   const rowY = 17 + idx * 24;
-                  const oshW = Math.max(3, (bar.oshPct / 100) * 150);
+                  const oshW = (bar.oshPct / 100) * MAX_OVERVIEW_BAR_W;
+                  const natW = (bar.nativePct / 100) * MAX_OVERVIEW_BAR_W;
+                  const tone = bar.isSlower ? 'var(--ink-muted)' : 'var(--accent)';
                   return (
                     <g>
                       <text
                         x="0"
                         y={rowY + 3}
-                        font-size="12"
+                        font-size="11.5"
                         fill="var(--ink-muted)"
                         font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"
                       >
                         {bar.label}
                       </text>
-                      <rect x="142" y={rowY - 6} width={oshW.toFixed(1)} height="5" rx="1" fill="var(--accent)" />
-                      <rect x="142" y={rowY + 1} width="150" height="5" rx="1" fill="var(--bar-native)" />
+                      <rect x="126" y={rowY - 6} width={oshW.toFixed(1)} height="5" rx="1" fill={tone} />
+                      <rect x="126" y={rowY + 1} width={natW.toFixed(1)} height="5" rx="1" fill="var(--bar-native)" />
                       <text
                         x="340"
                         y={rowY + 3}
-                        font-size="12"
+                        font-size="11.5"
                         font-weight="600"
-                        fill="var(--accent)"
+                        fill={tone}
                         text-anchor="end"
                         font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"
                       >
@@ -100,12 +148,37 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
     </div>
   </section>
 
+  <nav class="bench-subnav" aria-label="Benchmark sections">
+    <div class="container subnav-row">
+      <div class="subnav-links">
+        {subnavItems.map((item, idx) => (
+          <a
+            href={`#${item.id}`}
+            class:list={['subnav-link', { 'is-active': idx === 0 }]}
+            data-bench-nav={item.id}
+            aria-current={idx === 0 ? 'location' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+      <a
+        href="/benchmarks-summary.json"
+        download="oneshell-benchmarks-summary.json"
+        class="json-dl mono"
+      >
+        Summary JSON &darr;
+      </a>
+    </div>
+  </nav>
+
   <section id="compute" class="band-paper">
     <div class="container">
       <div class="band-head">
         <div>
           <h2 class="type-heading">Compute and subshells</h2>
           <p class="band-sub">Three dialects compared directly against their own native shell on identical workloads.</p>
+          <p class="band-note">Each copyable check verifies identical stdout and times a single run; published medians use 2 warmups and 9 runs.</p>
         </div>
       </div>
 
@@ -119,7 +192,9 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 
             <div class="compute-rows">
               {tab.groups.map((group) => {
-                const pct = Math.max(1.8, (group.oshMs / group.nativeMs) * 100).toFixed(2);
+                const maxMs = Math.max(group.oshMs, group.nativeMs);
+                const pct = barWidthPct(group.oshMs, maxMs).toFixed(2);
+                const natPct = barWidthPct(group.nativeMs, maxMs).toFixed(2);
                 return (
                   <div class="compute-row">
                     <div class="compute-row-top">
@@ -134,7 +209,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
                       </div>
                       <div class="pair-line">
                         <span class="pair-shell mono">{group.nativeLabel}</span>
-                        <div class="pair-track"><div class="pair-fill nat" style="width:100%"></div></div>
+                        <div class="pair-track"><div class="pair-fill nat" style={`width:${natPct}%`}></div></div>
                         <span class="pair-val mono tabular">{group.nativeDisplay}</span>
                       </div>
                     </div>
@@ -145,18 +220,18 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 
             <div class="repro-box">
               <div class="repro-head">
-                <span class="repro-label mono">workload · {tab.groups[0].label}</span>
+                <span class="repro-label mono">Paired self-check · {tab.groups[0].label}</span>
                 <button
                   type="button"
                   class="repro-copy"
                   data-repro-copy
                   data-copy-target={`repro-${tab.id}`}
-                  aria-label={`Copy ${tab.tabLabel} ${tab.groups[0].label} workload`}
+                  aria-label={`Copy ${tab.tabLabel} ${tab.groups[0].label} paired check`}
                 >
                   Copy
                 </button>
               </div>
-              <code id={`repro-${tab.id}`} class="repro-cmd mono">{tab.reproduceCmd}</code>
+              <pre id={`repro-${tab.id}`} class="repro-cmd mono" tabindex="0"><code>{tab.reproduceCmd}</code></pre>
             </div>
           </article>
         ))}
@@ -185,6 +260,8 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
         </div>
       </div>
 
+      <PluginRatioPlot rows={PLUGIN_BENCH_ROWS} />
+
       <div class="ledger-card">
         <table class="ledger-table">
           <caption class="sr-only">Plugin, framework, and completion warm startup benchmarks</caption>
@@ -200,12 +277,10 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 
           <tbody data-plugin-rows>
             {PLUGIN_BENCH_ROWS.map((row) => {
-              const oshVal = row.oshMs;
-              const natVal = row.nativeMsNum;
-              const maxVal = Math.max(oshVal, natVal);
-              const oshPct = maxVal > 0 ? Math.max(2, (oshVal / maxVal) * 100).toFixed(2) : '100';
-              const natPct = maxVal > 0 ? Math.max(2, (natVal / maxVal) * 100).toFixed(2) : '100';
-              const isSlower = row.delta.includes('slower');
+              const maxVal = Math.max(row.oshMs, row.nativeMsNum);
+              const oshPct = barWidthPct(row.oshMs, maxVal).toFixed(2);
+              const natPct = barWidthPct(row.nativeMsNum, maxVal).toFixed(2);
+              const isSlower = row.oshMs > row.nativeMsNum;
               const group = shellGroup(row.nativeShell);
               return (
                 <tr class="plugin-row" data-shell-group={group}>
@@ -214,7 +289,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
                     <span>{row.workload}</span>
                   </td>
                   <td class="plugin-bars" aria-hidden="true">
-                    <div class="plugin-track"><div class="pair-fill osh" style={`width:${oshPct}%`}></div></div>
+                    <div class="plugin-track"><div class:list={['pair-fill', isSlower ? 'slower' : 'osh']} style={`width:${oshPct}%`}></div></div>
                     <div class="plugin-track"><div class="pair-fill nat" style={`width:${natPct}%`}></div></div>
                   </td>
                   <td class="plugin-val osh mono tabular" data-label="osh">{row.oshWarm}</td>
@@ -237,9 +312,12 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
       <div class="method-card">
         <div>
           <h2 class="method-title">How we measure</h2>
-          <p class="method-text">{PLUGIN_BENCH_METHOD}</p>
+          <p class="method-text">
+            {PLUGIN_BENCH_METHOD} Summary JSON contains aggregated medians only (not per-iteration raw sample logs); horizontal bars below {MIN_BAR_PCT}% are clamped for visibility.
+          </p>
         </div>
         <div class="method-actions">
+          <a href="/benchmarks-summary.json" download="oneshell-benchmarks-summary.json" class="text-link">Download summary JSON</a>
           <a href="/docs" class="text-link">Documentation</a>
           <a href="/#install" class="btn-primary">Install osh</a>
         </div>
@@ -249,34 +327,52 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 </BaseLayout>
 
 <style>
+  #overview, #compute, #plugins, #method { scroll-margin-top: calc(var(--header-h) + 56px); }
   .bench-hero { padding: clamp(2rem, 4.5vw, 3.25rem) 0 clamp(2.5rem, 5vw, 3.5rem); border-bottom: 1px solid var(--border); }
-  .hero-lead { max-width: 66ch; margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem); }
+  .hero-lead { max-width: 66ch; margin-bottom: 1.45rem; }
   .bench-title { margin: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; color: var(--ink-primary); }
   .bench-sub { margin: 0.75rem 0 0; font-size: var(--text-body); line-height: 1.6; color: var(--ink-muted); }
   .bench-sub code { white-space: nowrap; }
   .method-link { display: inline-block; margin-left: 0.4rem; color: var(--accent); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent-underline); text-underline-offset: 3px; }
   .method-link:hover { color: var(--accent-hover); text-decoration-color: var(--accent-hover); }
 
+  .proof-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 1.4rem; }
+  .proof-card { background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 0.9rem; }
+  .proof-label { font-size: 0.7rem; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  .proof-val { margin: 0.25rem 0 0; font-size: 0.92rem; font-weight: 650; color: var(--ink-primary); line-height: 1.25; }
+  .proof-sub { margin: 0.14rem 0 0; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.35; }
+
+  .bench-subnav {
+    position: sticky; top: var(--header-h); z-index: 40;
+    background-color: var(--header-bg-scrolled);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .subnav-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 46px; }
+  .subnav-links { display: flex; align-items: center; gap: 1.25rem; overflow-x: auto; scrollbar-width: none; }
+  .subnav-links::-webkit-scrollbar { display: none; }
+  .subnav-link {
+    display: inline-flex; align-items: center; min-height: 46px; font-size: var(--text-sm);
+    font-weight: 500; color: var(--ink-muted); white-space: nowrap; border-bottom: 2px solid transparent;
+    transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+  }
+  .subnav-link:hover { color: var(--ink-primary); }
+  .subnav-link.is-active { color: var(--ink-primary); font-weight: 600; border-bottom-color: var(--accent); }
+  .json-dl {
+    font-size: 0.75rem; font-weight: 600; color: var(--ink-primary); white-space: nowrap; flex-shrink: 0;
+    background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 0.28rem 0.62rem; transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .json-dl:hover { border-color: var(--accent); color: var(--accent); }
+
   .overview-grid, .compute-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
   .summary-card, .compute-card {
-    background-color: var(--bg-paper);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--card-shadow);
-    padding: 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    min-width: 0;
+    background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-md);
+    box-shadow: var(--card-shadow); padding: 1.2rem; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0;
   }
   .compute-card { background-color: var(--bg-canvas); padding: 1.15rem; gap: 1rem; }
 
-  .card-top, .compute-head, .compute-row-top, .card-foot {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.65rem;
-  }
+  .card-top, .compute-head, .compute-row-top, .card-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 0.65rem; }
   .card-title, .compute-title, .method-title { margin: 0; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-primary); }
   .card-tag { font-size: 0.75rem; color: var(--ink-muted); white-space: nowrap; }
 
@@ -302,6 +398,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .band-grid { padding-block: clamp(2.75rem, 5.5vw, 4rem); border-bottom: 1px solid var(--border); }
   .band-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.5rem; margin-bottom: 1.75rem; }
   .band-sub { margin: 0.45rem 0 0; font-size: var(--text-body); color: var(--ink-muted); max-width: 56ch; }
+  .band-note { margin: 0.35rem 0 0; font-size: var(--text-sm); color: var(--ink-muted); max-width: 68ch; }
 
   .compute-head { padding-bottom: 0.7rem; border-bottom: 1px solid var(--border-strong); }
   .compute-rows { display: flex; flex-direction: column; gap: 0.9rem; flex: 1; }
@@ -316,6 +413,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .pair-track, .plugin-track { height: 7px; background-color: var(--bg-surface); overflow: hidden; border-radius: 1px; }
   .pair-fill { height: 100%; border-radius: 1px; }
   .pair-fill.osh { background-color: var(--accent); }
+  .pair-fill.slower { background-color: var(--ink-muted); }
   .pair-fill.nat { background-color: var(--bar-pair-native); }
 
   .repro-box {
@@ -333,13 +431,17 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   }
   .repro-copy:hover { border-color: var(--border-strong); background-color: var(--bg-paper); }
   .repro-copy[data-copied='true'] { border-color: var(--accent); color: var(--accent); }
-  .repro-cmd { font-size: 0.75rem; color: var(--ink-primary); background: transparent; border: 0; padding: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+  .repro-cmd {
+    font-size: 0.72rem; color: var(--ink-primary); background: transparent; border: 0;
+    padding: 0; margin: 0; line-height: 1.5; white-space: pre; overflow-x: auto; scrollbar-width: thin;
+  }
+  .repro-cmd code { font: inherit; background: transparent; border: 0; padding: 0; }
 
   .ledger-card { background-color: var(--bg-paper); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--card-shadow); overflow: hidden; }
   .ledger-table { width: 100%; border-collapse: collapse; }
   .ledger-head, .plugin-row {
     display: grid;
-    grid-template-columns: minmax(220px, 1.8fr) minmax(130px, 1.15fr) 5.8rem 7.6rem 7.2rem;
+    grid-template-columns: minmax(220px, 1.8fr) minmax(130px, 1.15fr) 5.8rem 7.6rem 9.2rem;
     align-items: center;
     gap: 1rem;
     padding: 0.8rem 1.15rem;
@@ -355,7 +457,7 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
   .plugin-meta span { display: block; font-size: var(--text-sm); color: var(--ink-muted); margin-top: 0.1rem; }
   .plugin-val { font-size: var(--text-sm); color: var(--ink-muted); }
   .plugin-val.native small { display: block; font-size: 0.72rem; color: var(--ink-muted); }
-  .plugin-delta { font-size: var(--text-sm); font-weight: 700; color: var(--accent); }
+  .plugin-delta { font-size: var(--text-sm); font-weight: 700; color: var(--accent); white-space: nowrap; }
   .plugin-delta.is-slower { color: var(--ink-muted); font-weight: 600; }
 
   .band-method { background-color: var(--bg-paper); padding-block: clamp(2.25rem, 4.5vw, 3.25rem); }
@@ -365,9 +467,10 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem;
   }
   .method-text { margin: 0.35rem 0 0; font-size: var(--text-sm); line-height: 1.6; color: var(--ink-muted); max-width: 68ch; }
-  .method-actions { display: flex; align-items: center; gap: 1.25rem; flex-shrink: 0; }
+  .method-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.15rem; min-width: 0; }
 
   @media (max-width: 960px) {
+    .proof-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .overview-grid, .compute-grid { grid-template-columns: 1fr; }
   }
 
@@ -379,6 +482,11 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
     .plugin-val::before { content: attr(data-label) ' '; color: var(--ink-muted); font-weight: 400; font-size: 0.72rem; }
     .plugin-val.native small { display: block; margin-top: 0.1rem; }
   }
+
+  @media (max-width: 560px) {
+    .proof-strip { grid-template-columns: 1fr; }
+    .subnav-links { gap: 0.9rem; }
+  }
 </style>
 
 <script>
@@ -386,18 +494,22 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
 
   const filterBar = document.querySelector<HTMLElement>('[data-plugin-filter]');
   const rowContainer = document.querySelector<HTMLElement>('[data-plugin-rows]');
+  const plotContainer = document.querySelector<HTMLElement>('[data-plugin-plot]');
 
-  if (filterBar && rowContainer) {
+  if (filterBar && (rowContainer || plotContainer)) {
     const buttons = filterBar.querySelectorAll<HTMLButtonElement>('[data-filter]');
-    const rows = rowContainer.querySelectorAll<HTMLElement>('[data-shell-group]');
+    const filterTargets = [
+      ...(rowContainer ? Array.from(rowContainer.querySelectorAll<HTMLElement>('[data-shell-group]')) : []),
+      ...(plotContainer ? Array.from(plotContainer.querySelectorAll<HTMLElement>('[data-shell-group]')) : []),
+    ];
 
     const applyFilter = (target: string) => {
       buttons.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.filter === target));
       });
-      rows.forEach((row) => {
-        const match = target === 'all' || row.dataset.shellGroup === target;
-        row.classList.toggle('is-hidden', !match);
+      filterTargets.forEach((item) => {
+        const match = target === 'all' || item.dataset.shellGroup === target;
+        item.classList.toggle('is-hidden', !match);
       });
     };
 
@@ -406,6 +518,51 @@ const bashCount = PLUGIN_BENCH_ROWS.filter((r) => shellGroup(r.nativeShell) === 
         if (btn.dataset.filter) applyFilter(btn.dataset.filter);
       });
     });
+  }
+
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-bench-nav]'));
+  const navSections = navLinks
+    .map((link) => (link.dataset.benchNav ? document.getElementById(link.dataset.benchNav) : null))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (navSections.length > 0) {
+    const setActive = (id: string) => {
+      for (const link of navLinks) {
+        const isCurrent = link.dataset.benchNav === id;
+        link.classList.toggle('is-active', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    const syncNav = () => {
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setActive(navSections[navSections.length - 1].id);
+        return;
+      }
+      const threshold = Math.min(240, Math.round(window.innerHeight * 0.28));
+      let activeId = navSections[0].id;
+      for (const section of navSections) {
+        if (section.getBoundingClientRect().top <= threshold) activeId = section.id;
+      }
+      setActive(activeId);
+    };
+
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          syncNav();
+          ticking = false;
+        });
+      },
+      { passive: true },
+    );
+    syncNav();
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-repro-copy]').forEach((btn) => {

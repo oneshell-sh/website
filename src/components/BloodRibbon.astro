@@ -1,0 +1,203 @@
+---
+---
+
+<div class="blood-ribbon" role="region" aria-label="OneShell Blood Edition">
+  <a href="/blood" class="blood-ribbon-link" data-blood-enter>
+    <div class="container-wide blood-ribbon-inner">
+      <div class="ribbon-lead">
+        <svg class="ribbon-drop" width="12" height="17" viewBox="354 297.48 316 450.54" fill="currentColor" aria-hidden="true">
+          <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"></path>
+        </svg>
+        <span class="ribbon-stamp mono">BLOOD</span>
+        <span class="ribbon-copy-full">Drop-in Blood replacement for Rust osh: 7.85 MiB binary, up to 1.92x faster</span>
+        <span class="ribbon-copy-short">Drop-in Blood edition: 1.92x faster</span>
+      </div>
+      <span class="ribbon-cta mono">
+        <span>Blood Edition</span>
+        <span class="ribbon-arrow" aria-hidden="true">&rarr;</span>
+      </span>
+    </div>
+  </a>
+  <span class="ribbon-sheen" aria-hidden="true"></span>
+</div>
+
+<style>
+  .blood-ribbon {
+    position: relative;
+    z-index: 110;
+    background-color: #0a0a0a;
+    background-image:
+      radial-gradient(ellipse 680px 140% at 50% 50%, rgba(220, 31, 58, 0.28), transparent 72%),
+      linear-gradient(90deg, rgba(220, 31, 58, 0.14) 0%, rgba(10, 10, 10, 0) 24%, rgba(10, 10, 10, 0) 76%, rgba(220, 31, 58, 0.14) 100%);
+    border-bottom: 1px solid rgba(220, 31, 58, 0.44);
+    overflow: hidden;
+    transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+  }
+
+  .blood-ribbon:hover {
+    border-bottom-color: #dc1f3a;
+    background-color: #10080a;
+  }
+
+  .blood-ribbon-link {
+    position: relative;
+    z-index: 2;
+    display: block;
+    color: #f4f1f2;
+    text-decoration: none;
+  }
+
+  .blood-ribbon-link:focus-visible {
+    outline: 2px solid #ff4258;
+    outline-offset: -2px;
+  }
+
+  .blood-ribbon-inner {
+    min-height: 40px;
+    padding-block: 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .ribbon-lead {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .ribbon-drop {
+    flex-shrink: 0;
+    color: #dc1f3a;
+    filter: drop-shadow(0 0 6px rgba(220, 31, 58, 0.65));
+    transition: transform 200ms var(--ease-out), color 180ms var(--ease-out);
+  }
+
+  .blood-ribbon:hover .ribbon-drop {
+    color: #ff4258;
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  .ribbon-stamp {
+    flex-shrink: 0;
+    background-color: #dc1f3a;
+    color: #0a0a0a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    padding: 0.24rem 0.45rem;
+    border-radius: 2px;
+    transition: background-color 180ms var(--ease-out);
+  }
+
+  .blood-ribbon:hover .ribbon-stamp {
+    background-color: #f23652;
+  }
+
+  .ribbon-copy-full,
+  .ribbon-copy-short {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: #e4dcdf;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ribbon-copy-short {
+    display: none;
+  }
+
+  .ribbon-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: #ff6b7c;
+    white-space: nowrap;
+    transition: color 180ms var(--ease-out);
+  }
+
+  .blood-ribbon:hover .ribbon-cta {
+    color: #ffffff;
+  }
+
+  .ribbon-arrow {
+    display: inline-block;
+    transition: transform 180ms var(--ease-out);
+  }
+
+  .blood-ribbon:hover .ribbon-arrow {
+    transform: translateX(4px);
+  }
+
+  .ribbon-sheen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 66, 88, 0.92) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: ribbon-sheen 6.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  @keyframes ribbon-sheen {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    55% {
+      transform: translateX(100%);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .ribbon-copy-full {
+      display: none;
+    }
+    .ribbon-copy-short {
+      display: inline;
+    }
+    .ribbon-cta span:first-child {
+      display: none;
+    }
+    .blood-ribbon-inner {
+      min-height: 38px;
+      gap: 0.5rem;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .ribbon-copy-short {
+      font-size: 0.78rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon-sheen {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { initBloodTransition } from '../scripts/bloodTransition';
+  initBloodTransition();
+</script>

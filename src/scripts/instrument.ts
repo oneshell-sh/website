@@ -1,4 +1,4 @@
-import { formatMs } from '../data/benchmarks';
+import { barWidthPct, formatMs } from '../data/benchmarks';
 import type { RaceScene, ShellId, ShellInstrumentData } from '../data/instrument';
 import { copyText } from './clipboard';
 
@@ -19,6 +19,7 @@ export function initHeroInstrument() {
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
     const ratioSr = root.querySelector<HTMLElement>('[data-ratio-sr]');
+    const replayNote = root.querySelector<HTMLElement>('[data-replay-note]');
 
     let activeShell: ShellId = 'zsh';
     let rafId = 0;
@@ -28,7 +29,7 @@ export function initHeroInstrument() {
       const rMs = scene.rightMs || 1;
       const lRatio = Math.min(1, elapsedMs / lMs);
       const rRatio = Math.min(1, elapsedMs / rMs);
-      const rTargetPct = Math.max(2.5, (rMs / lMs) * 100);
+      const rTargetPct = barWidthPct(rMs, lMs);
 
       if (leftFill) leftFill.style.width = `${(lRatio * 100).toFixed(2)}%`;
       if (rightFill) rightFill.style.width = `${(rRatio * rTargetPct).toFixed(2)}%`;
@@ -51,11 +52,14 @@ export function initHeroInstrument() {
 
       const targetMs = scene.leftMs || 1;
       if (reduced) {
+        if (replayNote) replayNote.textContent = 'Measured ratio';
         renderFrame(scene, targetMs);
         return;
       }
       const start = performance.now();
       const targetRealMs = Math.max(targetMs * 4, 1300);
+      const slowFactor = Math.max(1, Math.round(targetRealMs / targetMs));
+      if (replayNote) replayNote.textContent = `Replay slowed ${slowFactor}x`;
       const scale = targetMs / targetRealMs;
 
       const tick = (now: number) => {

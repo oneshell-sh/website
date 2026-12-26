@@ -3,12 +3,13 @@
 > Keep your dotfiles. Lose the lag. One drop-in binary for Zsh, Bash, POSIX sh, and dash.
 
 ## Release
-- Version: 0.1.2 (tag v0.1.2)
-- Prebuilt assets in v0.1.2: x86_64-unknown-linux-gnu (glibc 2.28+), aarch64-unknown-linux-gnu (glibc 2.28+), aarch64-apple-darwin, x86_64-apple-darwin (older Linux distros build from source)
+- Version: 0.1.3 (tag v0.1.3)
+- Prebuilt assets in v0.1.3: x86_64-unknown-linux-gnu (glibc 2.28+), aarch64-unknown-linux-gnu (glibc 2.28+), aarch64-apple-darwin, x86_64-apple-darwin (older Linux distros build from source)
 - License: MIT OR Apache-2.0
 - Binary size: ~13.1 MB (Linux x86-64)
 - Source and internals: https://github.com/oneshell-sh/osh
-- Installer: https://oneshell.sh/install.sh (supports --uninstall and --dry-run)
+- Checksums: https://github.com/oneshell-sh/osh/releases/download/v0.1.3/SHA256SUMS
+- Installer: https://oneshell.sh/install.sh (supports --blood, --uninstall, and --dry-run)
 - Agent setup runbook: https://oneshell.sh/setup.md
 - Cross-agent skill: https://oneshell.sh/SKILL.md
 - Homebrew: brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh (Homebrew 6.0+ requires brew trust; shims at $(brew --prefix)/opt/osh/libexec/osh)
@@ -42,7 +43,7 @@
   - rupa/z (source load): osh zsh 1.97 ms vs zsh 5.9.3 2.26 ms (1.15x faster)
   - Oh My Bash (200 prompt renders): osh bash 1091.6 ms vs bash 5.3.20 1214.5 ms (1.11x faster)
   - bash-completion (source load): osh bash 8.13 ms vs bash 5.3.20 8.97 ms (1.10x faster)
-  - Powerlevel10k (source load): osh zsh 4.31 ms vs zsh 5.9.3 3.83 ms (0.5 ms slower)
+  - Powerlevel10k (source load): osh zsh 4.31 ms vs zsh 5.9.3 3.83 ms (1.12x slower, 0.5 ms)
 
 ## Compatibility
 - Zsh 5.9.3 differential suite (v0.1.1): 1,454/1,454 executed pass (384 env skips across 1,838 parsed)
@@ -52,9 +53,23 @@
 - Interactive PTY verified tools: Starship, Powerlevel10k, Oh My Zsh, Oh My Bash, zoxide, direnv, fzf, fzf-tab, atuin, tmux
 - Management commands: osh login-shell [status|set|revert], osh doctor, osh cache status, osh cache clear (OSH_TERM_INTEGRATION=0 disables terminal sync frames and prompt markers)
 
+## Blood Edition
+- Pre-release: v0.1.0-alpha.1 (https://github.com/oneshell-sh/osh-blood/releases/tag/v0.1.0-alpha.1)
+- Drop-in replacement for the Rust osh binary written in Blood (v0.0.23, same multicall shims and dotfiles for Zsh, Bash, POSIX sh, and dash)
+- Source: https://github.com/oneshell-sh/osh-blood
+- Install (Script): curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood
+- Install (Homebrew): brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh-blood
+- Binary size: 7.85 MiB (LTO full, no LLVM dependency)
+- Verified unit tests: 1,108/1,108 passed
+- Compatibility: 65/65 POSIX differential, 86/86 GNU Bash 5.3, 1,454/1,454 Zsh 5.9.3 differential (60 pass, 1 skip, 4 tracked upstream)
+- Vetted POSIX JIT benchmarks (Blood v0.0.21 baseline): 1.07x to 1.92x faster than Rust osh across B1-B6 (B5 glob trim 1.18 ms vs 2.26 ms, B4 calls 0.89 ms vs 1.54 ms, B3 branch 1.52 ms vs 2.35 ms)
+- Formal verification: 8 built-in pkg/verify models (all 7 Rust TLA+ specs plus JobTableLifecycle), 23 verify.breaks mutants, 2 Spec.conform proofs
+
 ## Pages
 - https://oneshell.sh/
 - https://oneshell.sh/benchmarks
+- https://oneshell.sh/benchmarks-summary.json
+- https://oneshell.sh/blood
 - https://oneshell.sh/docs
 - https://oneshell.sh/docs#replace-shell
 - https://oneshell.sh/setup.md

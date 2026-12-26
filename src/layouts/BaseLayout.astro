@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import BloodRibbon from '../components/BloodRibbon.astro';
 import { SITE } from '../data/site';
 
 interface Props {
@@ -75,6 +76,7 @@ const jsonLd = {
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
+    <BloodRibbon />
     <SiteHeader currentPath={Astro.url.pathname} transparentAtTop={transparentHeader} />
     <main id="main-content">
       <slot />
