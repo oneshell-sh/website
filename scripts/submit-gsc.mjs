@@ -1,4 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const dryRun = process.argv.includes('--dry-run');
 const siteProperty = process.env.GSC_SITE_PROPERTY || 'sc-domain:oneshell.sh';
@@ -7,14 +10,29 @@ const requiredScope = 'https://www.googleapis.com/auth/webmasters';
 const loginCmd =
   'gcloud auth application-default login --scopes="https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/webmasters"';
 
+function resolveQuotaProject() {
+  if (process.env.GSC_QUOTA_PROJECT) return process.env.GSC_QUOTA_PROJECT;
+  const adcPath =
+    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    path.join(os.homedir(), '.config', 'gcloud', 'application_default_credentials.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(adcPath, 'utf8'));
+    return typeof parsed.quota_project_id === 'string' ? parsed.quota_project_id : '';
+  } catch {
+    return '';
+  }
+}
+
+const quotaProject = resolveQuotaProject();
 const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteProperty)}/sitemaps/${encodeURIComponent(sitemapUrl)}`;
 
 if (dryRun) {
   console.log('gsc dry-run');
-  console.log(`method: PUT`);
+  console.log('method: PUT');
   console.log(`endpoint: ${endpoint}`);
   console.log(`siteProperty: ${siteProperty}`);
   console.log(`sitemapUrl: ${sitemapUrl}`);
+  console.log(`quotaProject: ${quotaProject || '(none)'}`);
   console.log(`requiredScope: ${requiredScope}`);
   process.exit(0);
 }
@@ -26,7 +44,7 @@ if (!token) {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
-  } catch (err) {
+  } catch {
     console.error('Could not obtain Google ADC token. Run once:');
     console.error(`  ${loginCmd}`);
     process.exit(2);
@@ -55,8 +73,8 @@ if (!scopes.has(requiredScope)) {
 const headers = {
   Authorization: `Bearer ${token}`,
 };
-if (process.env.GSC_QUOTA_PROJECT) {
-  headers['x-goog-user-project'] = process.env.GSC_QUOTA_PROJECT;
+if (quotaProject) {
+  headers['x-goog-user-project'] = quotaProject;
 }
 
 const res = await fetch(endpoint, {
