@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { verifySeoAndBlog } from './verify-seo.mjs';
-import { verifyHeroInvariants } from './verify-invariants.mjs';
+import { verifyHeroInvariants, verifySiteInvariants } from './verify-invariants.mjs';
 
 const root = process.cwd();
 const distDir = path.join(root, 'dist');
@@ -112,15 +112,7 @@ if (fs.existsSync(headersPath)) {
   }
 }
 
-// 1b2. Check syntax of classic theme init script
-const themeInitPath = path.join(distDir, 'theme-init.js');
-if (fs.existsSync(themeInitPath)) {
-  try {
-    execFileSync('node', ['--check', themeInitPath], { encoding: 'utf8' });
-  } catch (err) {
-    errors.push(`dist/theme-init.js failed node --check: ${err.message}`);
-  }
-}
+// 1b2. Classic public/*.js syntax checks are executed inside verifySiteInvariants()
 
 // 1c. Verify agent setup runbook (setup.md)
 const setupMdPath = path.join(distDir, 'setup.md');
@@ -566,7 +558,8 @@ for (const srcFile of srcFiles) {
 }
 
 errors.push(...verifySeoAndBlog({ root, distDir, srcDir }));
-errors.push(...verifyHeroInvariants({ root, distDir, srcDir }));
+errors.push(...verifyHeroInvariants({ distDir, srcDir }));
+errors.push(...verifySiteInvariants({ root, distDir, srcDir }));
 
 if (errors.length > 0) {
   console.error(`verify-site failed with ${errors.length} error(s):`);
