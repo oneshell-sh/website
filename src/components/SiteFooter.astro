@@ -21,32 +21,7 @@ import { SITE } from '../data/site';
       <a href="/install.sh">install.sh</a>
     </nav>
 
-    <div class="footer-right">
-      <div class="theme-switch" role="group" aria-label="Color theme">
-        <button type="button" class="theme-opt" data-theme-option="system" aria-pressed="true" title="System theme">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-          <span>System</span>
-        </button>
-        <button type="button" class="theme-opt" data-theme-option="light" aria-pressed="false" title="Light theme">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <span>Light</span>
-        </button>
-        <button type="button" class="theme-opt" data-theme-option="dark" aria-pressed="false" title="Dark theme">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <span>Dark</span>
-        </button>
-      </div>
-      <span class="footer-meta">{SITE.license}</span>
-    </div>
+    <span class="footer-meta">{SITE.license}</span>
   </div>
 </footer>
 
@@ -71,23 +46,5 @@ import { SITE } from '../data/site';
   .footer-links a { display: inline-flex; align-items: center; min-height: 24px; color: var(--ink-muted); transition: color var(--t-fast) var(--ease-out); }
   .footer-links a:hover { color: var(--ink-primary); }
   .footer-links a.footer-blood-link:hover { color: var(--blood-accent); }
-  .footer-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; }
-  .theme-switch {
-    display: inline-flex; align-items: center; gap: 2px;
-    padding: 2px; border: 1px solid var(--border); border-radius: 9999px;
-    background-color: var(--bg-surface);
-  }
-  .theme-opt {
-    appearance: none; display: inline-flex; align-items: center; gap: 0.28rem;
-    border: 0; border-radius: 9999px; min-height: 24px; padding: 0.24rem 0.55rem;
-    background: transparent; color: var(--ink-muted); font-size: 0.75rem; font-weight: 500;
-    cursor: pointer; white-space: nowrap;
-    transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
-  }
-  .theme-opt:hover { color: var(--ink-primary); }
-  .theme-opt[aria-pressed='true'] {
-    background-color: var(--bg-paper); color: var(--ink-primary);
-    box-shadow: var(--surface-shadow); font-weight: 600;
-  }
   .footer-meta { font-size: 0.8125rem; color: var(--ink-muted); }
 </style>

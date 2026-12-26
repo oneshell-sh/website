@@ -31,9 +31,6 @@ function syncControls(pref: ThemePref): void {
     btn.setAttribute('aria-label', THEME_LABELS[pref]);
     btn.setAttribute('title', THEME_LABELS[pref]);
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.themeOption === pref));
-  });
 }
 
 export function applyTheme(pref: ThemePref, persist = true): void {
@@ -72,15 +69,6 @@ export function initThemeControls(): void {
       const idx = CYCLE_ORDER.indexOf(current);
       const next = CYCLE_ORDER[(idx + 1) % CYCLE_ORDER.length];
       applyTheme(next, true);
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const option = btn.dataset.themeOption;
-      if (isThemePref(option)) {
-        applyTheme(option, true);
-      }
     });
   });
 
