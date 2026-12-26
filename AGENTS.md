@@ -19,5 +19,5 @@ git config core.hooksPath .githooks
 | Zero inline `<script type="module">` tags; strict CSP headers in `public/_headers`; cache rules for every root `public/og-*.png` | `scripts/verify-site.mjs` + `scripts/verify-invariants.mjs` + `.githooks/pre-commit` + CI |
 | `public/install.sh` and `public/SKILL.md` match `../osh/scripts/install.sh` and `../osh/skills/osh/SKILL.md` byte-for-byte when `../osh` is present | `scripts/verify-invariants.mjs` (`verifySiteInvariants`) + `.githooks/pre-commit` |
 | `public/install.sh` passes `bash -n`, `shellcheck`, Bash 3.2 empty-array safety, and dry-run/guard tests | `scripts/verify-site.mjs` + `.githooks/pre-commit` + CI |
-| Blog, RSS, GEO (`llms-full.txt`), OG images, JSON-LD, canonicals, and sitemap hygiene | `scripts/verify-seo.mjs` + `.githooks/pre-commit` + CI |
+| Blog, RSS, GEO (`llms-full.txt`), OG images, JSON-LD, canonicals, sitemap, IndexNow key/dry-run, and GSC dry-run hygiene | `scripts/verify-seo.mjs` + `.githooks/pre-commit` + CI |
 | `<= 750` LOC per file under `src/`, zero `transition: all`, zero em-dashes or spaced en-dashes, zero banned slop terms or eyebrow/kicker patterns | `scripts/verify-site.mjs` + `.githooks/pre-commit` + CI |

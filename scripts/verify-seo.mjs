@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -306,6 +307,59 @@ export function verifySeoAndBlog({ root, distDir, srcDir }) {
       if (m) {
         errors.push(`Forbidden copy term "${m[0]}" in ${rel}`);
       }
+    }
+  }
+
+  // 9. IndexNow key, header rule, and dry-run checks for IndexNow & GSC scripts
+  const siteTsPath = path.join(srcDir, 'data', 'site.ts');
+  if (fs.existsSync(siteTsPath)) {
+    const siteSrc = fs.readFileSync(siteTsPath, 'utf8');
+    const keyMatch = siteSrc.match(/export const INDEXNOW_KEY = '([^']+)'/);
+    if (!keyMatch || !/^[a-f0-9]{32}$/.test(keyMatch[1])) {
+      errors.push('src/data/site.ts must export a 32-char lowercase hex INDEXNOW_KEY');
+    } else {
+      const indexNowKey = keyMatch[1];
+      const keyFile = path.join(distDir, `${indexNowKey}.txt`);
+      if (!fs.existsSync(keyFile)) {
+        errors.push(`Missing IndexNow key file: dist/${indexNowKey}.txt`);
+      } else if (fs.readFileSync(keyFile, 'utf8').trim() !== indexNowKey) {
+        errors.push(`dist/${indexNowKey}.txt content does not match INDEXNOW_KEY`);
+      }
+      if (fs.existsSync(headersPath)) {
+        const headers = fs.readFileSync(headersPath, 'utf8');
+        if (!headers.includes(`/${indexNowKey}.txt`)) {
+          errors.push(`dist/_headers missing rule for /${indexNowKey}.txt`);
+        }
+      }
+      const indexNowScript = path.join(root, 'scripts', 'submit-indexnow.mjs');
+      if (!fs.existsSync(indexNowScript)) {
+        errors.push('Missing scripts/submit-indexnow.mjs');
+      } else {
+        try {
+          const out = execFileSync('node', [indexNowScript, '--dry-run'], { cwd: root, encoding: 'utf8' });
+          if (!out.includes(`https://oneshell.sh/${indexNowKey}.txt`)) {
+            errors.push('scripts/submit-indexnow.mjs --dry-run missing expected keyLocation');
+          }
+          if (!out.includes('https://oneshell.sh/blog/introducing-oneshell')) {
+            errors.push('scripts/submit-indexnow.mjs --dry-run missing blog URL from sitemap');
+          }
+        } catch (err) {
+          errors.push(`scripts/submit-indexnow.mjs --dry-run failed: ${err.message}`);
+        }
+      }
+    }
+  }
+  const gscScript = path.join(root, 'scripts', 'submit-gsc.mjs');
+  if (!fs.existsSync(gscScript)) {
+    errors.push('Missing scripts/submit-gsc.mjs');
+  } else {
+    try {
+      const out = execFileSync('node', [gscScript, '--dry-run'], { cwd: root, encoding: 'utf8' });
+      if (!out.includes('sc-domain%3Aoneshell.sh') || !out.includes('sitemap-index.xml')) {
+        errors.push('scripts/submit-gsc.mjs --dry-run missing expected property or sitemap URL');
+      }
+    } catch (err) {
+      errors.push(`scripts/submit-gsc.mjs --dry-run failed: ${err.message}`);
     }
   }
 

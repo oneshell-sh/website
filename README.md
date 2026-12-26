@@ -36,7 +36,9 @@ bun run check && bun run build && bun run verify
 | `src/pages/rss.xml.ts` | RSS 2.0 feed endpoint |
 | `src/pages/llms.txt.ts` | Concise GEO summary endpoint generated from `src/data/*` |
 | `src/pages/llms-full.txt.ts` | Full plain-text GEO corpus including benchmarks, FAQ, and posts |
-| `scripts/verify-seo.mjs` | SEO, GEO, RSS, sitemap, and blog/FAQ hygiene gate |
+| `scripts/verify-seo.mjs` | SEO, GEO, RSS, sitemap, IndexNow, GSC dry-run, and blog/FAQ hygiene gate |
+| `scripts/submit-indexnow.mjs` | Verifies live key file and submits sitemap URLs to IndexNow (runs in `deploy`) |
+| `scripts/submit-gsc.mjs` | Submits `sitemap-index.xml` to Google Search Console API (`bun run gsc`) |
 | `scripts/verify-invariants.mjs` | Hero UX, CSS scoping, classic script, and `../osh` mirror gates |
 | `scripts/generate-og.mjs` | Generates `1200x630` PNG OG cards into `public/og/` via `rsvg-convert` |
 | `src/styles/tokens.css` | Color palette, typography, spacing, and motion tokens |
