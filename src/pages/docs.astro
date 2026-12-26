@@ -540,72 +540,15 @@ const multicallCmd = [
 </style>
 
 <script>
-  import { copyText } from '../scripts/clipboard';
+  import { initScrollSpy, initTargetCopyButtons } from '../scripts/pageWidgets';
 
-  const copyStatus = document.querySelector<HTMLElement>('[data-docs-copy-status]');
-
-  document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((btn) => {
-    let timer: number | undefined;
-    btn.addEventListener('click', async () => {
-      const targetId = btn.dataset.copyTarget;
-      const target = targetId ? document.getElementById(targetId) : null;
-      const ok = target ? await copyText(target.textContent ?? '') : false;
-      btn.dataset.copied = ok ? 'true' : 'false';
-      btn.textContent = ok ? 'Copied' : 'Failed';
-      if (copyStatus) copyStatus.textContent = ok ? 'Command copied.' : 'Copy failed.';
-      if (timer !== undefined) window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        btn.dataset.copied = 'false';
-        btn.textContent = 'Copy';
-      }, 1800);
-    });
+  initTargetCopyButtons('[data-copy-btn]', {
+    statusSelector: '[data-docs-copy-status]',
+    resetMs: 1800,
   });
 
-  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-  const sections = tocLinks
-    .map((link) => (link.dataset.tocLink ? document.getElementById(link.dataset.tocLink) : null))
-    .filter((el): el is HTMLElement => el !== null);
-
-  if (sections.length > 0) {
-    const setActiveToc = (id: string) => {
-      for (const link of tocLinks) {
-        const isCurrent = link.dataset.tocLink === id;
-        link.classList.toggle('is-active', isCurrent);
-        if (isCurrent) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    };
-
-    const syncToc = () => {
-      const atBottom =
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      if (atBottom) {
-        setActiveToc(sections[sections.length - 1].id);
-        return;
-      }
-      const threshold = Math.min(260, Math.round(window.innerHeight * 0.3));
-      let activeId = sections[0].id;
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= threshold) {
-          activeId = section.id;
-        }
-      }
-      setActiveToc(activeId);
-    };
-
-    let ticking = false;
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(() => {
-          syncToc();
-          ticking = false;
-        });
-      },
-      { passive: true },
-    );
-    syncToc();
-  }
+  initScrollSpy('[data-toc-link]', (link) => link.dataset.tocLink, {
+    maxThresholdPx: 260,
+    viewportRatio: 0.3,
+  });
 </script>

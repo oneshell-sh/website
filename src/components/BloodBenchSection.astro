@@ -80,11 +80,8 @@ import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from 
     transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   .blood-page-link:hover {
-    border-color: #dc1f3a;
-    color: #dc1f3a;
-  }
-  :global(html[data-theme='dark']) .blood-page-link:hover {
-    color: #ff6b7c;
+    border-color: var(--blood-accent);
+    color: var(--blood-accent);
   }
   .blood-bench-card {
     background-color: var(--bg-canvas);
@@ -108,11 +105,8 @@ import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from 
     font-weight: 650;
   }
   .blood-ratio {
-    color: #dc1f3a;
+    color: var(--blood-accent);
     font-weight: 700;
-  }
-  :global(html[data-theme='dark']) .blood-ratio {
-    color: #ff6b7c;
   }
   .native-tag {
     color: var(--ink-muted);

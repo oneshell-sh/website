@@ -30,6 +30,7 @@
   --accent-tint: rgba(37, 99, 235, 0.08);
   --accent-border: rgba(37, 99, 235, 0.22);
   --accent-underline: rgba(37, 99, 235, 0.35);
+  --blood-accent: #dc1f3a;
 
   /* Chart native bars */
   --bar-native: #B4B4BC;
@@ -93,6 +94,7 @@
     --accent-tint: rgba(96, 165, 250, 0.14);
     --accent-border: rgba(96, 165, 250, 0.28);
     --accent-underline: rgba(96, 165, 250, 0.42);
+    --blood-accent: #ff6b7c;
     --bar-native: #3F3F46;
     --bar-pair-native: #52525B;
     --brand-tile-border: rgba(255, 255, 255, 0.18);
@@ -126,6 +128,7 @@
   --accent-tint: rgba(96, 165, 250, 0.14);
   --accent-border: rgba(96, 165, 250, 0.28);
   --accent-underline: rgba(96, 165, 250, 0.42);
+  --blood-accent: #ff6b7c;
   --bar-native: #3F3F46;
   --bar-pair-native: #52525B;
   --brand-tile-border: rgba(255, 255, 255, 0.18);

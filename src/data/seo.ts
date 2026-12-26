@@ -1,4 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
+import { BENCH_META } from './benchmarks';
+import { BLOOD_META } from './blood';
 import type { FaqItem } from './faq';
 import { SITE } from './site';
 
@@ -100,6 +102,31 @@ export function faqJsonLd(items: readonly FaqItem[]): Record<string, unknown> {
   };
 }
 
+export function bloodAppJsonLd(description: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'OneShell Blood',
+    url: normalizeCanonicalUrl('/blood'),
+    codeRepository: BLOOD_META.oshRepoUrl,
+    downloadUrl: BLOOD_META.releaseUrl,
+    softwareVersion: BLOOD_META.versionLabel,
+    programmingLanguage: 'Blood',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Linux (x86-64, ARM64), macOS (Apple Silicon)',
+    license: [
+      'https://opensource.org/licenses/MIT',
+      'https://opensource.org/licenses/Apache-2.0',
+    ],
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    description,
+  };
+}
+
 export function benchmarkDatasetJsonLd(): Record<string, unknown> {
   const summaryUrl = new URL('/benchmarks-summary.json', SITE.url).href;
   return {
@@ -107,7 +134,7 @@ export function benchmarkDatasetJsonLd(): Record<string, unknown> {
     '@type': 'Dataset',
     name: 'OneShell (osh) shell benchmark summary',
     description:
-      'Aggregated median timings comparing osh v0.1.1 (powersave) against zsh 5.9.3, bash 5.3, and dash, plus osh-blood v0.1.0-alpha.2 (performance) against Rust osh 0.1.2.',
+      `Aggregated median timings comparing osh ${BENCH_META.oshVersion} (powersave) against zsh 5.9.3, bash 5.3, and dash, plus osh-blood ${BLOOD_META.versionLabel} (performance) against Rust osh 0.1.2.`,
     url: normalizeCanonicalUrl('/benchmarks'),
     license: 'https://opensource.org/licenses/MIT',
     creator: {

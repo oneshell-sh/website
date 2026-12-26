@@ -208,8 +208,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
   }
   .mobile-nav-inner { display: flex; flex-direction: column; padding-block: 0.65rem 1.1rem; }
   .mobile-nav-link { padding: 0.72rem 0; font-size: var(--text-body); font-weight: 500; color: var(--ink-primary); border-bottom: 1px solid var(--border); }
-  .mobile-blood-link { display: inline-flex; align-items: center; gap: 0.45rem; color: #dc1f3a; font-weight: 600; }
-  :global(html[data-theme='dark']) .mobile-blood-link { color: #ff6b7c; }
+  .mobile-blood-link { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--blood-accent); font-weight: 600; }
   .mobile-nav-link:last-child { border-bottom: 0; }
 
   @media (max-width: 760px) {

@@ -205,10 +205,7 @@ const pageTitle = `${post.data.title} | OneShell`;
     letter-spacing: 0.04em;
   }
   .article-section.is-blood {
-    color: #dc1f3a;
-  }
-  :global(html[data-theme='dark']) .article-section.is-blood {
-    color: #ff6b7c;
+    color: var(--blood-accent);
   }
   .article-title {
     margin: 0;
@@ -546,49 +543,10 @@ const pageTitle = `${post.data.title} | OneShell`;
 </style>
 
 <script>
-  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-article-toc]'));
-  const headings = tocLinks
-    .map((link) => (link.dataset.articleToc ? document.getElementById(link.dataset.articleToc) : null))
-    .filter((el): el is HTMLElement => el !== null);
+  import { initScrollSpy } from '../../scripts/pageWidgets';
 
-  if (headings.length > 0) {
-    const setActive = (id: string) => {
-      for (const link of tocLinks) {
-        const current = link.dataset.articleToc === id;
-        link.classList.toggle('is-active', current);
-        if (current) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    };
-
-    const syncToc = () => {
-      const atBottom =
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      if (atBottom) {
-        setActive(headings[headings.length - 1].id);
-        return;
-      }
-      const threshold = Math.min(260, Math.round(window.innerHeight * 0.3));
-      let activeId = headings[0].id;
-      for (const h of headings) {
-        if (h.getBoundingClientRect().top <= threshold) activeId = h.id;
-      }
-      setActive(activeId);
-    };
-
-    let ticking = false;
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(() => {
-          syncToc();
-          ticking = false;
-        });
-      },
-      { passive: true },
-    );
-    syncToc();
-  }
+  initScrollSpy('[data-article-toc]', (link) => link.dataset.articleToc, {
+    maxThresholdPx: 260,
+    viewportRatio: 0.3,
+  });
 </script>

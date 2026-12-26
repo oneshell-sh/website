@@ -6,6 +6,15 @@ const root = process.cwd();
 const outDir = path.join(root, 'public', 'og');
 fs.mkdirSync(outDir, { recursive: true });
 
+function readTag(relPath, regex, label) {
+  const match = fs.readFileSync(path.join(root, relPath), 'utf8').match(regex);
+  if (!match) throw new Error(`Could not parse ${label} from ${relPath}`);
+  return `v${match[1]}`;
+}
+
+const siteTag = readTag('src/data/site.ts', /export const SITE_VERSION = '([^']+)'/, 'SITE_VERSION');
+const bloodTag = readTag('src/data/blood.ts', /export const BLOOD_VERSION = '([^']+)'/, 'BLOOD_VERSION');
+
 function escapeXml(text) {
   return text
     .replace(/&/g, '&amp;')
@@ -24,7 +33,7 @@ const cards = [
     muted: '#54545E',
     accent: '#2563EB',
     accentBg: 'rgba(37,99,235,0.10)',
-    tag: 'RELEASE · v0.1.3',
+    tag: `RELEASE · ${siteTag}`,
     title1: 'OneShell (osh):',
     title2: 'Drop-in Zsh & Bash',
     title3: 'with a Tier-2 JIT',
@@ -70,7 +79,7 @@ const cards = [
     muted: '#B5A8AC',
     accent: '#F23652',
     accentBg: 'rgba(242,54,82,0.16)',
-    tag: 'EXPERIMENT · v0.1.0-alpha.2',
+    tag: `EXPERIMENT · ${bloodTag}`,
     title1: 'We had a fast shell',
     title2: 'in Rust. Then we',
     title3: 'rewrote it in Blood.',

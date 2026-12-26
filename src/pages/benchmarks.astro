@@ -504,7 +504,7 @@ const benchStructuredData = [
 </style>
 
 <script>
-  import { copyText } from '../scripts/clipboard';
+  import { initScrollSpy, initTargetCopyButtons } from '../scripts/pageWidgets';
 
   const filterBar = document.querySelector<HTMLElement>('[data-plugin-filter]');
   const rowContainer = document.querySelector<HTMLElement>('[data-plugin-rows]');
@@ -534,64 +534,10 @@ const benchStructuredData = [
     });
   }
 
-  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-bench-nav]'));
-  const navSections = navLinks
-    .map((link) => (link.dataset.benchNav ? document.getElementById(link.dataset.benchNav) : null))
-    .filter((el): el is HTMLElement => el !== null);
-
-  if (navSections.length > 0) {
-    const setActive = (id: string) => {
-      for (const link of navLinks) {
-        const isCurrent = link.dataset.benchNav === id;
-        link.classList.toggle('is-active', isCurrent);
-        if (isCurrent) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    };
-
-    const syncNav = () => {
-      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      if (atBottom) {
-        setActive(navSections[navSections.length - 1].id);
-        return;
-      }
-      const threshold = Math.min(240, Math.round(window.innerHeight * 0.28));
-      let activeId = navSections[0].id;
-      for (const section of navSections) {
-        if (section.getBoundingClientRect().top <= threshold) activeId = section.id;
-      }
-      setActive(activeId);
-    };
-
-    let ticking = false;
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (ticking) return;
-        ticking = true;
-        window.requestAnimationFrame(() => {
-          syncNav();
-          ticking = false;
-        });
-      },
-      { passive: true },
-    );
-    syncNav();
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-repro-copy]').forEach((btn) => {
-    let timer: number | undefined;
-    btn.addEventListener('click', async () => {
-      const targetId = btn.dataset.copyTarget;
-      const target = targetId ? document.getElementById(targetId) : null;
-      const ok = target ? await copyText(target.textContent ?? '') : false;
-      btn.dataset.copied = ok ? 'true' : 'false';
-      btn.textContent = ok ? 'Copied' : 'Failed';
-      if (timer !== undefined) window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        btn.dataset.copied = 'false';
-        btn.textContent = 'Copy';
-      }, 1500);
-    });
+  initScrollSpy('[data-bench-nav]', (link) => link.dataset.benchNav, {
+    maxThresholdPx: 240,
+    viewportRatio: 0.28,
   });
+
+  initTargetCopyButtons('[data-repro-copy]', { resetMs: 1500 });
 </script>

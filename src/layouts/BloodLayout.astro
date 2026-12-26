@@ -4,7 +4,7 @@ import '../styles/global.css';
 import '../styles/blood.css';
 import BrandMark from '../components/BrandMark.astro';
 import { BLOOD_META, BLOOD_PEAK_VS_RUST } from '../data/blood';
-import { breadcrumbJsonLd } from '../data/seo';
+import { bloodAppJsonLd, breadcrumbJsonLd } from '../data/seo';
 import { NAV_ITEMS, SITE } from '../data/site';
 
 interface Props {
@@ -20,28 +20,7 @@ const {
 const canonicalUrl = new URL('/blood', SITE.url).href;
 const ogImageUrl = new URL('/og-blood.png', SITE.url).href;
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'OneShell Blood',
-  url: canonicalUrl,
-  codeRepository: BLOOD_META.oshRepoUrl,
-  downloadUrl: BLOOD_META.releaseUrl,
-  softwareVersion: BLOOD_META.versionLabel,
-  programmingLanguage: 'Blood',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Linux (x86-64, ARM64), macOS (Apple Silicon)',
-  license: [
-    'https://opensource.org/licenses/MIT',
-    'https://opensource.org/licenses/Apache-2.0',
-  ],
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-  description,
-};
+const jsonLd = bloodAppJsonLd(description);
 
 const breadcrumbLd = breadcrumbJsonLd([
   { name: 'Home', path: '/' },
