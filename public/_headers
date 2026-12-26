@@ -28,3 +28,6 @@
 
 /og-image.png
   Cache-Control: public, max-age=86400
+
+/og-blood.png
+  Cache-Control: public, max-age=86400

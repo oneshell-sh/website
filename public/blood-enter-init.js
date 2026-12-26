@@ -77,6 +77,13 @@
     root.dataset.bloodClickX = String(clickX);
     root.dataset.bloodOriginY = String(originY);
     root.style.setProperty('--blood-old-clip', 'inset(0 0 0 0)');
+    if (document.head) {
+      var expectLink = document.createElement('link');
+      expectLink.rel = 'expect';
+      expectLink.href = '#race';
+      expectLink.setAttribute('blocking', 'render');
+      document.head.appendChild(expectLink);
+    }
   }
 
   window.addEventListener('osh:blood-rain-start', function () {
@@ -120,6 +127,25 @@
 
   window.addEventListener('pageswap', function (event) {
     var vt = event && event.viewTransition ? event.viewTransition : null;
+    var armed = Boolean(window['__oshBloodExitArmed']);
+    window['__oshBloodExitArmed'] = false;
+    if (armed) {
+      var act = event && event.activation ? event.activation : null;
+      var navType = act && typeof act.navigationType === 'string' ? act.navigationType : '';
+      var isHome = true;
+      if (act && act.entry && typeof act.entry.url === 'string' && act.entry.url.length > 0) {
+        try {
+          var targetUrl = new URL(act.entry.url, window.location.href);
+          var pathname = targetUrl.pathname.replace(/\/$/, '') || '/';
+          isHome = pathname === '/';
+        } catch (err) {
+          isHome = false;
+        }
+      }
+      if (navType !== 'traverse' && isHome) {
+        return;
+      }
+    }
     skipSilently(vt);
   });
 

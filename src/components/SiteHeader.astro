@@ -20,7 +20,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
       <div class="brand-group">
         <a href="/" class="brand-link" aria-label="OneShell home">
           <BrandMark size={24} />
-          <span class="brand-wordmark">oneshell</span>
+          <span class="brand-wordmark">OneShell</span>
         </a>
         <a
           href={SITE.releasesUrl}
@@ -102,10 +102,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
         </a>
       ))}
       <a href="/blood" class="mobile-nav-link mobile-blood-link" data-mobile-link data-blood-enter>
-        <svg width="11" height="15" viewBox="354 297.48 316 450.54" fill="currentColor" aria-hidden="true">
-          <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"></path>
-        </svg>
-        <span>Blood Edition</span>
+        Blood Edition
       </a>
       <a
         href={SITE.repoUrl}
@@ -153,6 +150,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
   .brand-link { display: inline-flex; align-items: center; gap: 0.55rem; flex-shrink: 0; }
   .brand-wordmark { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1; color: var(--ink-primary); }
   .version-pill {
+    display: inline-flex; align-items: center; min-height: 24px;
     font-size: 0.72rem; line-height: 1; color: var(--ink-muted);
     background-color: var(--bg-paper); border: 1px solid var(--border);
     border-radius: 9999px; padding: 0.28rem 0.52rem; white-space: nowrap;
@@ -161,7 +159,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
   .version-pill:hover { border-color: var(--border-strong); color: var(--ink-primary); }
 
   .desktop-nav { display: flex; align-items: center; gap: 1.4rem; white-space: nowrap; }
-  .nav-link { font-size: var(--text-sm); font-weight: 500; color: var(--ink-muted); white-space: nowrap; transition: color var(--t-fast) var(--ease-out); }
+  .nav-link { display: inline-flex; align-items: center; min-height: 24px; font-size: var(--text-sm); font-weight: 500; color: var(--ink-muted); white-space: nowrap; transition: color var(--t-fast) var(--ease-out); }
   .nav-link:hover, .nav-link.is-active { color: var(--ink-primary); }
   .nav-link.is-active { font-weight: 600; }
 
@@ -209,6 +207,7 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
   .mobile-nav-inner { display: flex; flex-direction: column; padding-block: 0.65rem 1.1rem; }
   .mobile-nav-link { padding: 0.72rem 0; font-size: var(--text-body); font-weight: 500; color: var(--ink-primary); border-bottom: 1px solid var(--border); }
   .mobile-blood-link { display: inline-flex; align-items: center; gap: 0.45rem; color: #dc1f3a; font-weight: 600; }
+  :global(html[data-theme='dark']) .mobile-blood-link { color: #ff6b7c; }
   .mobile-nav-link:last-child { border-bottom: 0; }
 
   @media (max-width: 760px) {
@@ -268,6 +267,14 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
 
     mobileNav.querySelectorAll('[data-mobile-link]').forEach((link) => {
       link.addEventListener('click', closeMenu);
+    });
+
+    mobileNav.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && (mobileNav.contains(next) || toggle.contains(next))) {
+        return;
+      }
+      if (!mobileNav.hidden) closeMenu();
     });
 
     window.addEventListener('keydown', (event) => {

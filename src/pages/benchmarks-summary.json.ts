@@ -7,6 +7,7 @@ import {
   PLUGIN_BENCH_ROWS,
 } from '../data/benchmarks';
 import { SUITE_METRICS } from '../data/compatibility';
+import { BLOOD_META, BLOOD_PEAK_VS_RUST, BLOOD_RACE_DATA } from '../data/blood';
 import { SITE } from '../data/site';
 
 export const GET: APIRoute = () => {
@@ -23,6 +24,17 @@ export const GET: APIRoute = () => {
     compute: DIALECT_BENCH_TABS,
     plugins: PLUGIN_BENCH_ROWS,
     compatibility: SUITE_METRICS,
+    bloodEdition: {
+      version: BLOOD_META.versionLabel,
+      toolchain: BLOOD_META.toolchain,
+      baseline: 'Rust osh 0.1.2',
+      governor: 'performance',
+      note: 'Separate run from the stable v0.1.1 powersave suite above; not directly cross-comparable.',
+      binarySize: BLOOD_META.binarySize,
+      peakVsRust: BLOOD_PEAK_VS_RUST,
+      meta: BLOOD_META.benchMeta,
+      dialects: BLOOD_RACE_DATA,
+    },
   };
 
   return new Response(JSON.stringify(payload, null, 2), {

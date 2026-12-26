@@ -12,7 +12,8 @@ const tocItems = [
 ] as const;
 
 const installFlags = [
-  { flag: '--blood', def: 'Off', detail: 'Installs the drop-in Blood edition from oneshell-sh/osh-blood (latest release including pre-releases; Linux x86-64/ARM64 and macOS Apple Silicon).' },
+  { flag: '--blood', def: 'Off', detail: 'Installs the experimental Blood edition from oneshell-sh/osh-blood isolated into ~/.local/opt/osh-blood/bin with --no-shims by default (latest release including pre-releases; Linux x86-64/ARM64 and macOS Apple Silicon).' },
+  { flag: '--replace', def: 'Off', detail: 'Allows --blood with an explicit --dest to overwrite an existing non-Blood osh binary (still refused if it is your active login shell).' },
   { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.3.' },
   { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
   { flag: '--shims-dir <dir>', def: '<prefix>/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks (defaults to <prefix>/libexec/osh when --dest ends in /bin, otherwise ~/.local/libexec/osh).' },
@@ -238,6 +239,11 @@ const multicallCmd = [
             </div>
             <pre tabindex="0"><code id="cmd-uninstall">{uninstallCmd}</code></pre>
           </div>
+
+          <h3 id="blood-edition" class="type-subheading">Blood Edition (experimental alpha)</h3>
+          <p class="type-body">
+            <strong>Do not use Blood alpha for production or login shells.</strong> Running <code>curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood</code> installs isolated to <code>~/.local/opt/osh-blood/bin/osh</code> with <code class="nowrap">--no-shims</code> so any stable Rust <code>osh</code> stays untouched. Launch it interactively with <code>~/.local/opt/osh-blood/bin/osh zsh</code>. Prebuilt archives cover Linux x86-64, Linux ARM64, and macOS Apple Silicon (no Intel Mac prebuilt); building from source requires Blood <code>0.0.23</code> and Clang 16+. To explicitly replace an existing non-Blood binary, pass both <code class="nowrap">--dest</code> and <code class="nowrap">--replace</code> (active login shells are still refused).
+          </p>
         </section>
 
         <section id="replace-shell" class="docs-section">

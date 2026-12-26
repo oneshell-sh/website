@@ -7,9 +7,8 @@ import BloodPillars from '../components/BloodPillars.astro';
 <BloodLayout>
   <BloodHero />
   <BloodPillars />
+  <script>
+    import { initBloodPage } from '../scripts/blood';
+    initBloodPage();
+  </script>
 </BloodLayout>
-
-<script>
-  import { initBloodPage } from '../scripts/blood';
-  initBloodPage();
-</script>

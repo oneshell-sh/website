@@ -237,8 +237,8 @@ samp {
   box-shadow: var(--surface-shadow);
 }
 
-/* Copy control */
-.copy-btn {
+/* Copy control inside dark code panels */
+.code-panel .copy-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -257,12 +257,12 @@ samp {
     color var(--t-fast) var(--ease-out);
 }
 
-.copy-btn:hover {
+.code-panel .copy-btn:hover {
   border-color: var(--accent-soft);
   color: #FFFFFF;
 }
 
-.copy-btn[data-copied='true'] {
+.code-panel .copy-btn[data-copied='true'] {
   border-color: var(--syn-ok);
   color: var(--syn-ok);
 }
@@ -367,11 +367,5 @@ samp {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
   }
 }

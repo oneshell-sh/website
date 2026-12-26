@@ -2,8 +2,9 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/blood.css';
+import BrandMark from '../components/BrandMark.astro';
 import { BLOOD_META, BLOOD_PEAK_VS_RUST } from '../data/blood';
-import { SITE } from '../data/site';
+import { NAV_ITEMS, SITE } from '../data/site';
 
 interface Props {
   title?: string;
@@ -11,20 +12,22 @@ interface Props {
 }
 
 const {
-  title = 'OneShell (osh) Blood | Keep your dotfiles. Now in Blood.',
-  description = `Experimental Blood-language rewrite of OneShell (osh): 7.85 MiB native binary, up to ${BLOOD_PEAK_VS_RUST} faster than Rust osh 0.1.2, 5 TLA+ specs, 8 pkg/verify conformance suites, and x86-64 Tier-2 OSR JIT.`,
+  title = 'OneShell (osh) Blood | Keep your dotfiles. Bleed the lag.',
+  description = `Experimental Blood alpha of OneShell (osh): 7.85 MiB binary, up to ${BLOOD_PEAK_VS_RUST} faster than Rust osh 0.1.2 on Dash, with x86-64 Tier-2 JIT and model-checked state machines.`,
 } = Astro.props;
 
 const canonicalUrl = new URL('/blood', SITE.url).href;
-const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
+const ogImageUrl = new URL('/og-blood.png', SITE.url).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'OneShell Blood',
   url: canonicalUrl,
+  downloadUrl: BLOOD_META.releaseUrl,
+  softwareVersion: BLOOD_META.versionLabel,
   applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Linux, macOS',
+  operatingSystem: 'Linux (x86-64, ARM64), macOS (Apple Silicon)',
   license: [
     'https://opensource.org/licenses/MIT',
     'https://opensource.org/licenses/Apache-2.0',
@@ -45,7 +48,6 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0A0A0A" />
     <script is:inline src="/blood-enter-init.js"></script>
-    <link rel="expect" href="#race" blocking="render" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
@@ -53,11 +55,15 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="OneShell (osh) Blood Edition experimental alpha benchmark overview" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content="OneShell (osh) Blood Edition experimental alpha benchmark overview" />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
@@ -67,31 +73,28 @@ const jsonLd = {
 
     <svg width="0" height="0" class="blood-svg-defs" aria-hidden="true">
       <defs>
-        <filter id="blood-ink" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.022 0.03" numOctaves="2" seed="3" result="n"></feTurbulence>
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        <filter id="blood-ink-heavy" x="-8%" y="-10%" width="116%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.032 0.048" numOctaves="2" seed="11" result="n"></feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
         </filter>
       </defs>
     </svg>
 
-    <div class="blood-return-ribbon" role="region" aria-label="Return to stable Rust edition">
-      <a href="/" class="blood-return-link">
-        <div class="container-wide blood-return-inner">
-          <div class="return-lead">
-            <svg class="return-drop" width="12" height="17" viewBox="354 297.48 316 450.54" fill="currentColor" aria-hidden="true">
-              <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"></path>
-            </svg>
-            <span class="return-stamp mono">BLOOD</span>
-            <span class="return-copy-full">Experimental Blood rewrite ({BLOOD_META.versionLabel}). Installs beside stable Rust.</span>
-            <span class="return-copy-short">Blood alpha · beside Rust</span>
+    <div class="surface-ribbon" role="region" aria-label="Return to stable Rust edition">
+      <a href="/" class="surface-ribbon-link" data-blood-exit>
+        <div class="container-wide surface-ribbon-inner">
+          <div class="surface-lead">
+            <span class="surface-stamp mono">RUST</span>
+            <span class="surface-copy-full">Stable OneShell {SITE.releaseTag}</span>
+            <span class="surface-copy-short">OneShell {SITE.releaseTag}</span>
           </div>
-          <span class="return-cta mono">
-            <span class="return-cta-full">Return to Rust</span>
-            <span class="return-cta-short">Rust</span>
-            <span class="return-arrow" aria-hidden="true">&#8629;</span>
+          <span class="sr-only">Back to stable OneShell</span>
+          <span class="surface-cta mono" aria-hidden="true">
+            <span class="surface-arrow">&rarr;</span>
           </span>
         </div>
       </a>
+      <span class="surface-sheen" aria-hidden="true"></span>
     </div>
 
     <header class="blood-header" data-blood-header>
@@ -99,12 +102,8 @@ const jsonLd = {
         <div class="blood-header-left">
           <div class="blood-brand-group">
             <a href="/blood" class="blood-brand-link" aria-label="OneShell Blood home">
-              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="blood-brand-mark">
-                <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#18181B" stroke="#3d1d26" stroke-width="1" />
-                <path d="M24 16A8 8 0 1 0 16 24" fill="none" stroke="#FAFAFA" stroke-width="4" />
-                <rect x="20" y="20" width="6" height="6" fill="#dc1f3a" />
-              </svg>
-              <span class="blood-brand-wordmark">oneshell</span>
+              <BrandMark size={24} edition="blood" />
+              <span class="blood-brand-wordmark">OneShell</span>
             </a>
             <a
               href={BLOOD_META.releaseUrl}
@@ -112,12 +111,13 @@ const jsonLd = {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Release ${BLOOD_META.versionLabel}`}
-            ><span class="ver-full">{BLOOD_META.versionLabel}</span><span class="ver-short">alpha</span></a>
+            >{BLOOD_META.versionLabel}</a>
           </div>
 
           <nav class="blood-desktop-nav" aria-label="Primary">
-            <a href="/benchmarks" class="blood-nav-link">Benchmarks</a>
-            <a href="/docs" class="blood-nav-link">Docs</a>
+            {NAV_ITEMS.map((item) => (
+              <a href={item.href} class="blood-nav-link">{item.label}</a>
+            ))}
           </nav>
         </div>
 
@@ -130,17 +130,6 @@ const jsonLd = {
           >
             GitHub
           </a>
-          <button
-            type="button"
-            class="blood-pulse-toggle"
-            data-blood-pulse
-            aria-label="Pulse crimson ink field"
-            title="Pulse crimson ink field"
-          >
-            <svg width="11" height="15" viewBox="354 297.48 316 450.54" fill="currentColor" aria-hidden="true">
-              <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"></path>
-            </svg>
-          </button>
           <button
             type="button"
             class="blood-menu-toggle"
@@ -157,18 +146,10 @@ const jsonLd = {
 
       <div id="blood-mobile-nav" class="blood-mobile-nav" hidden data-blood-mobile-nav>
         <div class="container-wide blood-mobile-nav-inner">
-          <a href="/benchmarks" class="blood-mobile-nav-link" data-blood-mobile-link>Benchmarks</a>
-          <a href="/docs" class="blood-mobile-nav-link" data-blood-mobile-link>Docs</a>
-          <a href="/" class="blood-mobile-nav-link blood-mobile-rust-link" data-blood-mobile-link>Stable Rust edition</a>
-          <a
-            href={BLOOD_META.bloodLangUrl}
-            class="blood-mobile-nav-link"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-blood-mobile-link
-          >
-            Blood Lang
-          </a>
+          {NAV_ITEMS.map((item) => (
+            <a href={item.href} class="blood-mobile-nav-link" data-blood-mobile-link>{item.label}</a>
+          ))}
+          <a href="/" class="blood-mobile-nav-link blood-mobile-rust-link" data-blood-mobile-link data-blood-exit>Rust Edition</a>
           <a
             href={BLOOD_META.oshRepoUrl}
             class="blood-mobile-nav-link"
@@ -178,7 +159,6 @@ const jsonLd = {
           >
             GitHub
           </a>
-          <a href="#install" class="blood-mobile-nav-link" data-blood-mobile-link>Install</a>
         </div>
       </div>
     </header>
@@ -190,19 +170,14 @@ const jsonLd = {
     <footer class="blood-footer">
       <div class="container blood-footer-row">
         <a href="/blood" class="blood-footer-brand">
-          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="blood-brand-mark">
-            <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#18181B" stroke="#3d1d26" stroke-width="1" />
-            <path d="M24 16A8 8 0 1 0 16 24" fill="none" stroke="#FAFAFA" stroke-width="4" />
-            <rect x="20" y="20" width="6" height="6" fill="#dc1f3a" />
-          </svg>
-          <span class="blood-footer-name">oneshell</span>
-          <span class="blood-footer-tag mono">blood</span>
+          <BrandMark size={20} edition="blood" />
+          <span class="blood-footer-name">OneShell</span>
         </a>
 
         <nav class="blood-footer-links" aria-label="Footer">
-          <a href="/">Rust Edition</a>
-          <a href="/benchmarks">Benchmarks</a>
-          <a href="/docs">Docs</a>
+          {NAV_ITEMS.map((item) => (
+            <a href={item.href}>{item.label}</a>
+          ))}
           <a href={BLOOD_META.bloodLangUrl} target="_blank" rel="noopener noreferrer">blood-lang.org</a>
           <a href={BLOOD_META.oshRepoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="/install.sh">install.sh</a>
@@ -215,35 +190,35 @@ const jsonLd = {
 </html>
 
 <style>
-  .blood-return-ribbon {
+  .surface-ribbon {
     position: relative;
     z-index: 110;
-    background-color: #100709;
-    background-image:
-      radial-gradient(ellipse 680px 140% at 50% 50%, rgba(220, 31, 58, 0.3), transparent 72%),
-      linear-gradient(90deg, rgba(220, 31, 58, 0.16) 0%, rgba(16, 7, 9, 0) 24%, rgba(16, 7, 9, 0) 76%, rgba(220, 31, 58, 0.16) 100%);
-    border-bottom: 1px solid rgba(220, 31, 58, 0.52);
+    background-color: #121215;
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0%, rgba(18, 18, 21, 0) 28%, rgba(18, 18, 21, 0) 72%, rgba(255, 255, 255, 0.03) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
     overflow: hidden;
     transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
   }
 
-  .blood-return-ribbon:hover {
-    border-bottom-color: #dc1f3a;
-    background-color: #15090c;
+  .surface-ribbon:hover {
+    background-color: #18181b;
+    border-bottom-color: rgba(255, 255, 255, 0.22);
   }
 
-  .blood-return-link {
+  .surface-ribbon-link {
+    position: relative;
+    z-index: 2;
     display: block;
-    color: #f4f1f2;
+    color: #fafafa;
     text-decoration: none;
   }
 
-  .blood-return-link:focus-visible {
-    outline: 2px solid #ff4258;
+  .surface-ribbon-link:focus-visible {
+    outline: 2px solid #d4d4d8;
     outline-offset: -2px;
   }
 
-  .blood-return-inner {
+  .surface-ribbon-inner {
     min-height: 40px;
     padding-block: 0.45rem;
     display: flex;
@@ -252,29 +227,17 @@ const jsonLd = {
     gap: 0.75rem 1.25rem;
   }
 
-  .return-lead {
+  .surface-lead {
     display: flex;
     align-items: center;
     gap: 0.6rem;
     min-width: 0;
   }
 
-  .return-drop {
+  .surface-stamp {
     flex-shrink: 0;
-    color: #dc1f3a;
-    filter: drop-shadow(0 0 6px rgba(220, 31, 58, 0.65));
-    transition: transform 200ms var(--ease-out), color 180ms var(--ease-out);
-  }
-
-  .blood-return-ribbon:hover .return-drop {
-    color: #ff4258;
-    transform: translateY(-1px) scale(1.06);
-  }
-
-  .return-stamp {
-    flex-shrink: 0;
-    background-color: #f23652;
-    color: #0a0a0a;
+    background-color: #e4e4e7;
+    color: #09090b;
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -284,48 +247,78 @@ const jsonLd = {
     transition: background-color 180ms var(--ease-out);
   }
 
-  .blood-return-ribbon:hover .return-stamp {
-    background-color: #ff4258;
+  .surface-ribbon:hover .surface-stamp {
+    background-color: #ffffff;
   }
 
-  .return-copy-full,
-  .return-copy-short {
+  .surface-copy-full,
+  .surface-copy-short {
     font-size: 0.8125rem;
     line-height: 1.3;
-    color: #e4dcdf;
+    color: #a1a1aa;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .return-copy-short,
-  .return-cta-short {
+  .surface-copy-short {
     display: none;
   }
 
-  .return-cta {
+  .surface-cta {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     flex-shrink: 0;
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     font-weight: 650;
-    color: #ff6b7c;
+    color: #d4d4d8;
     white-space: nowrap;
     transition: color 180ms var(--ease-out);
   }
 
-  .blood-return-ribbon:hover .return-cta {
+  .surface-ribbon:hover .surface-cta {
     color: #ffffff;
   }
 
-  .return-arrow {
+  .surface-arrow {
     display: inline-block;
     transition: transform 180ms var(--ease-out);
   }
 
-  .blood-return-ribbon:hover .return-arrow {
-    transform: translateY(1px);
+  .surface-ribbon:hover .surface-arrow {
+    transform: translateX(2px);
+  }
+
+  .surface-sheen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    z-index: 3;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: surface-sheen 4.2s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+  }
+
+  @keyframes surface-sheen {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    55% {
+      transform: translateX(100%);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
   }
 
   .blood-header {
@@ -369,11 +362,14 @@ const jsonLd = {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
+    min-height: 24px;
     flex-shrink: 0;
   }
 
-  .blood-brand-mark {
+  .blood-brand-link :global(.brand-mark-blood),
+  .blood-footer-brand :global(.brand-mark-blood) {
     flex-shrink: 0;
+    filter: drop-shadow(0 0 8px rgba(220, 31, 58, 0.45));
   }
 
   .blood-brand-wordmark {
@@ -385,7 +381,11 @@ const jsonLd = {
   }
 
   .blood-version-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     font-size: 0.72rem;
+    font-weight: 500;
     line-height: 1;
     color: var(--blood-red-glow);
     background-color: rgba(220, 31, 58, 0.1);
@@ -410,6 +410,9 @@ const jsonLd = {
   }
 
   .blood-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     font-size: var(--text-sm);
     font-weight: 500;
     color: var(--blood-ink-2);
@@ -426,38 +429,6 @@ const jsonLd = {
     align-items: center;
     gap: 0.7rem;
     flex-shrink: 0;
-  }
-
-  .blood-pulse-toggle {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    flex-shrink: 0;
-    border: 1px solid var(--blood-hairline-strong);
-    border-radius: 9999px;
-    background-color: var(--blood-card);
-    color: var(--blood-red);
-    cursor: pointer;
-    transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out);
-  }
-
-  .blood-pulse-toggle:hover {
-    border-color: var(--blood-red);
-    color: var(--blood-red-glow);
-  }
-
-  .blood-pulse-toggle:active {
-    transform: scale(0.94);
-  }
-
-  .blood-pulse-toggle:disabled {
-    cursor: default;
-    opacity: 0.6;
-    transform: none;
   }
 
   .blood-menu-toggle {
@@ -520,7 +491,7 @@ const jsonLd = {
   }
 
   .blood-mobile-rust-link {
-    color: #93c5fd;
+    color: #e4dcdf;
     font-weight: 600;
   }
 
@@ -548,19 +519,13 @@ const jsonLd = {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-height: 24px;
     color: var(--blood-ink);
   }
 
   .blood-footer-name {
     font-weight: 650;
     letter-spacing: -0.02em;
-  }
-
-  .blood-footer-tag {
-    font-size: 0.72rem;
-    color: var(--blood-red-glow);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .blood-footer-links {
@@ -571,6 +536,9 @@ const jsonLd = {
   }
 
   .blood-footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--blood-ink-2);
     transition: color 150ms var(--ease-out);
   }
@@ -584,20 +552,14 @@ const jsonLd = {
     color: var(--blood-ink-3);
   }
 
-  .ver-short {
-    display: none;
-  }
-
   @media (max-width: 760px) {
-    .return-copy-full,
-    .return-cta-full {
+    .surface-copy-full {
       display: none;
     }
-    .return-copy-short,
-    .return-cta-short {
+    .surface-copy-short {
       display: inline;
     }
-    .blood-return-inner {
+    .surface-ribbon-inner {
       min-height: 38px;
       gap: 0.5rem;
     }
@@ -616,24 +578,26 @@ const jsonLd = {
     }
   }
 
-  @media (max-width: 480px) {
-    .ver-full {
-      display: none;
-    }
-    .ver-short {
-      display: inline;
-    }
-  }
-
   @media (max-width: 390px) {
-    .return-copy-short {
+    .surface-copy-short {
       font-size: 0.78rem;
     }
   }
 
   @media (max-width: 359px) {
+    .blood-brand-group {
+      gap: 0.38rem;
+    }
     .blood-version-pill {
-      display: none;
+      padding: 0.22rem 0.42rem;
+      font-size: 0.66rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .surface-sheen {
+      animation: none;
+      opacity: 0;
     }
   }
 </style>

@@ -5,16 +5,13 @@
   <a href="/blood" class="blood-ribbon-link" data-blood-enter>
     <div class="container-wide blood-ribbon-inner">
       <div class="ribbon-lead">
-        <svg class="ribbon-drop" width="12" height="17" viewBox="354 297.48 316 450.54" fill="currentColor" aria-hidden="true">
-          <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"></path>
-        </svg>
         <span class="ribbon-stamp mono">BLOOD</span>
         <span class="ribbon-copy-full">We had a fast shell in Rust. Then we rewrote it in Blood.</span>
         <span class="ribbon-copy-short">Fast shell in Rust. Now in Blood.</span>
       </div>
-      <span class="ribbon-cta mono">
-        <span>Enter /blood</span>
-        <span class="ribbon-arrow" aria-hidden="true">&#8629;</span>
+      <span class="sr-only">Open Blood Edition</span>
+      <span class="ribbon-cta mono" aria-hidden="true">
+        <span class="ribbon-arrow">&rarr;</span>
       </span>
     </div>
   </a>
@@ -68,18 +65,6 @@
     min-width: 0;
   }
 
-  .ribbon-drop {
-    flex-shrink: 0;
-    color: #dc1f3a;
-    filter: drop-shadow(0 0 6px rgba(220, 31, 58, 0.65));
-    transition: transform 200ms var(--ease-out), color 180ms var(--ease-out);
-  }
-
-  .blood-ribbon:hover .ribbon-drop {
-    color: #ff4258;
-    transform: translateY(-1px) scale(1.06);
-  }
-
   .ribbon-stamp {
     flex-shrink: 0;
     background-color: #f23652;
@@ -116,7 +101,7 @@
     align-items: center;
     gap: 0.4rem;
     flex-shrink: 0;
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     font-weight: 650;
     color: #ff6b7c;
     white-space: nowrap;
@@ -133,7 +118,7 @@
   }
 
   .blood-ribbon:hover .ribbon-arrow {
-    transform: translateY(1px);
+    transform: translateX(2px);
   }
 
   .ribbon-sheen {
@@ -173,9 +158,6 @@
     }
     .ribbon-copy-short {
       display: inline;
-    }
-    .ribbon-cta span:first-child {
-      display: none;
     }
     .blood-ribbon-inner {
       min-height: 38px;

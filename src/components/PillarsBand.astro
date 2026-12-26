@@ -7,7 +7,7 @@ import {
   getPluginRow,
   shortSpeedup,
 } from '../data/benchmarks';
-import { SITE } from '../data/site';
+import { COMPAT_TOOLS, SITE } from '../data/site';
 
 const zshSub = getComputeGroup('zsh', 2);
 const zshAutoLive = getPluginRow('zsh-autosuggestions', '200 live lookups');
@@ -32,22 +32,9 @@ const PERF_MINI = [
 ] as const;
 
 const UX_ITEMS = [
-  { title: 'Zero-flicker redraws', desc: 'Synchronized frame updates on rapid typing and completion menus.' },
-  { title: 'Native multiline input', desc: 'Shift+Enter or Alt+Enter inserts a literal newline cleanly.' },
-  { title: 'Prompt marks', desc: 'Jump between commands in terminals that support OSC 133.' },
-] as const;
-
-const COMPAT_TOOLS = [
-  'Oh My Zsh',
-  'Powerlevel10k',
-  'Starship',
-  'fzf',
-  'Atuin',
-  'direnv',
-  'zoxide',
-  'Oh My Bash',
-  'bash-completion',
-  'tmux',
+  { title: 'Zero-flicker redraws', desc: 'Synchronized frames stop tearing on rapid typing, paste, and completion menus.' },
+  { title: 'Lag-free plugins', desc: 'Syntax highlighting and autosuggestions stay responsive (~2x faster) as you type.' },
+  { title: 'Modern editing', desc: 'Shift+Enter inserts clean newlines; OSC 133 marks jump between prompts.' },
 ] as const;
 ---
 
@@ -57,8 +44,13 @@ const COMPAT_TOOLS = [
       <article class="pillar-card">
         <h2 class="pillar-title">Faster where it counts</h2>
         <p class="pillar-desc">
-          Measured on osh {BENCH_META.oshVersion} (site ships {SITE.releaseTag}). Run 50,000 Zsh function calls up to 122x faster with the built-in JIT. Live highlighting and suggestions run about 2x faster. Ahead in 22 of 23 benchmarks; Powerlevel10k loads 1.12x slower (0.5 ms).
+          Measured on osh {BENCH_META.oshVersion} (site ships {SITE.releaseTag}). Live highlighting and suggestions run ~2x faster; ahead in 22 of 23 benchmarks, with Powerlevel10k 1.12x slower (0.5 ms).
         </p>
+
+        <div class="mini-legend mono" aria-hidden="true">
+          <span><i class="swatch osh"></i>osh</span>
+          <span><i class="swatch nat"></i>native</span>
+        </div>
 
         <div class="mini-bars">
           {PERF_MINI.map((item) => (
@@ -140,7 +132,20 @@ const COMPAT_TOOLS = [
   .pillar-desc { margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--ink-muted); }
   .pillar-desc strong { color: var(--ink-primary); font-weight: 600; }
 
-  .mini-bars { display: flex; flex-direction: column; gap: 0.9rem; padding-top: 0.4rem; flex: 1; }
+  .mini-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    padding-top: 0.25rem;
+  }
+  .mini-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .mini-legend .swatch { width: 10px; height: 5px; border-radius: 9999px; display: inline-block; }
+  .mini-legend .swatch.osh { background-color: var(--accent); }
+  .mini-legend .swatch.nat { background-color: var(--bar-native); }
+
+  .mini-bars { display: flex; flex-direction: column; gap: 0.9rem; padding-top: 0.2rem; flex: 1; }
   .mini-row { display: flex; flex-direction: column; gap: 0.35rem; }
   .mini-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; color: var(--ink-primary); }
   .mini-meta strong { color: var(--accent); font-weight: 650; }
@@ -164,6 +169,7 @@ const COMPAT_TOOLS = [
   }
 
   .pillar-link {
+    display: inline-flex; align-items: center; min-height: 24px;
     margin-top: 0.4rem; padding-top: 0.95rem; border-top: 1px solid var(--border);
     font-size: var(--text-sm); font-weight: 600; color: var(--ink-primary);
     transition: color var(--t-fast) var(--ease-out);

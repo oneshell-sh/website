@@ -1,10 +1,11 @@
 ---
+import '../styles/bloodReturn.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroInstrument from '../components/HeroInstrument.astro';
 import PillarsBand from '../components/PillarsBand.astro';
 ---
 
-<BaseLayout transparentHeader={true}>
+<BaseLayout transparentHeader={true} enableBloodReturn={true}>
   <HeroInstrument />
   <PillarsBand />
 </BaseLayout>

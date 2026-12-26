@@ -26,6 +26,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Docs', href: '/docs' },
 ];
 
+export const COMPAT_TOOLS: readonly string[] = [
+  'Oh My Zsh',
+  'Powerlevel10k',
+  'Starship',
+  'fzf',
+  'Atuin',
+  'direnv',
+  'zoxide',
+  'Oh My Bash',
+  'bash-completion',
+  'tmux',
+] as const;
+
 export const RELEASE_TARGETS = [
   {
     target: 'x86_64-unknown-linux-gnu',

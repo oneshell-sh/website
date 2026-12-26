@@ -1,8 +1,12 @@
 ---
 interface Props {
   size?: number;
+  edition?: 'default' | 'blood';
 }
-const { size = 24 } = Astro.props;
+const { size = 24, edition = 'default' } = Astro.props;
+const isBlood = edition === 'blood';
+const tileBorder = isBlood ? '#3d1d26' : 'var(--brand-tile-border, transparent)';
+const dotFill = isBlood ? '#dc1f3a' : '#3B82F6';
 ---
 
 <svg
@@ -12,9 +16,9 @@ const { size = 24 } = Astro.props;
   fill="none"
   xmlns="http://www.w3.org/2000/svg"
   aria-hidden="true"
-  class="brand-mark"
+  class:list={['brand-mark', { 'brand-mark-blood': isBlood }]}
 >
-  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#18181B" stroke="var(--brand-tile-border, transparent)" stroke-width="1" />
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#18181B" stroke={tileBorder} stroke-width="1" />
   <path d="M24 16A8 8 0 1 0 16 24" fill="none" stroke="#FAFAFA" stroke-width="4" />
-  <rect x="20" y="20" width="6" height="6" fill="#3B82F6" />
+  <rect x="20" y="20" width="6" height="6" fill={dotFill} />
 </svg>

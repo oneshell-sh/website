@@ -1,0 +1,132 @@
+---
+import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from '../data/blood';
+---
+
+<section id="blood" class="band-blood">
+  <div class="container">
+    <div class="band-head">
+      <div>
+        <h2 class="type-heading">Blood Edition (experimental alpha)</h2>
+        <p class="band-sub">
+          All 9 dialect comparisons for <code>osh-blood {BLOOD_META.versionLabel}</code> ({BLOOD_META.toolchain}) against Rust <code>osh 0.1.2</code> and native shells.
+        </p>
+        <p class="band-note">
+          Separate run using Linux x86-64 <code>performance</code> governor (median of 9 runs). Do not compare raw millisecond values directly against the stable <code>v0.1.1</code> <code>powersave</code> suite above.
+        </p>
+      </div>
+      <a href="/blood" class="blood-page-link">Open Blood page &rarr;</a>
+    </div>
+
+    <div class="blood-bench-card">
+      <div class="data-table-wrap" tabindex="0">
+        <table class="data-table blood-table">
+          <caption class="sr-only">Blood Edition vs Rust osh 0.1.2 and native shell benchmark medians</caption>
+          <thead>
+            <tr>
+              <th scope="col">Dialect</th>
+              <th scope="col">Workload</th>
+              <th scope="col" class="right">osh blood</th>
+              <th scope="col" class="right">osh rust 0.1.2</th>
+              <th scope="col" class="right">Native</th>
+              <th scope="col" class="right">vs Rust</th>
+              <th scope="col" class="right">vs Native</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BLOOD_DIALECT_ORDER.map((id) => {
+              const group = BLOOD_RACE_DATA[id];
+              return group.scenes.map((scene) => (
+                <tr>
+                  <td class="mono type-sm nowrap-cell">{group.tabLabel}</td>
+                  <td class="type-sm">{scene.label}</td>
+                  <td class="mono type-sm tabular right blood-val">{formatBloodMs(scene.bloodMs)}</td>
+                  <td class="mono type-sm tabular right">{formatBloodMs(scene.rustMs)}</td>
+                  <td class="mono type-sm tabular right muted">{formatBloodMs(scene.nativeMs)} <small class="native-tag">({scene.nativeName})</small></td>
+                  <td class="mono type-sm tabular right blood-ratio">{scene.vsRustRatio}</td>
+                  <td class="mono type-sm tabular right">{scene.vsNativeRatio}</td>
+                </tr>
+              ));
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="blood-bench-foot">
+      <span class="mono type-sm muted">{BLOOD_META.benchMeta}</span>
+      <a href={BLOOD_META.benchScriptUrl} class="text-link type-sm" target="_blank" rel="noopener noreferrer">Reproduce with bench-vs-rust.py &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band-blood {
+    background-color: var(--bg-paper);
+    padding-block: clamp(2.75rem, 5.5vw, 4rem);
+    border-top: 1px solid var(--border);
+  }
+  .blood-page-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .blood-page-link:hover {
+    border-color: #dc1f3a;
+    color: #dc1f3a;
+  }
+  :global(html[data-theme='dark']) .blood-page-link:hover {
+    color: #ff6b7c;
+  }
+  .blood-bench-card {
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.25rem 1.25rem;
+  }
+  .blood-table th.right,
+  .blood-table td.right {
+    text-align: right;
+  }
+  .blood-table td.right {
+    padding-right: 0.75rem;
+  }
+  .blood-table th.right:last-child,
+  .blood-table td.right:last-child {
+    padding-right: 0;
+  }
+  .blood-val {
+    color: var(--ink-primary);
+    font-weight: 650;
+  }
+  .blood-ratio {
+    color: #dc1f3a;
+    font-weight: 700;
+  }
+  :global(html[data-theme='dark']) .blood-ratio {
+    color: #ff6b7c;
+  }
+  .native-tag {
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+  }
+  .blood-bench-foot {
+    margin-top: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .nowrap-cell {
+    white-space: nowrap;
+  }
+</style>

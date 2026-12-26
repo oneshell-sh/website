@@ -1,3 +1,5 @@
+import { initBloodReturnReveal } from './bloodReturnReveal';
+
 const ENTER_STORAGE_KEY = 'osh-blood-enter';
 
 let initialized = false;
@@ -109,6 +111,7 @@ function handlePrefetchTarget(target: EventTarget | null): void {
 export function initBloodTransition(): void {
   if (initialized) return;
   initialized = true;
+  initBloodReturnReveal();
 
   window.addEventListener('pageshow', () => {
     bloodExitArmed = false;

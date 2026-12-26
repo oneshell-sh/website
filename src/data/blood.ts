@@ -1,7 +1,7 @@
 export type BloodDialectId = 'zsh' | 'bash' | 'dash';
 
 export interface BloodCommand {
-  readonly id: 'isolated' | 'replace' | 'brew' | 'source';
+  readonly id: 'script' | 'brew' | 'source';
   readonly label: string;
   readonly cmd: string;
   readonly copyLabel: string;
@@ -40,29 +40,23 @@ export interface BloodSafetyItem {
 
 export const BLOOD_META = {
   toolchain: 'Blood v0.0.23',
-  versionLabel: 'v0.1.0-alpha.1',
+  versionLabel: 'v0.1.0-alpha.2',
   binarySize: '7.85 MiB',
   bloodLangUrl: 'https://blood-lang.org',
   oshRepoUrl: 'https://github.com/oneshell-sh/osh-blood',
-  releaseUrl: 'https://github.com/oneshell-sh/osh-blood/releases/tag/v0.1.0-alpha.1',
+  releaseUrl: 'https://github.com/oneshell-sh/osh-blood/releases/tag/v0.1.0-alpha.2',
   benchScriptUrl: 'https://github.com/oneshell-sh/osh-blood/blob/main/scripts/bench-vs-rust.py',
   tlaUrl: 'https://github.com/oneshell-sh/osh-blood/tree/main/docs/tla',
   benchMeta:
-    'osh-blood 0.1.0-alpha.1 (Blood v0.0.23) vs Rust osh 0.1.2 · Linux x86-64 (performance), median of 9 interleaved runs, identical stdout',
+    'osh-blood v0.1.0-alpha.2 (Blood v0.0.23) vs Rust osh 0.1.2 · Linux x86-64, performance governor, median of 9 runs',
 } as const;
 
 export const BLOOD_COMMANDS: readonly BloodCommand[] = [
   {
-    id: 'isolated',
-    label: 'Isolated',
-    cmd: 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --version v0.1.0-alpha.1 --dest "$HOME/.local/opt/osh-blood/bin" --no-shims',
-    copyLabel: 'Copy isolated Blood trial command',
-  },
-  {
-    id: 'replace',
-    label: 'Replace',
-    cmd: 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --version v0.1.0-alpha.1',
-    copyLabel: 'Copy in-place Blood install command',
+    id: 'script',
+    label: 'Script',
+    cmd: 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood',
+    copyLabel: 'Copy Blood install script command',
   },
   {
     id: 'brew',
@@ -73,7 +67,7 @@ export const BLOOD_COMMANDS: readonly BloodCommand[] = [
   {
     id: 'source',
     label: 'Source',
-    cmd: 'blood build --release --lto full osh_cli.main -o ./osh && ./osh install-shims',
+    cmd: 'git clone https://github.com/oneshell-sh/osh-blood.git && cd osh-blood && blood build --release --lto full osh_cli.main -o ./osh',
     copyLabel: 'Copy Blood source build command',
   },
 ];
@@ -137,20 +131,23 @@ export const BLOOD_RACE_DATA: Record<BloodDialectId, BloodDialectRaceData> = {
   },
 };
 
-export const BLOOD_PEAK_VS_RUST = BLOOD_RACE_DATA.dash.scenes[2].vsRustRatio;
+const dashCallsScene = BLOOD_RACE_DATA.dash.scenes[1];
+const dashGlobScene = BLOOD_RACE_DATA.dash.scenes[2];
+
+export const BLOOD_PEAK_VS_RUST = dashGlobScene.vsRustRatio;
 
 export const BLOOD_PILLAR_BARS: readonly BloodPillarBar[] = [
   {
-    label: 'Glob & trim (20k)',
-    delta: formatRatio(2.139, 1.128),
-    bloodMs: 1.128,
-    rivalMs: 2.139,
+    label: dashGlobScene.label,
+    delta: dashGlobScene.vsRustRatio,
+    bloodMs: dashGlobScene.bloodMs,
+    rivalMs: dashGlobScene.rustMs,
   },
   {
     label: 'Dash function calls (50k)',
-    delta: formatRatio(2.005, 1.115),
-    bloodMs: 1.115,
-    rivalMs: 2.005,
+    delta: dashCallsScene.vsRustRatio,
+    bloodMs: dashCallsScene.bloodMs,
+    rivalMs: dashCallsScene.rustMs,
   },
   {
     label: "Startup (50x -c ':')",
@@ -162,30 +159,17 @@ export const BLOOD_PILLAR_BARS: readonly BloodPillarBar[] = [
 
 export const BLOOD_SAFETY_ITEMS: readonly BloodSafetyItem[] = [
   {
-    title: '5 TLA+ specs & 8 conformance suites',
-    desc: 'Five TLA+ models with 11 negative-control mutants via everystate, plus 8 pkg/verify Spec.conform suites and 23 mutants.',
+    title: 'TLA+ state models',
+    desc: '5 specs cover parser, job control, signals, JIT, and shims against 11 mutants.',
   },
   {
-    title: 'Two FFI boundaries',
-    desc: 'Only osh.sys and osh.jit link C11; every other package uses typed effects with zero std.Unsafe.',
+    title: 'Conformance suites',
+    desc: '8 pkg/verify suites and 23 negative-control mutants check runtime contracts.',
   },
   {
-    title: 'Pure-Blood ZLE editor',
-    desc: 'Inline ghost-text, Vi/Emacs keymaps, grouped menus, and Atuin inline protocol.',
+    title: 'Minimal C boundary',
+    desc: 'Only osh.sys and osh.jit call C11. All other packages avoid std.Unsafe.',
   },
-];
-
-export const BLOOD_CHIPS: readonly string[] = [
-  'Zsh 5.9.3',
-  'Bash 5.3',
-  'POSIX sh',
-  'osh.zle',
-  'x86-64 OSR JIT',
-  'ARM64 VM fallback',
-  'pkg/verify',
-  'Typed effects',
-  '7.85 MiB binary',
-  'No LLVM',
 ];
 
 export const MIN_BLOOD_BAR_PCT = 2;
@@ -193,6 +177,30 @@ export const MIN_BLOOD_BAR_PCT = 2;
 export function bloodBarWidthPct(valueMs: number, maxMs: number): number {
   if (maxMs <= 0) return 100;
   return Math.min(100, Math.max(MIN_BLOOD_BAR_PCT, Number(((valueMs / maxMs) * 100).toFixed(2))));
+}
+
+export function bloodTripleBarPcts(
+  bloodMs: number,
+  rustMs: number,
+  nativeMs: number,
+): { bloodPct: number; rustPct: number; nativePct: number } {
+  const maxMs = Math.max(bloodMs, rustMs, nativeMs, 0.01);
+  const rawBlood = (bloodMs / maxMs) * 100;
+  const rawRust = (rustMs / maxMs) * 100;
+  const nativePct = Math.min(100, Math.max(MIN_BLOOD_BAR_PCT, Number(((nativeMs / maxMs) * 100).toFixed(2))));
+  if (rawBlood < MIN_BLOOD_BAR_PCT && bloodMs > 0 && rustMs >= bloodMs) {
+    const bloodPct = MIN_BLOOD_BAR_PCT;
+    const rustPct = Math.min(
+      nativePct,
+      Math.max(Number((bloodPct * (rustMs / bloodMs)).toFixed(2)), Number(rawRust.toFixed(2))),
+    );
+    return { bloodPct, rustPct, nativePct };
+  }
+  return {
+    bloodPct: bloodBarWidthPct(bloodMs, maxMs),
+    rustPct: bloodBarWidthPct(rustMs, maxMs),
+    nativePct,
+  };
 }
 
 export function formatBloodMs(val: number): string {

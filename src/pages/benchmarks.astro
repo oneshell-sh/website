@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PluginRatioPlot from '../components/PluginRatioPlot.astro';
+import BloodBenchSection from '../components/BloodBenchSection.astro';
 import { BENCH_SUMMARY_CARDS } from '../data/benchOverview';
 import {
   BENCH_META,
@@ -45,6 +46,7 @@ const subnavItems = [
   { id: 'compute', label: 'Compute' },
   { id: 'plugins', label: 'Plugins' },
   { id: 'method', label: 'Methodology' },
+  { id: 'blood', label: 'Blood Edition' },
 ] as const;
 ---
 
@@ -324,10 +326,12 @@ const subnavItems = [
       </div>
     </div>
   </section>
+
+  <BloodBenchSection />
 </BaseLayout>
 
 <style>
-  #overview, #compute, #plugins, #method { scroll-margin-top: calc(var(--header-h) + 56px); }
+  #overview, #compute, #plugins, #method, #blood { scroll-margin-top: calc(var(--header-h) + 56px); }
   .bench-hero { padding: clamp(2rem, 4.5vw, 3.25rem) 0 clamp(2.5rem, 5vw, 3.5rem); border-bottom: 1px solid var(--border); }
   .hero-lead { max-width: 66ch; margin-bottom: 1.45rem; }
   .bench-title { margin: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; color: var(--ink-primary); }

@@ -40,6 +40,7 @@ const requiredDist = [
   'benchmarks-summary.json',
   'sitemap-index.xml',
   'og-image.png',
+  'og-blood.png',
   '_headers',
 ];
 
@@ -198,8 +199,8 @@ if (fs.existsSync(installScript)) {
 
   const dryCases = [
     { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
-    { args: ['--blood', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: latest', 'resolved at install time'] },
-    { args: ['--blood', '--version', 'v0.1.0-alpha.1', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: v0.1.0-alpha.1', 'osh-v0.1.0-alpha.1-'] },
+    { args: ['--blood', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: latest', 'resolved at install time', '/.local/opt/osh-blood/bin/osh', 'shims: disabled'] },
+    { args: ['--blood', '--version', 'v0.1.0-alpha.2', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: v0.1.0-alpha.2', 'osh-v0.1.0-alpha.2-'] },
     { args: ['--version', 'v0.1.3', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.3', 'osh-v0.1.3-'] },
     { args: ['--version', '0.1.3', '--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: v0.1.3', 'osh-v0.1.3-'] },
     { args: ['--uninstall', '--dry-run'], expects: ['mode: uninstall (dry-run)'] },
@@ -319,6 +320,29 @@ if (fs.existsSync(installScript)) {
     }
     if (uninstallOut.includes(`would remove shim: ${foreignShim}`)) {
       errors.push(`install.sh --uninstall --dry-run listed foreign shim pointing to another osh install:\n${uninstallOut}`);
+    }
+
+    // Blood edition refuses to overwrite existing non-Blood osh without --replace
+    let bloodRefused = false;
+    try {
+      execFileSync(
+        'bash',
+        [installScript, '--blood', '--dry-run', '--dest', tmpBinDir],
+        { encoding: 'utf8', env: realAccountEnv, stdio: 'pipe' },
+      );
+    } catch (bloodErr) {
+      bloodRefused = bloodErr.status === 2 && String(bloodErr.stderr || '').includes('--replace');
+    }
+    if (!bloodRefused) {
+      errors.push('install.sh --blood --dry-run did not refuse existing non-Blood osh without --replace (exit 2)');
+    }
+    const bloodReplaced = execFileSync(
+      'bash',
+      [installScript, '--blood', '--dry-run', '--dest', tmpBinDir, '--replace'],
+      { encoding: 'utf8', env: realAccountEnv },
+    );
+    if (!bloodReplaced.includes('repo: oneshell-sh/osh-blood')) {
+      errors.push(`install.sh --blood --dry-run --replace did not succeed:\n${bloodReplaced}`);
     }
   } finally {
     fs.rmSync(tmpGuard, { recursive: true, force: true });

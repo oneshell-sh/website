@@ -12,6 +12,7 @@ interface Props {
   transparentHeader?: boolean;
   canonicalPath?: string;
   noindex?: boolean;
+  enableBloodReturn?: boolean;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   transparentHeader = false,
   canonicalPath,
   noindex = false,
+  enableBloodReturn = false,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, SITE.url).href;
@@ -55,6 +57,7 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#FBFBFB" />
     <script is:inline src="/theme-init.js"></script>
+    {enableBloodReturn && <script is:inline src="/blood-exit-init.js"></script>}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
@@ -76,6 +79,7 @@ const jsonLd = {
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
+    {enableBloodReturn && <canvas class="blood-return-overlay" data-blood-return-overlay aria-hidden="true"></canvas>}
     <BloodRibbon />
     <SiteHeader currentPath={Astro.url.pathname} transparentAtTop={transparentHeader} />
     <main id="main-content">

@@ -2,14 +2,68 @@ import { barWidthPct, formatMs } from '../data/benchmarks';
 import type { RaceScene, ShellId, ShellInstrumentData } from '../data/instrument';
 import { copyText } from './clipboard';
 
-export function initHeroInstrument() {
+declare global {
+  interface Window {
+    __oshReturnActive?: boolean;
+  }
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isShellId(value: string | undefined): value is ShellId {
+  return value === 'zsh' || value === 'bash' || value === 'dash';
+}
+
+function isRaceScene(value: unknown): value is RaceScene {
+  return (
+    isObject(value) &&
+    typeof value.id === 'string' &&
+    typeof value.label === 'string' &&
+    typeof value.ratio === 'string' &&
+    typeof value.leftName === 'string' &&
+    typeof value.rightName === 'string' &&
+    typeof value.leftMs === 'number' &&
+    typeof value.rightMs === 'number'
+  );
+}
+
+function isShellData(value: unknown): value is ShellInstrumentData {
+  return (
+    isObject(value) &&
+    (value.id === 'zsh' || value.id === 'bash' || value.id === 'dash') &&
+    Array.isArray(value.scenes) &&
+    value.scenes.length > 0 &&
+    value.scenes.every(isRaceScene)
+  );
+}
+
+function readShellData(): Partial<Record<ShellId, ShellInstrumentData>> {
   const dataEl = document.getElementById('osh-shell-data');
+  if (!dataEl?.textContent) return {};
+  try {
+    const parsed: unknown = JSON.parse(dataEl.textContent);
+    if (!isObject(parsed)) return {};
+    const out: Partial<Record<ShellId, ShellInstrumentData>> = {};
+    for (const id of ['zsh', 'bash', 'dash'] as const) {
+      const candidate = parsed[id];
+      if (isShellData(candidate)) out[id] = candidate;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+const BAR_ANIM_MS = 520;
+
+export function initHeroInstrument(): void {
+  const shellData = readShellData();
   const root = document.querySelector<HTMLElement>('[data-instrument]');
+  const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (dataEl?.textContent && root) {
-    const shellData = JSON.parse(dataEl.textContent) as Record<ShellId, ShellInstrumentData>;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  if (root) {
     const sceneTabs = root.querySelector<HTMLElement>('[data-scene-tabs]');
     const leftName = root.querySelector<HTMLElement>('[data-left-name]');
     const rightName = root.querySelector<HTMLElement>('[data-right-name]');
@@ -20,63 +74,85 @@ export function initHeroInstrument() {
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
     const ratioSr = root.querySelector<HTMLElement>('[data-ratio-sr]');
     const replayNote = root.querySelector<HTMLElement>('[data-replay-note]');
+    const statusEl = root.querySelector<HTMLElement>('[data-bench-status]');
 
     let activeShell: ShellId = 'zsh';
+    let currentScene: RaceScene | null = null;
     let rafId = 0;
 
-    function renderFrame(scene: RaceScene, elapsedMs: number) {
-      const lMs = scene.leftMs || 1;
-      const rMs = scene.rightMs || 1;
-      const lRatio = Math.min(1, elapsedMs / lMs);
-      const rRatio = Math.min(1, elapsedMs / rMs);
-      const rTargetPct = barWidthPct(rMs, lMs);
+    const applyBarScale = (progress: number) => {
+      const clamped = Math.max(0, Math.min(1, progress));
+      const t = `scaleX(${clamped.toFixed(4)})`;
+      if (leftFill) leftFill.style.transform = t;
+      if (rightFill) rightFill.style.transform = t;
+    };
 
-      if (leftFill) leftFill.style.width = `${(lRatio * 100).toFixed(2)}%`;
-      if (rightFill) rightFill.style.width = `${(rRatio * rTargetPct).toFixed(2)}%`;
-      if (leftTime) leftTime.textContent = formatMs(Math.min(elapsedMs, lMs));
-      if (rightTime) rightTime.textContent = formatMs(Math.min(elapsedMs, rMs));
-    }
+    const setFinalValues = (scene: RaceScene) => {
+      const lMs = Math.max(scene.leftMs, 0.01);
+      const rMs = Math.max(scene.rightMs, 0.01);
+      if (leftName) leftName.textContent = scene.leftName;
+      if (rightName) rightName.textContent = scene.rightName;
+      if (leftTime) leftTime.textContent = formatMs(scene.leftMs);
+      if (rightTime) rightTime.textContent = formatMs(scene.rightMs);
+      if (leftFill) leftFill.style.width = '100%';
+      if (rightFill) rightFill.style.width = `${barWidthPct(rMs, lMs).toFixed(2)}%`;
+      if (ratioNum) ratioNum.textContent = scene.ratio;
+      if (ratioSr) ratioSr.textContent = `than ${scene.leftName}`;
+      if (replayNote) replayNote.textContent = 'Measured ratio';
+    };
 
-    function runScene(sceneId: string) {
-      cancelAnimationFrame(rafId);
+    const animateBars = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (reducedMq.matches) {
+        applyBarScale(1);
+        return;
+      }
+      const start = performance.now();
+      applyBarScale(0);
+      const tick = (now: number) => {
+        const raw = Math.min(1, (now - start) / BAR_ANIM_MS);
+        const eased = 1 - Math.pow(1 - raw, 3);
+        applyBarScale(eased);
+        if (raw < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          rafId = 0;
+        }
+      };
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const runScene = (sceneId: string, announce: boolean, deferAnim = false) => {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
       const data = shellData[activeShell];
+      if (!data) return;
       const scene = data.scenes.find((s) => s.id === sceneId) ?? data.scenes[0];
+      currentScene = scene;
 
       sceneTabs?.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.scene === scene.id));
       });
-      if (leftName) leftName.textContent = scene.leftName;
-      if (rightName) rightName.textContent = scene.rightName;
-      if (ratioNum) ratioNum.textContent = scene.ratio;
-      if (ratioSr) ratioSr.textContent = `than ${scene.leftName}`;
+      setFinalValues(scene);
 
-      const targetMs = scene.leftMs || 1;
-      if (reduced) {
-        if (replayNote) replayNote.textContent = 'Measured ratio';
-        renderFrame(scene, targetMs);
+      if (announce && statusEl) {
+        statusEl.textContent = `${scene.label}: ${scene.rightName} ${formatMs(scene.rightMs)}, ${scene.leftName} ${formatMs(scene.leftMs)}, ${scene.ratio} faster.`;
+      }
+
+      if (deferAnim) {
+        applyBarScale(1);
         return;
       }
-      const start = performance.now();
-      const targetRealMs = Math.max(targetMs * 4, 1300);
-      const slowFactor = Math.max(1, Math.round(targetRealMs / targetMs));
-      if (replayNote) replayNote.textContent = `Replay slowed ${slowFactor}x`;
-      const scale = targetMs / targetRealMs;
+      animateBars();
+    };
 
-      const tick = (now: number) => {
-        const elapsed = (now - start) * scale;
-        renderFrame(scene, elapsed);
-        if (elapsed < targetMs) {
-          rafId = requestAnimationFrame(tick);
-        }
-      };
-      rafId = requestAnimationFrame(tick);
-    }
-
-    function applyShell(id: ShellId) {
-      activeShell = id;
+    const applyShell = (id: ShellId, announce: boolean, deferAnim = false) => {
       const data = shellData[id];
+      if (!data) return;
+      activeShell = id;
 
-      root?.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
+      root.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.shellBtn === id));
       });
 
@@ -87,39 +163,42 @@ export function initHeroInstrument() {
           btn.dataset.scene = scene.id;
           btn.setAttribute('aria-pressed', 'false');
           btn.textContent = scene.label;
-          btn.addEventListener('click', () => runScene(scene.id));
+          btn.addEventListener('click', () => runScene(scene.id, true));
           return btn;
         });
         sceneTabs.replaceChildren(...buttons);
       }
 
-      runScene(data.scenes[0].id);
-    }
+      runScene(data.scenes[0].id, announce, deferAnim);
+    };
 
-    const DIALECT_RING = ['zsh', 'bash', 'dash', 'sh'] as const;
-    const dialectChip = document.querySelector<HTMLElement>('[data-dialect-chip]');
-    const dialectToggle = document.querySelector<HTMLButtonElement>('[data-dialect-toggle]');
+    const DIALECT_RING: readonly string[] = ['zsh', 'bash', 'dash', 'sh'];
     const dialectCycle = document.querySelector<HTMLElement>('[data-dialect-cycle]');
+    const dialectChip = dialectCycle?.closest<HTMLElement>('.sub-try') ?? null;
     let cycleIndex = 0;
-    let cycleInterval: number | undefined;
+    let cycleTimer: number | undefined;
     let swapTimer: number | undefined;
-    let pausedByUser = reduced;
     let hoverPaused = false;
 
-    function stopDialectCycle() {
-      if (cycleInterval !== undefined) {
-        window.clearInterval(cycleInterval);
-        cycleInterval = undefined;
+    const stopDialectCycle = () => {
+      if (cycleTimer !== undefined) {
+        window.clearInterval(cycleTimer);
+        cycleTimer = undefined;
       }
-    }
+      if (swapTimer !== undefined) {
+        window.clearTimeout(swapTimer);
+        swapTimer = undefined;
+      }
+      dialectCycle?.classList.remove('is-swapping');
+    };
 
-    function swapDialectText(next: string) {
+    const swapDialectText = (next: string) => {
       if (!dialectCycle || dialectCycle.textContent === next) return;
       if (swapTimer !== undefined) {
         window.clearTimeout(swapTimer);
         swapTimer = undefined;
       }
-      if (reduced) {
+      if (reducedMq.matches) {
         dialectCycle.textContent = next;
         return;
       }
@@ -129,77 +208,57 @@ export function initHeroInstrument() {
         dialectCycle.classList.remove('is-swapping');
         swapTimer = undefined;
       }, 150);
-    }
+    };
 
-    function startDialectCycle() {
-      if (pausedByUser || hoverPaused || reduced || !dialectCycle || cycleInterval !== undefined) {
-        return;
-      }
-      cycleInterval = window.setInterval(() => {
+    const startDialectCycle = () => {
+      if (hoverPaused || reducedMq.matches || !dialectCycle || cycleTimer !== undefined) return;
+      cycleTimer = window.setInterval(() => {
         cycleIndex = (cycleIndex + 1) % DIALECT_RING.length;
         swapDialectText(DIALECT_RING[cycleIndex]);
       }, 2000);
-    }
-
-    const toggleDialectPause = () => {
-      pausedByUser = !pausedByUser;
-      dialectToggle?.setAttribute('aria-pressed', String(pausedByUser));
-      if (pausedByUser) stopDialectCycle();
-      else startDialectCycle();
     };
 
-    if (dialectToggle) {
-      if (reduced) {
-        dialectToggle.hidden = true;
-        dialectToggle.disabled = true;
-      } else {
-        dialectToggle.addEventListener('click', toggleDialectPause);
-        dialectToggle.addEventListener('mouseenter', () => {
-          hoverPaused = true;
-          stopDialectCycle();
-        });
-        dialectToggle.addEventListener('mouseleave', () => {
-          hoverPaused = false;
-          startDialectCycle();
-        });
-        dialectToggle.addEventListener('focus', () => {
-          hoverPaused = true;
-          stopDialectCycle();
-        });
-        dialectToggle.addEventListener('blur', () => {
-          hoverPaused = false;
-          startDialectCycle();
-        });
-      }
-    }
+    dialectChip?.addEventListener('mouseenter', () => {
+      hoverPaused = true;
+      stopDialectCycle();
+    });
+    dialectChip?.addEventListener('mouseleave', () => {
+      hoverPaused = false;
+      startDialectCycle();
+    });
 
-    if (dialectChip && !reduced) {
-      dialectChip.addEventListener('click', toggleDialectPause);
-      dialectChip.addEventListener('mouseenter', () => {
-        hoverPaused = true;
+    reducedMq.addEventListener('change', (event) => {
+      if (event.matches) {
         stopDialectCycle();
-      });
-      dialectChip.addEventListener('mouseleave', () => {
-        hoverPaused = false;
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        if (currentScene) setFinalValues(currentScene);
+        applyBarScale(1);
+      } else {
         startDialectCycle();
-      });
-    }
+      }
+    });
 
     startDialectCycle();
 
     root.querySelectorAll<HTMLButtonElement>('[data-shell-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.shellBtn as ShellId | undefined;
-        if (id && id in shellData) {
+        const id = btn.dataset.shellBtn;
+        if (isShellId(id) && id in shellData) {
           const idx = DIALECT_RING.indexOf(id);
           if (idx >= 0) cycleIndex = idx;
           swapDialectText(id);
-          applyShell(id);
+          applyShell(id, true);
         }
       });
     });
 
-    applyShell('zsh');
+    const returnActive =
+      document.documentElement.dataset.bloodReturn === 'out' || Boolean(window.__oshReturnActive);
+    applyShell('zsh', false, returnActive);
+    if (returnActive) {
+      window.addEventListener('osh:blood-return-end', () => animateBars(), { once: true });
+    }
   }
 
   const installBar = document.querySelector<HTMLElement>('[data-install-bar]');
@@ -211,6 +270,7 @@ export function initHeroInstrument() {
     const methodTabs = document.querySelectorAll<HTMLButtonElement>('[data-install-method]');
     let copiedStatus = 'Command copied.';
     let copyTimer: number | undefined;
+    let copySeq = 0;
 
     const resetCopyState = () => {
       if (copyTimer !== undefined) {
@@ -228,6 +288,7 @@ export function initHeroInstrument() {
       tab.addEventListener('click', () => {
         const nextCmd = tab.dataset.installCmdVal;
         if (!nextCmd || !cmd) return;
+        copySeq += 1;
         methodTabs.forEach((item) => {
           item.setAttribute('aria-pressed', String(item === tab));
         });
@@ -244,7 +305,9 @@ export function initHeroInstrument() {
     btn?.addEventListener('click', async () => {
       const text = cmd?.textContent?.trim() ?? '';
       if (!text) return;
+      const seq = ++copySeq;
       const ok = await copyText(text);
+      if (seq !== copySeq) return;
       btn.dataset.copied = ok ? 'true' : 'false';
       btn.dataset.copyState = ok ? 'copied' : 'error';
       if (btnLabel) btnLabel.textContent = ok ? 'Copied' : 'Failed';

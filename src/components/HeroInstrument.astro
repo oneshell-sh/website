@@ -20,7 +20,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     <div class="hero-copy">
       <h1 class="hero-title">Keep your dotfiles.<br />Lose the lag.</h1>
       <p class="hero-sub">
-        One drop-in binary for Zsh, Bash, POSIX sh, and dash, with a built-in JIT. Installs beside your current shell; try it with <span class="sub-try-wrap"><code class="sub-try" data-dialect-chip title="Hover or click to pause">osh <span class="dialect-slot" data-dialect-cycle>zsh</span></code><button type="button" class="dialect-pause" data-dialect-toggle aria-pressed="false" aria-label="Pause shell dialect cycle" title="Pause or resume dialect cycle"><svg class="dp-icon dp-pause" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="0.8"></rect><rect x="7" y="1.5" width="3" height="9" rx="0.8"></rect></svg><svg class="dp-icon dp-play" width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.75L10.25 6L2.5 10.25V1.75Z"></path></svg></button></span>
+        Zero-flicker redraws, instant prompts, same Zsh and Bash dotfiles. Try <span class="sub-try-wrap"><code class="sub-try">osh <span class="dialect-slot" data-dialect-cycle>zsh</span></code></span>
       </p>
 
       <div class="install-wrap">
@@ -65,6 +65,14 @@ const serializedData = JSON.stringify(SHELL_DATA);
           </div>
           <a href="/docs" class="method-docs">Docs &rarr;</a>
         </div>
+        <noscript>
+          <p class="noscript-install mono">
+            Alt: <code>brew tap oneshell-sh/tap &amp;&amp; brew trust oneshell-sh/tap &amp;&amp; brew install osh</code> &middot; <code>cargo binstall osh &amp;&amp; osh install-shims</code>
+          </p>
+          <style>
+            .copy-btn, .method-tabs, .dialect-pill, .seg, .menu-toggle { display: none !important; }
+          </style>
+        </noscript>
       </div>
     </div>
 
@@ -131,7 +139,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
           <div class="deck-foot">
             <span class="deck-meta mono">
-              Measured on osh {BENCH_META.oshVersion} ({BENCH_META.hostShort}, median of 9 runs) · <span data-replay-note>Replay slowed 4x</span> · bars &lt;{MIN_BAR_PCT}% clamped
+              Measured on osh {BENCH_META.oshVersion} ({BENCH_META.hostShort}, powersave, median of 9 runs) &middot; <span data-replay-note>Measured ratio</span> &middot; bars &lt;{MIN_BAR_PCT}% clamped
             </span>
             <a href="/benchmarks#method" class="deck-method-link mono">
               Method &amp; all {TOTAL_BENCHMARKS} benchmarks &rarr;
@@ -139,6 +147,8 @@ const serializedData = JSON.stringify(SHELL_DATA);
           </div>
         </div>
       </div>
+
+      <span class="sr-only" role="status" aria-live="polite" data-bench-status></span>
     </div>
   </div>
 </section>
@@ -163,38 +173,19 @@ const serializedData = JSON.stringify(SHELL_DATA);
     font-family: var(--font-mono); font-size: 0.88em; line-height: 1.35; color: var(--ink-primary);
     background-color: var(--bg-surface); border: 1px solid var(--border);
     border-radius: 5px; padding: 0.08em 0.36em; white-space: nowrap;
-    vertical-align: baseline; cursor: pointer;
-    transition: border-color var(--t-fast) var(--ease-out);
+    vertical-align: baseline;
   }
-  .hero-sub .sub-try:hover { border-color: var(--border-strong); }
   .dialect-slot {
     display: inline-block; width: 4ch; text-align: left;
     color: var(--accent); font-weight: 600;
     transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
   }
   .dialect-slot.is-swapping { opacity: 0; transform: translateY(-3px); }
-  .dialect-pause {
-    appearance: none; display: inline-flex; align-items: center; justify-content: center;
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-    background: transparent; border-radius: 4px;
-    color: var(--ink-muted); cursor: pointer;
-    transition: color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
-  }
-  .dialect-pause:focus-visible {
-    position: static; width: 20px; height: 20px; margin: 0;
-    overflow: visible; clip: auto; border: 1px solid var(--border-strong);
-    background-color: var(--bg-surface); color: var(--ink-primary);
-  }
-  .dialect-pause .dp-play { display: none; }
-  .dialect-pause[aria-pressed='true'] .dp-pause { display: none; }
-  .dialect-pause[aria-pressed='true'] .dp-play { display: block; }
   @media (prefers-reduced-motion: reduce) {
     .dialect-slot { transition: none; }
-    .dialect-pause { display: none; }
   }
 
-  .install-wrap { margin: 1.4rem auto 0; display: flex; flex-direction: column; gap: 0.45rem; width: min(100%, 36rem); text-align: left; }
+  .install-wrap { margin: 1.4rem auto 0; display: flex; flex-direction: column; gap: 0.45rem; width: min(100%, 42rem); text-align: left; }
   .install-bar {
     width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
     border: 1px solid var(--border); border-radius: 9999px;
@@ -227,22 +218,31 @@ const serializedData = JSON.stringify(SHELL_DATA);
     border-bottom-color: var(--ink-primary);
   }
   .method-docs {
+    display: inline-flex; align-items: center; min-height: 24px;
     font-size: 0.8125rem; font-weight: 550; color: var(--ink-muted);
     white-space: nowrap; flex-shrink: 0; padding-block: 0.25rem;
     transition: color var(--t-fast) var(--ease-out);
   }
   .method-docs:hover { color: var(--accent); }
+  .noscript-install {
+    margin: 0.25rem 0 0; font-size: 0.72rem; line-height: 1.5; color: var(--ink-muted);
+  }
+  .noscript-install code { font-size: 0.7rem; }
 
   .copy-btn {
     flex-shrink: 0; border: 0; border-radius: 9999px;
     background-color: var(--btn-bg); color: var(--btn-ink); font-size: var(--text-sm);
-    font-weight: 550; padding: 0.48rem 1rem; cursor: pointer;
+    font-weight: 550; min-height: 34px; padding: 0.48rem 1rem; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-    transition: background-color var(--t-fast) var(--ease-out);
+    transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
-  .copy-btn:hover { background-color: var(--btn-bg-hover); }
-  .copy-btn[data-copy-state='error'] { background-color: #B91C1C; color: #FAFAFA; }
-  .copy-btn[data-copy-state='error']:hover { background-color: #991B1B; }
+  .copy-btn:hover { background-color: var(--btn-bg-hover); color: var(--btn-ink); }
+  .copy-btn[data-copy-state='copied'],
+  .copy-btn[data-copied='true'] { background-color: #15803D; color: #FFFFFF; }
+  .copy-btn[data-copy-state='copied']:hover,
+  .copy-btn[data-copied='true']:hover { background-color: #166534; color: #FFFFFF; }
+  .copy-btn[data-copy-state='error'] { background-color: #B91C1C; color: #FFFFFF; }
+  .copy-btn[data-copy-state='error']:hover { background-color: #991B1B; color: #FFFFFF; }
   .copy-btn .copy-icon { display: none; flex-shrink: 0; }
 
   .instrument { margin: clamp(2.25rem, 4vw, 2.75rem) auto 0; max-width: 820px; }
@@ -288,6 +288,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
     transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
   }
   .seg :global(button:hover) { color: #E4E4E7; }
+  .seg :global(button:focus-visible) { outline-offset: -2px; scroll-margin-inline: 28px; }
   .seg :global(button[aria-pressed='true']) { background-color: #27272A; color: #FAFAFA; }
 
   .stage-main { display: grid; grid-template-columns: 1.5fr 0.78fr; align-items: stretch; }
@@ -303,7 +304,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
   .lane.osh .lane-time { color: #FAFAFA; }
 
   .lane-track { width: 100%; height: 12px; background-color: #1F1F24; border-radius: 9999px; overflow: hidden; }
-  .lane-fill { height: 100%; width: 0%; border-radius: 9999px; }
+  .lane-fill { height: 100%; width: 0%; border-radius: 9999px; transform-origin: left center; will-change: transform; }
   .lane-fill.osh {
     background: linear-gradient(90deg, #2563EB, #60A5FA);
     box-shadow: 0 0 16px rgba(59, 130, 246, 0.35);
@@ -331,6 +332,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
   }
   .deck-meta { min-width: 0; }
   .deck-method-link {
+    display: inline-flex; align-items: center; min-height: 24px;
     color: var(--accent-soft); font-weight: 600; white-space: nowrap; flex-shrink: 0;
     transition: color var(--t-fast) var(--ease-out);
   }
@@ -353,7 +355,8 @@ const serializedData = JSON.stringify(SHELL_DATA);
     .hero-title { font-size: clamp(1.9rem, 8.6vw, 2.4rem); }
     .hero-sub { margin: 0.65rem 0 0; font-size: 0.95rem; }
     .install-wrap { margin: 0.95rem 0 0; width: 100%; }
-    .install-bar { width: 100%; border-radius: 12px; padding-left: 0.8rem; }
+    .install-bar { width: 100%; border-radius: 12px; align-items: center; padding-left: 0.8rem; }
+    .install-cmd { font-size: 0.8125rem; -webkit-overflow-scrolling: touch; }
     .copy-btn { border-radius: 8px; padding: 0.48rem; width: 34px; height: 34px; }
     .copy-btn .copy-label { display: none; }
     .copy-btn .copy-icon-copy { display: block; }
