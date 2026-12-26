@@ -9,12 +9,12 @@
           <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"></path>
         </svg>
         <span class="ribbon-stamp mono">BLOOD</span>
-        <span class="ribbon-copy-full">Drop-in Blood replacement for Rust osh: 7.85 MiB binary, up to 1.92x faster</span>
-        <span class="ribbon-copy-short">Drop-in Blood edition: 1.92x faster</span>
+        <span class="ribbon-copy-full">We had a fast shell in Rust. Then we rewrote it in Blood.</span>
+        <span class="ribbon-copy-short">Fast shell in Rust. Now in Blood.</span>
       </div>
       <span class="ribbon-cta mono">
-        <span>Blood Edition</span>
-        <span class="ribbon-arrow" aria-hidden="true">&rarr;</span>
+        <span>Enter /blood</span>
+        <span class="ribbon-arrow" aria-hidden="true">&#8629;</span>
       </span>
     </div>
   </a>
@@ -82,7 +82,7 @@
 
   .ribbon-stamp {
     flex-shrink: 0;
-    background-color: #dc1f3a;
+    background-color: #f23652;
     color: #0a0a0a;
     font-size: 0.72rem;
     font-weight: 800;
@@ -94,7 +94,7 @@
   }
 
   .blood-ribbon:hover .ribbon-stamp {
-    background-color: #f23652;
+    background-color: #ff4258;
   }
 
   .ribbon-copy-full,
@@ -133,7 +133,7 @@
   }
 
   .blood-ribbon:hover .ribbon-arrow {
-    transform: translateX(4px);
+    transform: translateY(1px);
   }
 
   .ribbon-sheen {
@@ -146,7 +146,7 @@
     z-index: 3;
     background: linear-gradient(90deg, transparent 0%, rgba(255, 66, 88, 0.92) 50%, transparent 100%);
     transform: translateX(-100%);
-    animation: ribbon-sheen 6.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation: ribbon-sheen 4.2s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
   }
 
   @keyframes ribbon-sheen {

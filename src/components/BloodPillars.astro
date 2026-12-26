@@ -5,6 +5,7 @@ import {
   BLOOD_PILLAR_BARS,
   BLOOD_SAFETY_ITEMS,
   bloodBarWidthPct,
+  formatBloodMs,
 } from '../data/blood';
 ---
 
@@ -14,7 +15,7 @@ import {
       <article class="pillar-card">
         <h2 class="pillar-title">Faster than Rust</h2>
         <p class="pillar-desc">
-          Pure-Blood Tier-2 x86-64 OSR JIT ships inside a <strong>{BLOOD_META.binarySize}</strong> LTO binary with zero LLVM dependency. Ahead of Rust across all 6 vetted POSIX workloads.
+          Pure-Blood Tier-2 x86-64 OSR JIT ships inside a <strong>{BLOOD_META.binarySize}</strong> LTO binary with zero LLVM dependency. Faster than Rust osh 0.1.2 in the listed compute, startup, and plugin workloads.
         </p>
 
         <div class="mini-bars">
@@ -22,7 +23,7 @@ import {
             <div class="mini-row">
               <div class="mini-meta">
                 <span>{item.label}</span>
-                <strong class="mono tabular">{item.delta}</strong>
+                <strong class="mono tabular">{formatBloodMs(item.bloodMs)} vs {formatBloodMs(item.rivalMs)} &middot; {item.delta}</strong>
               </div>
               <div class="mini-tracks">
                 <div class="mini-track">
@@ -32,20 +33,30 @@ import {
                   ></div>
                 </div>
                 <div class="mini-track">
-                  <div class="mini-fill nat" style="width:100%"></div>
+                  <div class="mini-fill rust" style="width:100%"></div>
                 </div>
               </div>
             </div>
           ))}
         </div>
 
-        <a href="/benchmarks" class="pillar-link">Main benchmarks &rarr;</a>
+        <div class="pillar-links">
+          <a
+            href={BLOOD_META.benchScriptUrl}
+            class="pillar-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Reproduce script &rarr;
+          </a>
+          <a href="/benchmarks" class="pillar-link-secondary">Rust benchmarks</a>
+        </div>
       </article>
 
       <article class="pillar-card">
-        <h2 class="pillar-title">Verified inside Blood</h2>
+        <h2 class="pillar-title">Model-checked invariants</h2>
         <p class="pillar-desc">
-          Built with Blood typed effects and exhaustive model checking.
+          Built with Blood typed effects, formal TLA+ models, and pkg/verify conformance suites.
         </p>
 
         <ul class="ux-list">
@@ -57,20 +68,30 @@ import {
           ))}
         </ul>
 
-        <a
-          href={BLOOD_META.bloodLangUrl}
-          class="pillar-link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Blood language &rarr;
-        </a>
+        <div class="pillar-links">
+          <a
+            href={BLOOD_META.tlaUrl}
+            class="pillar-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            TLA+ specs &rarr;
+          </a>
+          <a
+            href={BLOOD_META.bloodLangUrl}
+            class="pillar-link-secondary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Blood language
+          </a>
+        </div>
       </article>
 
       <article class="pillar-card">
-        <h2 class="pillar-title">Drop-in for Rust osh</h2>
+        <h2 class="pillar-title">Same shell, new language</h2>
         <p class="pillar-desc">
-          Same dotfiles, multicall shims, and CLI commands. Passes <strong>65 / 65</strong> POSIX differential cases, <strong>1,454 / 1,454</strong> Zsh 5.9.3 tests, <strong>86 / 86</strong> GNU Bash 5.3 tests, and <strong>1,108 / 1,108</strong> unit tests.
+          Same dotfiles, multicall shims, and CLI commands (experimental alpha; Tier-2 JIT is x86-64 only, ARM64 falls back to Tier-1 VM). Passes <strong>65 / 65</strong> POSIX diff, <strong>86 / 86</strong> GNU Bash 5.3, <strong>1,454 / 1,454</strong> Zsh 5.9.3 diff (384 env skips; 60 pass / 1 skip / 4 tracked upstream), and <strong>1,108 / 1,108</strong> unit tests.
         </p>
 
         <div class="tool-grid">
@@ -79,7 +100,7 @@ import {
           ))}
         </div>
 
-        <a href="/docs" class="pillar-link">Docs &amp; shims &rarr;</a>
+        <a href="/docs" class="pillar-link pillar-link-solo">Docs &amp; shims &rarr;</a>
       </article>
     </div>
   </div>
@@ -183,11 +204,11 @@ import {
   }
 
   .mini-fill.blood {
-    background-color: var(--blood-red);
+    background-color: var(--blood-control-bg, #f23652);
   }
 
-  .mini-fill.nat {
-    background-color: #4f4649;
+  .mini-fill.rust {
+    background-color: #3b82f6;
   }
 
   .ux-list {
@@ -244,17 +265,38 @@ import {
     white-space: nowrap;
   }
 
-  .pillar-link {
+  .pillar-links {
     margin-top: 0.4rem;
     padding-top: 0.95rem;
     border-top: 1px solid var(--blood-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .pillar-link {
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--blood-ink);
     transition: color 150ms var(--ease-out);
   }
 
-  .pillar-link:hover {
+  .pillar-link-solo {
+    margin-top: 0.4rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--blood-hairline);
+  }
+
+  .pillar-link-secondary {
+    font-size: 0.8rem;
+    color: var(--blood-ink-3);
+    transition: color 150ms var(--ease-out);
+  }
+
+  .pillar-link:hover,
+  .pillar-link-secondary:hover {
     color: var(--blood-red-glow);
   }
 

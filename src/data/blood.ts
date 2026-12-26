@@ -1,7 +1,7 @@
-export type BloodRivalId = 'rust' | 'bash' | 'dash';
+export type BloodDialectId = 'zsh' | 'bash' | 'dash';
 
 export interface BloodCommand {
-  readonly id: 'script' | 'brew' | 'source';
+  readonly id: 'isolated' | 'replace' | 'brew' | 'source';
   readonly label: string;
   readonly cmd: string;
   readonly copyLabel: string;
@@ -10,15 +10,18 @@ export interface BloodCommand {
 export interface BloodRaceScene {
   readonly id: string;
   readonly label: string;
-  readonly ratio: string;
   readonly bloodName: string;
-  readonly rivalName: string;
+  readonly rustName: string;
+  readonly nativeName: string;
   readonly bloodMs: number;
-  readonly rivalMs: number;
+  readonly rustMs: number;
+  readonly nativeMs: number;
+  readonly vsNativeRatio: string;
+  readonly vsRustRatio: string;
 }
 
-export interface BloodRivalRaceData {
-  readonly id: BloodRivalId;
+export interface BloodDialectRaceData {
+  readonly id: BloodDialectId;
   readonly tabLabel: string;
   readonly scenes: readonly BloodRaceScene[];
 }
@@ -42,15 +45,24 @@ export const BLOOD_META = {
   bloodLangUrl: 'https://blood-lang.org',
   oshRepoUrl: 'https://github.com/oneshell-sh/osh-blood',
   releaseUrl: 'https://github.com/oneshell-sh/osh-blood/releases/tag/v0.1.0-alpha.1',
-  benchMeta: 'Blood v0.0.21 baseline, 7 rounds, identical stdout',
+  benchScriptUrl: 'https://github.com/oneshell-sh/osh-blood/blob/main/scripts/bench-vs-rust.py',
+  tlaUrl: 'https://github.com/oneshell-sh/osh-blood/tree/main/docs/tla',
+  benchMeta:
+    'osh-blood 0.1.0-alpha.1 (Blood v0.0.23) vs Rust osh 0.1.2 · Linux x86-64 (performance), median of 9 interleaved runs, identical stdout',
 } as const;
 
 export const BLOOD_COMMANDS: readonly BloodCommand[] = [
   {
-    id: 'script',
-    label: 'Script',
-    cmd: 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood',
-    copyLabel: 'Copy Blood install script command',
+    id: 'isolated',
+    label: 'Isolated',
+    cmd: 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --version v0.1.0-alpha.1 --dest "$HOME/.local/opt/osh-blood/bin" --no-shims',
+    copyLabel: 'Copy isolated Blood trial command',
+  },
+  {
+    id: 'replace',
+    label: 'Replace',
+    cmd: 'curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --version v0.1.0-alpha.1',
+    copyLabel: 'Copy in-place Blood install command',
   },
   {
     id: 'brew',
@@ -66,125 +78,92 @@ export const BLOOD_COMMANDS: readonly BloodCommand[] = [
   },
 ];
 
-export const BLOOD_RIVAL_ORDER: readonly BloodRivalId[] = ['rust', 'bash', 'dash'];
+export const BLOOD_DIALECT_ORDER: readonly BloodDialectId[] = ['zsh', 'bash', 'dash'];
 
-function formatRatio(rivalMs: number, bloodMs: number): string {
-  const ratio = bloodMs > 0 ? rivalMs / bloodMs : 1;
+function formatRatio(otherMs: number, bloodMs: number): string {
+  const ratio = bloodMs > 0 ? otherMs / bloodMs : 1;
   return ratio >= 10 ? `${Math.round(ratio)}x` : `${ratio.toFixed(2)}x`;
 }
 
-export const BLOOD_RACE_DATA: Record<BloodRivalId, BloodRivalRaceData> = {
-  rust: {
-    id: 'rust',
-    tabLabel: 'vs rust',
+function makeScene(
+  id: string,
+  label: string,
+  nativeName: string,
+  bloodMs: number,
+  rustMs: number,
+  nativeMs: number,
+): BloodRaceScene {
+  return {
+    id,
+    label,
+    bloodName: 'osh blood',
+    rustName: 'osh rust',
+    nativeName,
+    bloodMs,
+    rustMs,
+    nativeMs,
+    vsNativeRatio: formatRatio(nativeMs, bloodMs),
+    vsRustRatio: formatRatio(rustMs, bloodMs),
+  };
+}
+
+export const BLOOD_RACE_DATA: Record<BloodDialectId, BloodDialectRaceData> = {
+  zsh: {
+    id: 'zsh',
+    tabLabel: 'zsh',
     scenes: [
-      {
-        id: 'glob-trim',
-        label: 'Glob & trim (20k)',
-        ratio: formatRatio(2.26, 1.18),
-        bloodName: 'blood',
-        rivalName: 'rust',
-        bloodMs: 1.18,
-        rivalMs: 2.26,
-      },
-      {
-        id: 'calls-10k',
-        label: 'Function calls (10k)',
-        ratio: formatRatio(1.54, 0.89),
-        bloodName: 'blood',
-        rivalName: 'rust',
-        bloodMs: 0.89,
-        rivalMs: 1.54,
-      },
-      {
-        id: 'startup-50x',
-        label: 'Startup (50x)',
-        ratio: formatRatio(47.01, 32.88),
-        bloodName: 'blood',
-        rivalName: 'rust',
-        bloodMs: 32.88,
-        rivalMs: 47.01,
-      },
+      makeScene('calls-50k', '50k function calls', 'zsh 5.9.3', 1.588, 2.167, 204.196),
+      makeScene('syntax-hl', 'Syntax highlighting load', 'zsh 5.9.3', 3.032, 3.714, 5.355),
+      makeScene('omz', 'Oh My Zsh startup', 'zsh 5.9.3', 18.516, 20.624, 24.693),
     ],
   },
   bash: {
     id: 'bash',
-    tabLabel: 'vs bash',
+    tabLabel: 'bash',
     scenes: [
-      {
-        id: 'arith-200k',
-        label: '200k arith loop',
-        ratio: formatRatio(360.45, 1.64),
-        bloodName: 'blood',
-        rivalName: 'bash --posix',
-        bloodMs: 1.64,
-        rivalMs: 360.45,
-      },
-      {
-        id: 'branch-50k',
-        label: 'Branch loop (50k)',
-        ratio: formatRatio(176.53, 1.52),
-        bloodName: 'blood',
-        rivalName: 'bash --posix',
-        bloodMs: 1.52,
-        rivalMs: 176.53,
-      },
-      {
-        id: 'glob-trim',
-        label: 'Glob & trim (20k)',
-        ratio: formatRatio(65.46, 1.18),
-        bloodName: 'blood',
-        rivalName: 'bash --posix',
-        bloodMs: 1.18,
-        rivalMs: 65.46,
-      },
+      makeScene('arith-200k', '200k arithmetic loop', 'bash 5.3', 1.647, 2.367, 242.352),
+      makeScene('calls-50k', '50k function calls', 'bash 5.3', 1.614, 2.435, 142.853),
+      makeScene('bcomp', 'bash-completion', 'bash 5.3', 2.553, 3.662, 5.453),
     ],
   },
   dash: {
     id: 'dash',
-    tabLabel: 'vs dash',
+    tabLabel: 'dash',
     scenes: [
-      {
-        id: 'arith-200k',
-        label: '200k arith loop',
-        ratio: formatRatio(139.38, 1.64),
-        bloodName: 'blood',
-        rivalName: 'dash',
-        bloodMs: 1.64,
-        rivalMs: 139.38,
-      },
-      {
-        id: 'branch-50k',
-        label: 'Branch loop (50k)',
-        ratio: formatRatio(76.24, 1.52),
-        bloodName: 'blood',
-        rivalName: 'dash',
-        bloodMs: 1.52,
-        rivalMs: 76.24,
-      },
-      {
-        id: 'glob-trim',
-        label: 'Glob & trim (20k)',
-        ratio: formatRatio(24.66, 1.18),
-        bloodName: 'blood',
-        rivalName: 'dash',
-        bloodMs: 1.18,
-        rivalMs: 24.66,
-      },
+      makeScene('arith-100k', '100k arithmetic loop', 'dash', 1.239, 2.084, 81.215),
+      makeScene('calls-50k', '50k function calls', 'dash', 1.115, 2.005, 56.201),
+      makeScene('glob-trim', 'Glob & trim (20k)', 'dash', 1.128, 2.139, 24.649),
     ],
   },
 };
 
+export const BLOOD_PEAK_VS_RUST = BLOOD_RACE_DATA.dash.scenes[2].vsRustRatio;
+
 export const BLOOD_PILLAR_BARS: readonly BloodPillarBar[] = [
-  { label: 'Glob & trim (20k)', delta: '1.92x', bloodMs: 1.18, rivalMs: 2.26 },
-  { label: 'Function calls (10k)', delta: '1.73x', bloodMs: 0.89, rivalMs: 1.54 },
-  { label: "Startup (50x -c ':')", delta: '1.43x', bloodMs: 32.88, rivalMs: 47.01 },
+  {
+    label: 'Glob & trim (20k)',
+    delta: formatRatio(2.139, 1.128),
+    bloodMs: 1.128,
+    rivalMs: 2.139,
+  },
+  {
+    label: 'Dash function calls (50k)',
+    delta: formatRatio(2.005, 1.115),
+    bloodMs: 1.115,
+    rivalMs: 2.005,
+  },
+  {
+    label: "Startup (50x -c ':')",
+    delta: formatRatio(46.659, 32.682),
+    bloodMs: 32.682,
+    rivalMs: 46.659,
+  },
 ];
 
 export const BLOOD_SAFETY_ITEMS: readonly BloodSafetyItem[] = [
   {
-    title: '8 built-in formal models',
-    desc: 'All 7 Rust TLA+ specs plus JobTableLifecycle proved with pkg/verify and 23 mutants.',
+    title: '5 TLA+ specs & 8 conformance suites',
+    desc: 'Five TLA+ models with 11 negative-control mutants via everystate, plus 8 pkg/verify Spec.conform suites and 23 mutants.',
   },
   {
     title: 'Two FFI boundaries',
@@ -192,7 +171,7 @@ export const BLOOD_SAFETY_ITEMS: readonly BloodSafetyItem[] = [
   },
   {
     title: 'Pure-Blood ZLE editor',
-    desc: 'Inline ghost-text, Vi/Emacs keymaps, grouped menus, and 9.8 ms warm blood check.',
+    desc: 'Inline ghost-text, Vi/Emacs keymaps, grouped menus, and Atuin inline protocol.',
   },
 ];
 
@@ -202,7 +181,7 @@ export const BLOOD_CHIPS: readonly string[] = [
   'POSIX sh',
   'osh.zle',
   'x86-64 OSR JIT',
-  'ARM64 encoder',
+  'ARM64 VM fallback',
   'pkg/verify',
   'Typed effects',
   '7.85 MiB binary',

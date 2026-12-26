@@ -1,9 +1,9 @@
 import {
   bloodBarWidthPct,
   formatBloodMs,
+  type BloodDialectId,
+  type BloodDialectRaceData,
   type BloodRaceScene,
-  type BloodRivalId,
-  type BloodRivalRaceData,
 } from '../data/blood';
 import { initBloodRainReveal } from './bloodRainReveal';
 import { copyText } from './clipboard';
@@ -16,12 +16,15 @@ interface PulseWave {
   alpha: number;
 }
 
+const AMBIENT_MIN_FRAME_MS = 35;
+const AMBIENT_SETTLE_MS = 4500;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function isRivalId(value: string | undefined): value is BloodRivalId {
-  return value === 'rust' || value === 'bash' || value === 'dash';
+function isDialectId(value: string | undefined): value is BloodDialectId {
+  return value === 'zsh' || value === 'bash' || value === 'dash';
 }
 
 function isRaceScene(value: unknown): value is BloodRaceScene {
@@ -29,18 +32,21 @@ function isRaceScene(value: unknown): value is BloodRaceScene {
     isRecord(value) &&
     typeof value.id === 'string' &&
     typeof value.label === 'string' &&
-    typeof value.ratio === 'string' &&
     typeof value.bloodName === 'string' &&
-    typeof value.rivalName === 'string' &&
+    typeof value.rustName === 'string' &&
+    typeof value.nativeName === 'string' &&
     typeof value.bloodMs === 'number' &&
-    typeof value.rivalMs === 'number'
+    typeof value.rustMs === 'number' &&
+    typeof value.nativeMs === 'number' &&
+    typeof value.vsNativeRatio === 'string' &&
+    typeof value.vsRustRatio === 'string'
   );
 }
 
-function isRivalData(value: unknown): value is BloodRivalRaceData {
+function isDialectData(value: unknown): value is BloodDialectRaceData {
   return (
     isRecord(value) &&
-    (value.id === 'rust' || value.id === 'bash' || value.id === 'dash') &&
+    (value.id === 'zsh' || value.id === 'bash' || value.id === 'dash') &&
     typeof value.tabLabel === 'string' &&
     Array.isArray(value.scenes) &&
     value.scenes.length > 0 &&
@@ -48,16 +54,16 @@ function isRivalData(value: unknown): value is BloodRivalRaceData {
   );
 }
 
-function readRaceData(): Partial<Record<BloodRivalId, BloodRivalRaceData>> {
+function readRaceData(): Partial<Record<BloodDialectId, BloodDialectRaceData>> {
   const el = document.getElementById('osh-blood-race-data');
   if (!el?.textContent) return {};
   try {
     const parsed: unknown = JSON.parse(el.textContent);
     if (!isRecord(parsed)) return {};
-    const out: Partial<Record<BloodRivalId, BloodRivalRaceData>> = {};
-    for (const id of ['rust', 'bash', 'dash'] as const) {
+    const out: Partial<Record<BloodDialectId, BloodDialectRaceData>> = {};
+    for (const id of ['zsh', 'bash', 'dash'] as const) {
       const candidate = parsed[id];
-      if (isRivalData(candidate)) out[id] = candidate;
+      if (isDialectData(candidate)) out[id] = candidate;
     }
     return out;
   } catch {
@@ -67,12 +73,47 @@ function readRaceData(): Partial<Record<BloodRivalId, BloodRivalRaceData>> {
 
 function initBloodHeader(): void {
   const header = document.querySelector<HTMLElement>('[data-blood-header]');
-  if (!header) return;
-  const sync = () => {
-    header.classList.toggle('is-scrolled', window.scrollY > 18);
-  };
-  sync();
-  window.addEventListener('scroll', sync, { passive: true });
+  const toggle = document.querySelector<HTMLButtonElement>('[data-blood-menu-toggle]');
+  const mobileNav = document.querySelector<HTMLElement>('[data-blood-mobile-nav]');
+
+  if (header) {
+    const sync = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 18);
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+  }
+
+  if (toggle && mobileNav) {
+    const closeMenu = () => {
+      toggle.setAttribute('aria-expanded', 'false');
+      mobileNav.hidden = true;
+    };
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      mobileNav.hidden = open;
+    });
+
+    mobileNav.querySelectorAll('[data-blood-mobile-link]').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !mobileNav.hidden) {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+
+    const desktopQuery = window.matchMedia('(min-width: 761px)');
+    desktopQuery.addEventListener('change', (event) => {
+      if (event.matches && !mobileNav.hidden) {
+        closeMenu();
+      }
+    });
+  }
 }
 
 function createGrainPattern(ctx: CanvasRenderingContext2D): CanvasPattern | null {
@@ -107,22 +148,32 @@ function initInkCanvas(): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pulseBtn = document.querySelector<HTMLButtonElement>('[data-blood-pulse]');
   const hero = canvas.closest('section');
   const pulses: PulseWave[] = [];
+  let reduced = reducedMq.matches;
   let width = 0;
   let height = 0;
   let rafId = 0;
+  let lastDrawMs = 0;
+  let settleUntilMs = performance.now() + AMBIENT_SETTLE_MS;
   let isVisible = true;
+  let rainPaused = Boolean(window.__oshBloodRainActive);
   let pointerX = 0.5;
   let pointerY = 0.34;
   let grain: CanvasPattern | null = createGrainPattern(ctx);
 
+  const syncPulseButton = () => {
+    if (!pulseBtn) return;
+    pulseBtn.disabled = reduced;
+    pulseBtn.tabIndex = reduced ? -1 : 0;
+  };
+
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     width = rect.width;
     height = rect.height;
     canvas.width = Math.round(width * dpr);
@@ -131,7 +182,7 @@ function initInkCanvas(): void {
     grain = createGrainPattern(ctx);
   };
 
-  const drawFrame = (timeMs: number) => {
+  const drawFrame = (timeMs: number, dtSec: number) => {
     if (width <= 0 || height <= 0) return;
     const t = timeMs * 0.00028;
 
@@ -173,8 +224,8 @@ function initInkCanvas(): void {
 
     for (let i = pulses.length - 1; i >= 0; i -= 1) {
       const wave = pulses[i];
-      wave.radius += 7.5;
-      wave.alpha *= 0.968;
+      wave.radius += 420 * dtSec;
+      wave.alpha *= Math.pow(0.14, dtSec);
       if (wave.alpha < 0.015 || wave.radius > wave.maxRadius) {
         pulses.splice(i, 1);
         continue;
@@ -206,8 +257,19 @@ function initInkCanvas(): void {
   };
 
   const tick = (now: number) => {
-    drawFrame(now);
-    if (!reduced && isVisible && !document.hidden) {
+    if (reduced || rainPaused || !isVisible || document.hidden) {
+      rafId = 0;
+      return;
+    }
+    if (lastDrawMs !== 0 && now - lastDrawMs < AMBIENT_MIN_FRAME_MS) {
+      rafId = window.requestAnimationFrame(tick);
+      return;
+    }
+    const dtSec = lastDrawMs === 0 ? 0.035 : Math.min(0.05, Math.max(0.001, (now - lastDrawMs) / 1000));
+    lastDrawMs = now;
+    drawFrame(now, dtSec);
+
+    if (pulses.length > 0 || now < settleUntilMs) {
       rafId = window.requestAnimationFrame(tick);
     } else {
       rafId = 0;
@@ -215,22 +277,48 @@ function initInkCanvas(): void {
   };
 
   const startLoop = () => {
-    if (reduced || !isVisible || document.hidden || rafId !== 0) return;
+    if (reduced || rainPaused || !isVisible || document.hidden || rafId !== 0) return;
+    lastDrawMs = 0;
     rafId = window.requestAnimationFrame(tick);
   };
 
+  syncPulseButton();
   resize();
-  drawFrame(0);
+  drawFrame(0, 0.035);
   startLoop();
 
   window.addEventListener('resize', () => {
     resize();
-    if (reduced || rafId === 0) drawFrame(performance.now());
+    if (reduced || rafId === 0) drawFrame(performance.now(), 0.035);
   });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopLoop();
-    else startLoop();
+    else if (pulses.length > 0 || performance.now() < settleUntilMs) startLoop();
+  });
+
+  window.addEventListener('osh:blood-rain-start', () => {
+    rainPaused = true;
+    stopLoop();
+  });
+
+  window.addEventListener('osh:blood-rain-end', () => {
+    rainPaused = false;
+    settleUntilMs = performance.now() + 1800;
+    startLoop();
+  });
+
+  reducedMq.addEventListener('change', (event) => {
+    reduced = event.matches;
+    syncPulseButton();
+    if (reduced) {
+      pulses.length = 0;
+      stopLoop();
+      drawFrame(0, 0);
+    } else {
+      settleUntilMs = performance.now() + 1800;
+      startLoop();
+    }
   });
 
   if (hero && 'IntersectionObserver' in window) {
@@ -239,8 +327,8 @@ function initInkCanvas(): void {
         const entry = entries[0];
         if (!entry) return;
         isVisible = entry.isIntersecting;
-        if (isVisible) startLoop();
-        else stopLoop();
+        if (isVisible && (pulses.length > 0 || performance.now() < settleUntilMs)) startLoop();
+        else if (!isVisible) stopLoop();
       },
       { threshold: 0 },
     );
@@ -267,6 +355,7 @@ function initInkCanvas(): void {
       maxRadius: Math.max(width, height) * 0.62,
       alpha: 0.58,
     });
+    settleUntilMs = performance.now() + 1600;
     startLoop();
   };
 
@@ -275,41 +364,50 @@ function initInkCanvas(): void {
 }
 
 function initBloodInstrument(): void {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const raceData = readRaceData();
   const root = document.querySelector<HTMLElement>('[data-blood-instrument]');
 
   if (root) {
     const sceneTabs = root.querySelector<HTMLElement>('[data-blood-scene-tabs]');
     const bloodName = root.querySelector<HTMLElement>('[data-blood-name]');
-    const rivalName = root.querySelector<HTMLElement>('[data-rival-name]');
+    const rustName = root.querySelector<HTMLElement>('[data-rust-name]');
+    const nativeName = root.querySelector<HTMLElement>('[data-native-name]');
     const bloodTime = root.querySelector<HTMLElement>('[data-blood-time]');
-    const rivalTime = root.querySelector<HTMLElement>('[data-rival-time]');
+    const rustTime = root.querySelector<HTMLElement>('[data-rust-time]');
+    const nativeTime = root.querySelector<HTMLElement>('[data-native-time]');
+    const nativeSlower = root.querySelector<HTMLElement>('[data-native-slower]');
     const bloodFill = root.querySelector<HTMLElement>('[data-blood-fill]');
-    const rivalFill = root.querySelector<HTMLElement>('[data-rival-fill]');
+    const rustFill = root.querySelector<HTMLElement>('[data-rust-fill]');
+    const vsRustEl = root.querySelector<HTMLElement>('[data-blood-vs-rust]');
     const ratioEl = root.querySelector<HTMLElement>('[data-blood-ratio]');
-    const ratioSr = root.querySelector<HTMLElement>('[data-blood-ratio-sr]');
     const replayNote = root.querySelector<HTMLElement>('[data-blood-replay-note]');
+    const statusEl = root.querySelector<HTMLElement>('[data-blood-bench-status]');
 
-    let activeRival: BloodRivalId = 'rust';
+    let activeDialect: BloodDialectId = 'zsh';
     let rafId = 0;
 
     const renderFrame = (scene: BloodRaceScene, elapsedMs: number) => {
-      const rMs = scene.rivalMs || 1;
-      const bMs = scene.bloodMs || 1;
-      const rRatio = Math.min(1, elapsedMs / rMs);
-      const bRatio = Math.min(1, elapsedMs / bMs);
-      const targetPct = bloodBarWidthPct(bMs, rMs);
+      const bMs = Math.max(scene.bloodMs, 0.01);
+      const rMs = Math.max(scene.rustMs, 0.01);
+      const maxPairMs = Math.max(bMs, rMs);
 
-      if (rivalFill) rivalFill.style.width = `${(rRatio * 100).toFixed(2)}%`;
-      if (bloodFill) bloodFill.style.width = `${(bRatio * targetPct).toFixed(2)}%`;
-      if (rivalTime) rivalTime.textContent = formatBloodMs(Math.min(elapsedMs, rMs));
-      if (bloodTime) bloodTime.textContent = formatBloodMs(Math.min(elapsedMs, bMs));
+      const bProgress = Math.min(1, elapsedMs / bMs);
+      const rProgress = Math.min(1, elapsedMs / rMs);
+
+      if (bloodFill) {
+        bloodFill.style.width = `${(bProgress * bloodBarWidthPct(bMs, maxPairMs)).toFixed(2)}%`;
+      }
+      if (rustFill) {
+        rustFill.style.width = `${(rProgress * bloodBarWidthPct(rMs, maxPairMs)).toFixed(2)}%`;
+      }
+      if (bloodTime) bloodTime.textContent = formatBloodMs(Math.min(elapsedMs, scene.bloodMs));
+      if (rustTime) rustTime.textContent = formatBloodMs(Math.min(elapsedMs, scene.rustMs));
     };
 
-    const runScene = (sceneId: string) => {
+    const runScene = (sceneId: string, announce: boolean) => {
       window.cancelAnimationFrame(rafId);
-      const data = raceData[activeRival];
+      const data = raceData[activeDialect];
       if (!data) return;
       const scene = data.scenes.find((s) => s.id === sceneId) ?? data.scenes[0];
 
@@ -317,19 +415,26 @@ function initBloodInstrument(): void {
         btn.setAttribute('aria-pressed', String(btn.dataset.bloodScene === scene.id));
       });
       if (bloodName) bloodName.textContent = scene.bloodName;
-      if (rivalName) rivalName.textContent = scene.rivalName;
-      if (ratioEl) ratioEl.textContent = scene.ratio;
-      if (ratioSr) ratioSr.textContent = `than ${scene.rivalName}`;
+      if (rustName) rustName.textContent = scene.rustName;
+      if (nativeName) nativeName.textContent = scene.nativeName;
+      if (nativeTime) nativeTime.textContent = formatBloodMs(scene.nativeMs);
+      if (nativeSlower) nativeSlower.textContent = `${scene.vsNativeRatio} slower`;
+      if (vsRustEl) vsRustEl.textContent = scene.vsRustRatio;
+      if (ratioEl) ratioEl.textContent = `${scene.vsNativeRatio} vs ${scene.nativeName}`;
 
-      const targetMs = scene.rivalMs || 1;
-      if (reduced) {
+      if (announce && statusEl) {
+        statusEl.textContent = `${scene.label}: ${scene.bloodName} ${formatBloodMs(scene.bloodMs)}, ${scene.rustName} ${formatBloodMs(scene.rustMs)}, ${scene.vsRustRatio} faster than rust, ${scene.vsNativeRatio} faster than ${scene.nativeName}.`;
+      }
+
+      const targetMs = Math.max(scene.bloodMs, scene.rustMs, 0.01);
+      if (reducedMq.matches) {
         if (replayNote) replayNote.textContent = 'Measured ratio';
         renderFrame(scene, targetMs);
         return;
       }
 
       const start = performance.now();
-      const targetRealMs = Math.max(targetMs * 4, 1300);
+      const targetRealMs = Math.max(targetMs * 4, 950);
       const slowFactor = Math.max(1, Math.round(targetRealMs / targetMs));
       if (replayNote) replayNote.textContent = `Replay slowed ${slowFactor}x`;
       const scale = targetMs / targetRealMs;
@@ -344,13 +449,13 @@ function initBloodInstrument(): void {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const applyRival = (id: BloodRivalId) => {
+    const applyDialect = (id: BloodDialectId, announce: boolean) => {
       const data = raceData[id];
       if (!data) return;
-      activeRival = id;
+      activeDialect = id;
 
-      root.querySelectorAll<HTMLButtonElement>('[data-blood-rival-btn]').forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.bloodRivalBtn === id));
+      root.querySelectorAll<HTMLButtonElement>('[data-blood-dialect-btn]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.bloodDialectBtn === id));
       });
 
       if (sceneTabs) {
@@ -360,46 +465,41 @@ function initBloodInstrument(): void {
           btn.dataset.bloodScene = scene.id;
           btn.setAttribute('aria-pressed', 'false');
           btn.textContent = scene.label;
-          btn.addEventListener('click', () => runScene(scene.id));
+          btn.addEventListener('click', () => runScene(scene.id, true));
           return btn;
         });
         sceneTabs.replaceChildren(...buttons);
       }
 
-      runScene(data.scenes[0].id);
+      runScene(data.scenes[0].id, announce);
     };
 
-    root.querySelectorAll<HTMLButtonElement>('[data-blood-rival-btn]').forEach((btn) => {
+    root.querySelectorAll<HTMLButtonElement>('[data-blood-dialect-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.bloodRivalBtn;
-        if (isRivalId(id)) applyRival(id);
+        const id = btn.dataset.bloodDialectBtn;
+        if (isDialectId(id)) applyDialect(id, true);
       });
     });
 
-    applyRival('rust');
+    applyDialect('zsh', false);
   }
 
-  // Cycling dialect chip (mirrors main homepage osh zsh/bash/dash/sh)
+  // Accessible cycling dialect button (osh zsh/bash/dash/sh)
   const DIALECT_RING = ['zsh', 'bash', 'dash', 'sh'] as const;
-  const chip = document.querySelector<HTMLElement>('[data-blood-dialect-chip]');
+  const chip = document.querySelector<HTMLButtonElement>('[data-blood-dialect-chip]');
   const slot = document.querySelector<HTMLElement>('[data-blood-dialect-cycle]');
-  if (chip && slot && !reduced) {
+  if (chip && slot) {
     let idx = 0;
-    let paused = false;
+    let paused = reducedMq.matches;
     let timer: number | undefined;
     let swapTimer: number | undefined;
 
-    const start = () => {
-      if (paused || timer !== undefined) return;
-      timer = window.setInterval(() => {
-        idx = (idx + 1) % DIALECT_RING.length;
-        const next = DIALECT_RING[idx];
-        slot.classList.add('is-swapping');
-        swapTimer = window.setTimeout(() => {
-          slot.textContent = next;
-          slot.classList.remove('is-swapping');
-        }, 150);
-      }, 2200);
+    const syncChip = () => {
+      chip.setAttribute('aria-pressed', String(paused));
+      chip.setAttribute(
+        'aria-label',
+        paused ? 'Resume shell dialect cycle' : 'Pause shell dialect cycle',
+      );
     };
 
     const stop = () => {
@@ -411,14 +511,39 @@ function initBloodInstrument(): void {
         window.clearTimeout(swapTimer);
         swapTimer = undefined;
       }
+      slot.classList.remove('is-swapping');
+    };
+
+    const start = () => {
+      if (paused || reducedMq.matches || timer !== undefined) return;
+      timer = window.setInterval(() => {
+        idx = (idx + 1) % DIALECT_RING.length;
+        const next = DIALECT_RING[idx];
+        slot.classList.add('is-swapping');
+        swapTimer = window.setTimeout(() => {
+          slot.textContent = next;
+          slot.classList.remove('is-swapping');
+        }, 150);
+      }, 2200);
     };
 
     chip.addEventListener('click', () => {
       paused = !paused;
+      syncChip();
       if (paused) stop();
       else start();
     });
-    start();
+
+    reducedMq.addEventListener('change', (event) => {
+      if (event.matches) {
+        paused = true;
+        stop();
+        syncChip();
+      }
+    });
+
+    syncChip();
+    if (!paused) start();
   }
 
   // Command bar tabs + copy

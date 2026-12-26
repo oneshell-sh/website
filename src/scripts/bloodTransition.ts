@@ -1,5 +1,4 @@
 const ENTER_STORAGE_KEY = 'osh-blood-enter';
-const MAX_ORIGIN_Y = 120;
 
 let initialized = false;
 let prefetched = false;
@@ -11,13 +10,51 @@ interface ViewTransitionLike {
   finished?: Promise<unknown>;
 }
 
+interface ActivationLike {
+  navigationType?: string;
+  entry?: {
+    url?: string;
+  };
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 function isViewTransitionLike(value: unknown): value is ViewTransitionLike {
   return (
-    typeof value === 'object' &&
-    value !== null &&
+    isObject(value) &&
     'skipTransition' in value &&
     typeof value.skipTransition === 'function'
   );
+}
+
+function isActivationLike(value: unknown): value is ActivationLike {
+  return isObject(value);
+}
+
+function isForwardBloodActivation(event: Event): boolean {
+  if (!('activation' in event) || !isActivationLike(event.activation)) {
+    return true;
+  }
+  const navType =
+    typeof event.activation.navigationType === 'string'
+      ? event.activation.navigationType
+      : '';
+  if (navType === 'traverse') {
+    return false;
+  }
+  const entry = event.activation.entry;
+  if (isObject(entry) && typeof entry.url === 'string' && entry.url.length > 0) {
+    try {
+      const targetUrl = new URL(entry.url, window.location.href);
+      const pathname = targetUrl.pathname.replace(/\/$/, '') || '/';
+      return pathname === '/blood';
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 function skipSilently(vt: ViewTransitionLike): void {
@@ -54,53 +91,79 @@ function storeEnterPayload(clickX: number, originY: number): void {
   }
 }
 
+function findBloodEnterLink(target: EventTarget | null): HTMLAnchorElement | null {
+  if (!(target instanceof Element)) return null;
+  const match = target.closest('a[data-blood-enter]');
+  return match instanceof HTMLAnchorElement ? match : null;
+}
+
+function handlePrefetchTarget(target: EventTarget | null): void {
+  if (prefetched) return;
+  const link = findBloodEnterLink(target);
+  const href = link?.getAttribute('href');
+  if (href) {
+    prefetchHref(href);
+  }
+}
+
 export function initBloodTransition(): void {
   if (initialized) return;
   initialized = true;
-
-  const links = document.querySelectorAll<HTMLAnchorElement>('[data-blood-enter]');
-  if (links.length === 0) return;
 
   window.addEventListener('pageshow', () => {
     bloodExitArmed = false;
   });
 
+  window.addEventListener('pagehide', () => {
+    bloodExitArmed = false;
+  });
+
   window.addEventListener('pageswap', (event) => {
-    if (bloodExitArmed) return;
+    const armed = bloodExitArmed;
+    bloodExitArmed = false;
+    if (armed && isForwardBloodActivation(event)) {
+      return;
+    }
     if ('viewTransition' in event && isViewTransitionLike(event.viewTransition)) {
       skipSilently(event.viewTransition);
     }
   });
 
-  links.forEach((link) => {
-    const href = link.getAttribute('href');
-    if (href) {
-      link.addEventListener('pointerenter', () => prefetchHref(href), { passive: true, once: true });
-      link.addEventListener('focus', () => prefetchHref(href), { passive: true, once: true });
+  document.addEventListener(
+    'pointerover',
+    (event) => handlePrefetchTarget(event.target),
+    { passive: true },
+  );
+
+  document.addEventListener(
+    'focusin',
+    (event) => handlePrefetchTarget(event.target),
+    { passive: true },
+  );
+
+  document.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
     }
 
-    link.addEventListener('click', (event) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return;
-      }
+    const link = findBloodEnterLink(event.target);
+    if (!link) return;
 
-      const ribbon = link.closest('.blood-ribbon');
-      const rawOriginY = ribbon ? ribbon.getBoundingClientRect().bottom : 0;
-      const originY = Math.max(0, Math.min(MAX_ORIGIN_Y, rawOriginY));
-      const clickX = event.clientX > 0 ? event.clientX : window.innerWidth * 0.5;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      return;
+    }
 
-      bloodExitArmed = true;
-      storeEnterPayload(clickX, originY);
-    });
+    const originY = 0;
+    const clickX = event.clientX > 0 ? event.clientX : window.innerWidth * 0.5;
+    bloodExitArmed = true;
+    storeEnterPayload(clickX, originY);
   });
 }

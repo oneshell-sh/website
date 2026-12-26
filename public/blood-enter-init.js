@@ -1,38 +1,19 @@
 (function () {
   var root = document.documentElement;
-  var raw = null;
-  try {
-    raw = sessionStorage.getItem('osh-blood-enter');
-    if (raw !== null) {
-      sessionStorage.removeItem('osh-blood-enter');
-    }
-  } catch (err) {
-    // Ignore storage access errors in private browsing or restricted contexts.
-  }
+  var watchdogTimer = 0;
 
-  var reduced =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (raw && !reduced && 'onpagereveal' in window) {
-    var payload = null;
-    try {
-      payload = JSON.parse(raw);
-    } catch (err) {
-      payload = null;
+  function clearWipe() {
+    if (watchdogTimer) {
+      window.clearTimeout(watchdogTimer);
+      watchdogTimer = 0;
     }
-    if (
-      payload &&
-      typeof payload.ts === 'number' &&
-      Date.now() - payload.ts < 4000
-    ) {
-      var clickX = typeof payload.clickX === 'number' ? payload.clickX : 0;
-      var originY = typeof payload.originY === 'number' ? payload.originY : 0;
-      root.dataset.bloodWipe = 'in';
-      root.dataset.bloodClickX = String(clickX);
-      root.dataset.bloodOriginY = String(originY);
-      root.style.setProperty('--blood-clip', 'polygon(0 0, 100% 0, 100% 0%, 0 0%)');
-    }
+    delete root.dataset.bloodWipe;
+    delete root.dataset.bloodClickX;
+    delete root.dataset.bloodOriginY;
+    root.style.removeProperty('--blood-old-clip');
+    delete window.__oshBloodVT;
+    delete window.__oshBloodVTStart;
+    delete window.__oshBloodRainActive;
   }
 
   function skipSilently(vt) {
@@ -48,24 +29,101 @@
     }
   }
 
+  function getNavType() {
+    var nav = window['navigation'];
+    if (nav && nav.activation && typeof nav.activation.navigationType === 'string') {
+      return nav.activation.navigationType;
+    }
+    return '';
+  }
+
+  function isTraverseNavigation() {
+    return getNavType() === 'traverse';
+  }
+
+  var raw = null;
+  try {
+    raw = sessionStorage.getItem('osh-blood-enter');
+    if (raw !== null) {
+      sessionStorage.removeItem('osh-blood-enter');
+    }
+  } catch (err) {
+    // Ignore storage access errors in private browsing or restricted contexts.
+  }
+
+  var reduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasReveal = 'onpagereveal' in window;
+  var traverse = isTraverseNavigation();
+  var payload = null;
+  var payloadAgeMs = null;
+
+  if (raw) {
+    try {
+      payload = JSON.parse(raw);
+    } catch (err) {
+      payload = null;
+    }
+    if (payload && typeof payload.ts === 'number') {
+      payloadAgeMs = Date.now() - payload.ts;
+    }
+  }
+
+  if (raw && !reduced && !traverse && hasReveal && payload && payloadAgeMs !== null && payloadAgeMs < 4000) {
+    var clickX = typeof payload.clickX === 'number' ? payload.clickX : 0;
+    var originY = typeof payload.originY === 'number' ? payload.originY : 0;
+    root.dataset.bloodWipe = 'in';
+    root.dataset.bloodClickX = String(clickX);
+    root.dataset.bloodOriginY = String(originY);
+    root.style.setProperty('--blood-old-clip', 'inset(0 0 0 0)');
+  }
+
+  window.addEventListener('osh:blood-rain-start', function () {
+    if (watchdogTimer) {
+      window.clearTimeout(watchdogTimer);
+      watchdogTimer = 0;
+    }
+  });
+
   window.addEventListener('pagereveal', function (event) {
     var vt = event && event.viewTransition ? event.viewTransition : null;
+    var revealStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    var navType = getNavType();
+
+    if (navType === 'traverse') {
+      skipSilently(vt);
+      clearWipe();
+      return;
+    }
     if (root.dataset.bloodWipe === 'in' && vt) {
+      if (vt.types && typeof vt.types.add === 'function') {
+        vt.types.add('blood-in');
+      }
       window.__oshBloodVT = vt;
+      window.__oshBloodVTStart = revealStart;
       window.dispatchEvent(new CustomEvent('osh:blood-vt-ready'));
+      watchdogTimer = window.setTimeout(function () {
+        watchdogTimer = 0;
+        if (!window.__oshBloodRainActive) {
+          skipSilently(vt);
+          clearWipe();
+        }
+      }, 1100);
       return;
     }
     skipSilently(vt);
     if (root.dataset.bloodWipe) {
-      delete root.dataset.bloodWipe;
-      delete root.dataset.bloodClickX;
-      delete root.dataset.bloodOriginY;
-      root.style.removeProperty('--blood-clip');
+      clearWipe();
     }
   });
 
   window.addEventListener('pageswap', function (event) {
     var vt = event && event.viewTransition ? event.viewTransition : null;
     skipSilently(vt);
+  });
+
+  window.addEventListener('pagehide', function () {
+    clearWipe();
   });
 })();

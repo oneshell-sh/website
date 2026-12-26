@@ -54,16 +54,17 @@
 - Management commands: osh login-shell [status|set|revert], osh doctor, osh cache status, osh cache clear (OSH_TERM_INTEGRATION=0 disables terminal sync frames and prompt markers)
 
 ## Blood Edition
-- Pre-release: v0.1.0-alpha.1 (https://github.com/oneshell-sh/osh-blood/releases/tag/v0.1.0-alpha.1)
-- Drop-in replacement for the Rust osh binary written in Blood (v0.0.23, same multicall shims and dotfiles for Zsh, Bash, POSIX sh, and dash)
+- Experimental alpha: v0.1.0-alpha.1 (https://github.com/oneshell-sh/osh-blood/releases/tag/v0.1.0-alpha.1); not for production or login shells (Rust osh v0.1.3 remains the stable release)
+- Blood-language rewrite of OneShell (Blood v0.0.23, same dotfiles and multicall shims; Tier-2 x86-64 OSR JIT, Tier-1 VM fallback on ARM64)
 - Source: https://github.com/oneshell-sh/osh-blood
-- Install (Script): curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood
+- Install (isolated trial): curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --version v0.1.0-alpha.1 --dest "$HOME/.local/opt/osh-blood/bin" --no-shims
+- Install (replace osh): curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --version v0.1.0-alpha.1
 - Install (Homebrew): brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh-blood
 - Binary size: 7.85 MiB (LTO full, no LLVM dependency)
 - Verified unit tests: 1,108/1,108 passed
-- Compatibility: 65/65 POSIX differential, 86/86 GNU Bash 5.3, 1,454/1,454 Zsh 5.9.3 differential (60 pass, 1 skip, 4 tracked upstream)
-- Vetted POSIX JIT benchmarks (Blood v0.0.21 baseline): 1.07x to 1.92x faster than Rust osh across B1-B6 (B5 glob trim 1.18 ms vs 2.26 ms, B4 calls 0.89 ms vs 1.54 ms, B3 branch 1.52 ms vs 2.35 ms)
-- Formal verification: 8 built-in pkg/verify models (all 7 Rust TLA+ specs plus JobTableLifecycle), 23 verify.breaks mutants, 2 Spec.conform proofs
+- Compatibility: 65/65 POSIX differential, 86/86 GNU Bash 5.3, 1,454/1,454 Zsh 5.9.3 differential (384 env skips; 60 pass, 1 skip, 4 tracked upstream)
+- Benchmarks (osh-blood 0.1.0-alpha.1 / Blood v0.0.23 vs Rust osh 0.1.2, Linux x86-64, performance governor, median of 9 interleaved runs, identical stdout): up to 1.90x faster on Dash glob & trim (1.13 ms vs 2.14 ms), 1.36x faster on Zsh 50k calls (1.59 ms vs 2.17 ms, 129x vs zsh 5.9.3), 1.43x faster startup (32.7 ms vs 46.7 ms)
+- Formal verification: 5 TLA+ specs (11 mutants via everystate), 8 pkg/verify Spec.conform suites (23 mutants)
 
 ## Pages
 - https://oneshell.sh/
