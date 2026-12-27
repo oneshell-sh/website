@@ -256,7 +256,7 @@ Finally, remove any `osh` `PATH` export from your shell profile and any custom t
 
 ## 7. Optional: Register `osh mcp` for AI coding agents
 
-`osh mcp [zsh|bash|sh|dash] [OPTIONS]` runs a native stdio JSON-RPC 2.0 MCP server (`2025-03-26` / `2024-11-05`) with four lazily forked resident shell workers (`bash`, `zsh`, `sh`, `dash`) and 8 tools (`inspect`, `exec`, `snapshot`, `restore`, `state`, `snapshots`, `reset`, `job`). It needs no Python wrapper, Tokio, or LLVM runtime. Standard shell applets stay pure upstream-flag interfaces (`--dialect` is removed).
+`osh mcp [zsh|bash|sh|dash] [OPTIONS]` runs a native stdio JSON-RPC 2.0 MCP server with four lazily forked resident shell workers (`bash`, `zsh`, `sh`, `dash`) and 8 tools (`inspect`, `exec`, `snapshot`, `restore`, `state`, `snapshots`, `reset`, `job`).
 
 Register with Claude Code, Codex CLI, or any JSON stdio MCP client:
 

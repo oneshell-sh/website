@@ -379,13 +379,13 @@ const mcpConfigJson = [
         <section id="mcp" class="docs-section">
           <h2 class="type-heading">Native MCP server</h2>
           <p class="type-body">
-            Run <code>osh mcp [zsh|bash|sh|dash] [OPTIONS]</code> to expose a built-in stdio JSON-RPC 2.0 server (MCP <code>2025-03-26</code> / <code>2024-11-05</code>) with no Python wrapper and no Tokio or LLVM runtime. Standard shell applets (<code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, <code>dash</code>, <code>ksh</code>) stay pure upstream-flag interfaces; the former <code class="nowrap">--dialect</code> flag is removed.
+            Run <code>osh mcp [zsh|bash|sh|dash] [OPTIONS]</code> to expose a built-in stdio JSON-RPC 2.0 MCP server. Standard shell applets (<code>zsh</code>, <code>bash</code>, <code>rbash</code>, <code>sh</code>, <code>dash</code>, <code>ksh</code>) keep standard upstream flags.
           </p>
           <p class="type-body">
-            A non-blocking <code>poll</code> control plane manages four lazily forked resident shell workers (<code>bash</code>, <code>zsh</code>, <code>sh</code>, and <code>dash</code>) with fault isolation and graceful EOF shutdown. It handles <code>notifications/cancelled</code> via state-preserving <code>SIGUSR2</code> interrupts (with a 500 ms <code>SIGKILL</code> fallback) and emits <code>notifications/progress</code> every 250 ms.
+            A non-blocking control plane manages four lazily forked resident shell workers (<code>bash</code>, <code>zsh</code>, <code>sh</code>, and <code>dash</code>) with fault isolation, graceful shutdown, in-flight cancellation (<code>notifications/cancelled</code>), and progress updates.
           </p>
           <p class="type-sm muted">
-            Pre-R3 baseline benchmark (Linux x86-64, <code>taskset -c 0</code>, 7 rounds x 200 turns, median per-op, <code>scripts/bench_mcp_vs_bash.py</code>): <code>mcp exec echo hi</code> runs in 25.5 us (Rust) and 24.2 us (Blood, 31.9x) versus 770.7 us for <code>/usr/bin/bash -c</code>.
+            Persistent workers eliminate per-turn spawn overhead: a round-trip <code>mcp exec</code> call completes in ~25 &mu;s versus ~770 &mu;s for spawning <code>/usr/bin/bash -c</code> (~30x faster).
           </p>
 
           <h3 class="type-subheading">Quick client configuration</h3>

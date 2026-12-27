@@ -85,7 +85,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: 'mcp-server',
     question: 'How do AI coding agents use the native osh mcp server?',
     answer:
-      'Run osh mcp [zsh|bash|sh|dash] to start a native stdio JSON-RPC 2.0 MCP server (2025-03-26 / 2024-11-05) with no Python wrapper or Tokio runtime. It manages four lazily forked resident shell workers (bash, zsh, sh, dash) and exposes 8 tools: inspect, exec (with background: true), snapshot, restore, state, snapshots, reset, and job. ExecPolicy guards shell-level external dispatch, redirections, write dirs, and network pseudo-devices, not already-allowed native executables after execve.',
+      'Run osh mcp [zsh|bash|sh|dash] to start a native stdio JSON-RPC 2.0 MCP server with four isolated resident shell workers (bash, zsh, sh, dash) and 8 tools: inspect, exec (including background jobs), snapshot, restore, state, snapshots, reset, and job. ExecPolicy guards shell-level external dispatch, redirections, write dirs, and network pseudo-devices.',
     links: [
       { label: 'MCP server docs', href: '/docs#mcp' },
       { label: 'docs/agent.md on GitHub', href: 'https://github.com/oneshell-sh/osh/blob/main/docs/agent.md' },
