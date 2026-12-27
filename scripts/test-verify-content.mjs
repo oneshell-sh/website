@@ -136,4 +136,12 @@ const installScript = path.join(process.cwd(), 'dist', 'install.sh');
   assert.ok(errs.some((e) => e.includes('META-01') && e.includes('mutant')), `expected OG META-01, got: ${errs}`);
 }
 
-console.log('test-verify-content passed: 6 negative and 4 positive fixtures OK.');
+// 11. Overlong Engineering notes card description fails META-01 budget
+{
+  const longDesc = 'A'.repeat(140);
+  const html = `<main><p class="strip-desc">${longDesc}</p></main>`;
+  const errs = checkLandingHtml(html, 'dist/index.html');
+  assert.ok(errs.some((e) => e.includes('META-01') && e.includes('.strip-desc')), `expected .strip-desc budget error, got: ${errs}`);
+}
+
+console.log('test-verify-content passed: 7 negative and 4 positive fixtures OK.');
