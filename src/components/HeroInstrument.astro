@@ -1,7 +1,5 @@
 ---
 import {
-  BENCH_META,
-  MIN_BAR_PCT,
   TOTAL_BENCHMARKS,
   barWidthPct,
   formatMs,
@@ -139,7 +137,7 @@ const serializedData = JSON.stringify(SHELL_DATA);
 
           <div class="deck-foot">
             <span class="deck-meta mono">
-              Measured on osh {BENCH_META.oshVersion} ({BENCH_META.hostShort}, powersave, median of 9 runs) &middot; <span data-replay-note>Measured ratio</span> &middot; bars &lt;{MIN_BAR_PCT}% clamped
+              Linux x86-64 &middot; Lower is faster
             </span>
             <a href="/benchmarks#method" class="deck-method-link mono">
               Method &amp; all {TOTAL_BENCHMARKS} benchmarks &rarr;

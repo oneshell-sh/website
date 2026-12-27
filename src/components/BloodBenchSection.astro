@@ -11,7 +11,7 @@ import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from 
           All 9 dialect comparisons for <code>osh-blood {BLOOD_META.versionLabel}</code> ({BLOOD_META.toolchain}) against Rust <code>osh 0.1.2</code> and native shells.
         </p>
         <p class="band-note">
-          Separate run using Linux x86-64 <code>performance</code> governor (median of 9 runs). Do not compare raw millisecond values directly against the stable <code>v0.1.1</code> <code>powersave</code> suite above.
+          Separate performance-governor run on Linux x86-64 (not directly cross-comparable with the powersave table above).
         </p>
       </div>
       <a href="/blood" class="blood-page-link">Open Blood page &rarr;</a>
@@ -53,7 +53,7 @@ import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from 
     </div>
 
     <div class="blood-bench-foot">
-      <span class="mono type-sm muted">{BLOOD_META.benchMeta}</span>
+      <span class="mono type-sm muted">osh-blood {BLOOD_META.versionLabel} vs Rust osh 0.1.2 &middot; Linux x86-64</span>
       <a href={BLOOD_META.benchScriptUrl} class="text-link type-sm" target="_blank" rel="noopener noreferrer">Reproduce with bench-vs-rust.py &rarr;</a>
     </div>
   </div>

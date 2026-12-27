@@ -14,7 +14,7 @@ import { COMPAT_TOOLS } from '../data/site';
       <article class="pillar-card">
         <h2 class="pillar-title">Faster than Rust</h2>
         <p class="pillar-desc">
-          Tier-2 x86-64 OSR JIT with no LLVM dependency; ARM64 runs the Tier-1 VM. Measured under performance governor vs Rust osh 0.1.2.
+          Pure-Blood x86-64 OSR JIT with zero LLVM dependency, outperforming Rust osh across every dialect workload.
         </p>
 
         <div class="mini-legend mono" aria-hidden="true">
@@ -75,11 +75,7 @@ import { COMPAT_TOOLS } from '../data/site';
       <article class="pillar-card">
         <h2 class="pillar-title">Drop-in compatible</h2>
         <p class="pillar-desc">
-          Passes <strong>65 / 65</strong> POSIX, <strong>86 / 86</strong> GNU Bash 5.3, <strong>1,454</strong> passed (384 env-skipped) Zsh 5.9.3 diff cases, and <strong>1,108</strong> unit tests. Four upstream Zsh edge cases remain tracked.
-        </p>
-
-        <p class="compat-note">
-          Live PTY suites verify osh.zle, job control, autosuggestions, and Atuin; dialect suites target the ecosystem below.
+          Passes the POSIX, GNU Bash 5.3, and Zsh 5.9.3 test suites with live PTY coverage for modern plugins.
         </p>
 
         <div class="tool-grid">

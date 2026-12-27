@@ -132,7 +132,6 @@ function initBloodInstrument(): void {
     const nativeFill = root.querySelector<HTMLElement>('[data-native-fill]');
     const vsRustEl = root.querySelector<HTMLElement>('[data-blood-vs-rust]');
     const ratioEl = root.querySelector<HTMLElement>('[data-blood-ratio]');
-    const replayNote = root.querySelector<HTMLElement>('[data-blood-replay-note]');
     const statusEl = root.querySelector<HTMLElement>('[data-blood-bench-status]');
 
     let activeDialect: BloodDialectId = 'zsh';
@@ -152,7 +151,6 @@ function initBloodInstrument(): void {
       if (nativeFill) nativeFill.style.width = `${pcts.nativePct.toFixed(2)}%`;
       if (vsRustEl) vsRustEl.textContent = scene.vsRustRatio;
       if (ratioEl) ratioEl.textContent = `${scene.vsNativeRatio} vs ${scene.nativeName}`;
-      if (replayNote) replayNote.textContent = 'Measured ratio';
     };
 
     const runScene = (sceneId: string, announce: boolean, deferAnim = false) => {

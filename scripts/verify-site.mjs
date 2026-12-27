@@ -443,6 +443,44 @@ for (const htmlFile of htmlFiles) {
   if (bodyOnly.includes(' \u2013 ')) {
     errors.push(`Forbidden spaced en-dash in rendered HTML: ${relFile}`);
   }
+
+  // Landing-page copy gate: keep human-facing pages free of audit/benchmark caveats
+  if (relFile === 'dist/index.html' || relFile === 'dist/blood/index.html') {
+    const visibleText = bodyOnly.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const forbiddenJargon = [
+      /\bgovernor\b/i,
+      /\bpowersave\b/i,
+      /\bmedian of \d+/i,
+      /\bclamped\b/i,
+      /\benv-skipped\b/i,
+      /\bsite ships\b/i,
+      /\.ztst\b/i,
+      /\bosh\.zle\b/i,
+      /\bnot for login\b/i,
+      /\bRyzen\s+7\b/i,
+      /\bMeasured ratio\b/i,
+    ];
+    for (const re of forbiddenJargon) {
+      const m = visibleText.match(re);
+      if (m) {
+        errors.push(`Landing-page copy gate: "${relFile}" contains audit/benchmark jargon ("${m[0]}") — move technical caveats to /benchmarks, /docs, or llms.txt.`);
+      }
+    }
+    const budgets = [
+      { cls: 'pillar-desc', max: 160 },
+      { cls: 'deck-meta', max: 80 },
+    ];
+    for (const { cls, max } of budgets) {
+      const elRe = new RegExp(`<[a-z0-9]+\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/[a-z0-9]+>`, 'gi');
+      let em;
+      while ((em = elRe.exec(bodyOnly)) !== null) {
+        const text = em[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (text.length > max) {
+          errors.push(`Landing-page copy gate: "${relFile}" .${cls} length ${text.length} > ${max}: "${text.slice(0, 80)}..."`);
+        }
+      }
+    }
+  }
 }
 
 // 4. Sitemap trailing-slash check

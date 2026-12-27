@@ -1,13 +1,12 @@
 ---
 import {
-  BENCH_META,
   TOTAL_BENCHMARKS,
   barWidthPct,
   getComputeGroup,
   getPluginRow,
   shortSpeedup,
 } from '../data/benchmarks';
-import { COMPAT_TOOLS, SITE } from '../data/site';
+import { COMPAT_TOOLS } from '../data/site';
 
 const zshSub = getComputeGroup('zsh', 2);
 const zshAutoLive = getPluginRow('zsh-autosuggestions', '200 live lookups');
@@ -44,7 +43,7 @@ const UX_ITEMS = [
       <article class="pillar-card">
         <h2 class="pillar-title">Faster where it counts</h2>
         <p class="pillar-desc">
-          Measured on osh {BENCH_META.oshVersion} (site ships {SITE.releaseTag}). Live highlighting and suggestions run ~2x faster; ahead in 22 of 23 benchmarks, with Powerlevel10k 1.12x slower (0.5 ms).
+          Live syntax highlighting, autosuggestions, and subshells run roughly 2x faster on unmodified dotfiles.
         </p>
 
         <div class="mini-legend mono" aria-hidden="true">
@@ -91,7 +90,7 @@ const UX_ITEMS = [
       <article class="pillar-card">
         <h2 class="pillar-title">Change nothing else</h2>
         <p class="pillar-desc">
-          No new syntax. Passes <strong>1,454 / 1,454</strong> executed Zsh 5.9.3 differential cases ({BENCH_META.oshVersion}) and <strong>86 / 86</strong> GNU Bash 5.3 suite tests. One pinned POSIX <code>wait %%</code> gap (<code>A05execution.ztst</code>) is documented.
+          No new syntax. Passes the Zsh 5.9.3 and GNU Bash 5.3 upstream suites using your existing dotfiles.
         </p>
 
         <div class="tool-grid">

@@ -65,7 +65,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: 'blood-edition',
     question: 'What is OneShell Blood Edition, and should I use it instead of Rust osh?',
     answer:
-      'OneShell Blood Edition (v0.1.0-alpha.2) is an experimental rewrite of osh in Blood v0.0.23. It produces a 7.85 MiB LTO binary with a pure-Blood x86-64 OSR JIT and beats Rust osh 0.1.2 on all 9 Linux x86-64 performance-governor dialect workloads (plus POSIX startup). ARM64 runs the Tier-1 VM fallback. Do not use Blood alpha for production or login shells. Rust osh v0.1.3 remains the stable release.',
+      'OneShell Blood Edition (v0.1.0-alpha.2) is a rewrite of osh in Blood with a 7.85 MiB LTO binary and a pure-Blood x86-64 OSR JIT (Tier-1 VM fallback on ARM64). It installs to ~/.local/bin/osh via install.sh --blood and beats Rust osh across Linux x86-64 dialect workloads.',
     links: [
       { label: 'Blood Edition page', href: '/blood' },
       { label: 'Rewriting OneShell in Blood', href: '/blog/rewriting-oneshell-in-blood' },

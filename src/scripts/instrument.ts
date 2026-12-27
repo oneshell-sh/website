@@ -73,7 +73,6 @@ export function initHeroInstrument(): void {
     const rightFill = root.querySelector<HTMLElement>('[data-right-fill]');
     const ratioNum = root.querySelector<HTMLElement>('[data-ratio-num]');
     const ratioSr = root.querySelector<HTMLElement>('[data-ratio-sr]');
-    const replayNote = root.querySelector<HTMLElement>('[data-replay-note]');
     const statusEl = root.querySelector<HTMLElement>('[data-bench-status]');
 
     let activeShell: ShellId = 'zsh';
@@ -91,7 +90,6 @@ export function initHeroInstrument(): void {
       if (rightFill) rightFill.style.width = `${barWidthPct(rMs, lMs).toFixed(2)}%`;
       if (ratioNum) ratioNum.textContent = scene.ratio;
       if (ratioSr) ratioSr.textContent = `than ${scene.leftName}`;
-      if (replayNote) replayNote.textContent = 'Measured ratio';
     };
 
     const runScene = (sceneId: string, announce: boolean, deferAnim = false) => {
