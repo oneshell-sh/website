@@ -16,9 +16,9 @@ ogImage: '/og/blog-inside-osh-tier2-jit-and-formal-verification.png'
 ogImageAlt: 'OneShell Forge JIT architecture diagram with zero LLVM dependency and seven TLA+ specs'
 tldr: 'OneShell runs cold scripts on a direct bytecode VM backed by a lazy rkyv cache (OSHB v10). Only hot loops and functions enter a pure-Rust Forge JIT with no LLVM runtime, and seven TLA+ models plus Miri Tree Borrows guard the unsafe boundaries.'
 keyFacts:
-  - 'Nine of 11 Rust crates forbid unsafe code; only osh-sys and osh-jit contain unsafe blocks.'
-  - 'Loops enter Tier-2 at 32 backedge hits and functions at 16 call hits via osh-forge-ir 0.2.2.'
-  - 'Seven TLA+ models, 20 negative-control mutants, and Miri Tree Borrows verify key invariants.'
+  - 'Nine of eleven Rust crates forbid unsafe code; only osh-sys and osh-jit cross the boundary.'
+  - 'Loops enter Tier-2 via OSR at 32 backedge hits and functions compile at 16 calls without LLVM.'
+  - 'W^X page sealing, Miri Tree Borrows checks, and seven TLA+ state machines guard the runtime.'
 featured: false
 ---
 
@@ -28,7 +28,7 @@ OneShell (`osh`) avoids both costs. It pairs a dual-tier execution engine over o
 
 ## Eleven crates, two unsafe boundaries
 
-At commit `76befc1`, the workspace has 11 crates, 517 non-test `.rs` files, and 199,672 non-test lines (668 files and 255,601 lines including tests). `scripts/check-structure.sh` enforces a 750-line cap per `.rs` file and zero `.unwrap()` calls in production code. Nine of the 11 crates set `#![forbid(unsafe_code)]`.
+OneShell splits its workspace into eleven crates with two explicit unsafe boundaries. Nine of eleven crates enforce `#![forbid(unsafe_code)]`; only `osh-sys` and `osh-jit` contain unsafe blocks.
 
 | Layer | Crates | Role | Unsafe |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ At commit `76befc1`, the workspace has 11 crates, 517 non-test `.rs` files, and 
 
 Cold code never builds static single assignment (SSA) form. Tier 1 (`crates/osh-vm/src/bytecode.rs`) compiles `HirUnit` in a single pass into statement-sized bytecode. It executes over reusable heap `CallFrame` values and a static PC-range `UnwindTable`.
 
-File-backed scripts of 2,048 bytes or more are cached on disk in the `OSHB` v10 format using `rkyv` 0.8 lazy archives. Repeated `eval` batches join the cache after 2 hits. Each file starts with an 80-byte header that carries four fields:
+File-backed scripts of 2,048 bytes or more are cached on disk in the `OSHB` v10 format using `rkyv` 0.8 lazy archives. Repeated `eval` batches join the cache after 2 hits. Four of the 80-byte header's fields decide whether a cached file is still valid:
 
 - `BYTECODE_CACHE_VERSION = 10` to reject older formats.
 - `BYTECODE_SCHEMA_HASH` (from `OSH_BYTECODE_SCHEMA_HASH` in `osh-vm/build.rs`), which hashes archived `osh-core` types, `osh-hir/src`, `../osh-parse/src` when present, `src/bytecode`, and the target ABI.
@@ -52,14 +52,14 @@ File-backed scripts of 2,048 bytes or more are cached on disk in the `OSHB` v10 
 
 `crates/osh/build.rs` fingerprints `Cargo.lock` separately. Version 10 stores local symbol tables inside each 16-byte-aligned `body_blob` (`LazyHirBody`). Because `LazyHirArchive` validates headers in place via `rkyv::access`, uncalled lazy functions are never hashed, bytechecked, or interned at startup. A function body deserializes only on its first call through `OnceLock`.
 
-An earlier release build (12,006,408 bytes, 2 warmups, 15 runs p50 on a real `~/.zshrc`) shows the startup impact of the cache:
+An earlier disk-cache benchmark (`bc-v1`, measured on a real `~/.zshrc` before the v10 lazy-body format) shows why we kept persistent caching:
 
 | Startup mode | p50 | Difference vs no cache |
 | --- | ---: | ---: |
-| Warm `rkyv` cache (`bc-v1`, 34 files, 2.06 MB) | 89.447 ms | 11.317 ms faster |
-| No disk cache (`OSH_NO_CACHE=1`) | 100.764 ms | baseline |
-| Cold `rkyv` cache (fresh `XDG_CACHE_HOME`) | 110.529 ms | 9.765 ms slower |
-| `/usr/bin/zsh -ic exit` | 103.943 ms | host reference (max 694.297 ms) |
+| Warm `rkyv` cache (`bc-v1`) | 89.4 ms | 11.3 ms faster |
+| No disk cache (`OSH_NO_CACHE=1`) | 100.8 ms | baseline |
+| Cold `rkyv` cache (fresh `XDG_CACHE_HOME`) | 110.5 ms | 9.8 ms slower |
+| `/usr/bin/zsh -ic exit` | 103.9 ms | host reference |
 
 The same `rkyv` archive format also backs `zcompile` `.zwc` bundles required by Zsh's `A09zwc.ztst` suite.
 
@@ -107,7 +107,7 @@ For executable memory, `osh-jit` enforces W^X (a memory page is never writable a
 
 Across the native boundary, `OsrBridge` stores `owned_slots_ptr: *mut SmallBytes` and `owned_slots_len: usize`. It derives that pointer once before entering machine code, which avoids aliasing violations on inline `FastSlice` pointers under Tree Borrows and Stacked Borrows.
 
-## Seven TLA+ models, twenty mutants, and Miri
+## Seven TLA+ models and Miri
 
 Subtle shell bugs hide in signals, job control, file descriptors, history sync, and deoptimization. OneShell checks seven state machines in TLA+ with `everystate`:
 
@@ -121,6 +121,6 @@ Subtle shell bugs hide in signals, job control, file descriptors, history sync, 
 | `FdTableLifecycle` | Redirect save and restore never leaks or closes active descriptors |
 | `JitCodeArenaLifecycle` | Arena pages transition strictly from `PROT_NONE` to `RW` to `RX` |
 
-Twenty negative-control mutants prove the models reject real bugs. All seven models also check live Rust execution traces through `everystate conform`. Miri runs Tree Borrows checks across `osh-core`, `osh-hir`, `osh-zle`, and `osh-jit` with zero undefined behavior.
+Each model is also run against deliberately broken variants that must fail the check, and live Rust traces are checked through `everystate conform`. Miri checks our core test suites (`osh-core`, `osh-hir`, `osh-zle`, and `osh-jit`) under Tree Borrows with no detected undefined behavior.
 
 Read [docs/architecture.md](https://github.com/oneshell-sh/osh/blob/main/docs/architecture.md) and [docs/ir-spec.md](https://github.com/oneshell-sh/osh/blob/main/docs/ir-spec.md) for the full diagrams and crate contracts. You can also check [the stable benchmarks](/benchmarks) or read about [the experimental Blood rewrite](/blog/rewriting-oneshell-in-blood).
