@@ -7,7 +7,6 @@ import { benchmarkDatasetJsonLd, breadcrumbJsonLd } from '../data/seo';
 import {
   BENCH_META,
   DIALECT_BENCH_TABS,
-  MIN_BAR_PCT,
   PLUGIN_BENCH_METHOD,
   PLUGIN_BENCH_ROWS,
   barWidthPct,
@@ -38,7 +37,7 @@ const proofItems = [
   {
     label: 'Verification',
     value: 'Identical stdout',
-    sub: `Bars below ${MIN_BAR_PCT}% clamped`,
+    sub: 'Same output verified across shells',
   },
 ] as const;
 
@@ -325,7 +324,7 @@ const benchStructuredData = [
         <div>
           <h2 class="method-title">How we measure</h2>
           <p class="method-text">
-            {PLUGIN_BENCH_METHOD} Summary JSON contains aggregated medians only (not per-iteration raw sample logs); horizontal bars below {MIN_BAR_PCT}% are clamped for visibility.
+            {PLUGIN_BENCH_METHOD}
           </p>
         </div>
         <div class="method-actions">

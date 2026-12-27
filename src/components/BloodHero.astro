@@ -5,7 +5,6 @@ import {
   BLOOD_META,
   BLOOD_PEAK_VS_RUST,
   BLOOD_RACE_DATA,
-  MIN_BLOOD_BAR_PCT,
   bloodTripleBarPcts,
   formatBloodMs,
 } from '../data/blood';
@@ -167,7 +166,7 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
 
           <div class="deck-foot">
             <span class="deck-meta mono">
-              {BLOOD_META.benchMeta} &middot; <span data-blood-replay-note>Measured ratio</span> &middot; bars &lt;{MIN_BLOOD_BAR_PCT}% clamped
+              Linux x86-64 &middot; Lower is faster
             </span>
             <a href={BLOOD_META.benchScriptUrl} class="deck-switch-link mono" target="_blank" rel="noopener noreferrer">
               Bench script &rarr;
