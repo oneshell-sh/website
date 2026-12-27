@@ -163,11 +163,11 @@ export const BLOOD_PILLAR_BARS: readonly BloodPillarBar[] = [
 export const BLOOD_SAFETY_ITEMS: readonly BloodSafetyItem[] = [
   {
     title: 'TLA+ state models',
-    desc: '5 specs cover parser, job control, signals, JIT, and shims against 11 mutants.',
+    desc: '5 specs check parser, job control, signals, JIT, and shims.',
   },
   {
     title: 'Conformance suites',
-    desc: '8 pkg/verify suites and 23 negative-control mutants check runtime contracts.',
+    desc: 'Runtime contract suites check shell semantics across dialects.',
   },
   {
     title: 'Minimal C boundary',

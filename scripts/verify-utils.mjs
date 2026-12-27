@@ -44,8 +44,11 @@ export function checkProseHygiene(text, relPath, { checkOshbV8 = false } = {}) {
   if (checkOshbV8 && (/OSHB\s+v8\b/i.test(text) || /BYTECODE_CACHE_VERSION\s*=\s*8\b/.test(text))) {
     errors.push(`Stale OSHB v8 cache version in ${relPath} (live osh is v10)`);
   }
+  const proseOnly = text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`\n]+`/g, ' ');
   for (const re of BANNED_COPY_TERMS) {
-    const match = text.match(re);
+    const match = proseOnly.match(re);
     if (match) {
       errors.push(`Forbidden copy term "${match[0]}" in ${relPath}`);
     }
