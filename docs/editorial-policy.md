@@ -53,6 +53,16 @@ THESIS (one sentence), and the DECISION or SURPRISE worth reading.
 - Verify commands against current script behavior. Distinguish current
   releases from historical measurements.
 - If evidence is missing, narrow the claim instead of adding a disclaimer.
+
+Human voice (anti-brochure):
+- Vary sentence length. Open with the problem, surprise, or decision, not a
+  feature inventory.
+- Explain why an abstraction exists instead of listing six trait names or struct
+  fields in parentheses.
+- Avoid forced Rule-of-Three lists, bold-label numbered lists ("1. **Foo.**"),
+  and press-release sign-offs.
+- Never invent anecdotes or unverified numbers to fake personality; ground voice
+  in real engineering tradeoffs.
 ```
 
 ### Independent editorial review prompt
@@ -78,7 +88,8 @@ Blog rubric (informational, never offsets a BLOCK):
 - MECHANISM: explains why it works, not only what exists.
 - TRADEOFF: shows a real cost, failure, or rejected option.
 - EVIDENCE: numbers support claims; provenance is linked accurately.
-- VOICE: engineer explaining, not an auditor defending.
+- VOICE: engineer explaining, not an auditor defending (flag brochure tone,
+  bold-label laundry lists, and uniform robotic cadence).
 
 Output: file:line | BLOCK/FIX/MOVE/CUT/QUALIFY/KEEP | reason | replacement
 Name at least one passage worth keeping.
