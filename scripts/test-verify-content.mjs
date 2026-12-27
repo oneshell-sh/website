@@ -4,6 +4,7 @@ import {
   checkInstallCommandContracts,
   checkLandingHtml,
   checkMarkdownBlogPost,
+  checkOgCardScript,
 } from './verify-content.mjs';
 import { checkProseHygiene } from './verify-utils.mjs';
 
@@ -128,4 +129,11 @@ const installScript = path.join(process.cwd(), 'dist', 'install.sh');
   assert.equal(errs.length, 0, `expected 0 errors for backtick code span, got: ${errs}`);
 }
 
-console.log('test-verify-content passed: 5 negative and 4 positive fixtures OK.');
+// 10. OG card generator leaking mutant count fails META-01
+{
+  const src = "const card = { sub: '20 mutants checked' };";
+  const errs = checkOgCardScript(src, 'fixture-generate-og.mjs');
+  assert.ok(errs.some((e) => e.includes('META-01') && e.includes('mutant')), `expected OG META-01, got: ${errs}`);
+}
+
+console.log('test-verify-content passed: 6 negative and 4 positive fixtures OK.');
