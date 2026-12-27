@@ -65,7 +65,7 @@ const cards = [
     stats: [
       { label: 'OSR THRESHOLD', value: '32 / 16', sub: 'backedges / calls' },
       { label: 'RUNTIME LLVM', value: '0 MB', sub: '13.1 MB binary' },
-      { label: 'FORMAL SPECS', value: '7 TLA+', sub: '20 mutants checked' },
+      { label: 'FORMAL SPECS', value: '7 TLA+', sub: 'W^X + Miri verified' },
     ],
     footer: 'oneshell.sh/blog/inside-osh-tier2-jit-and-formal-verification',
     dark: true,
@@ -86,9 +86,9 @@ const cards = [
     subtitle: 'Typed effects, pure-Blood x86-64 JIT, alpha boundaries.',
     gridColor: 'rgba(242,54,82,0.09)',
     stats: [
-      { label: 'BINARY (LTO)', value: '7.85 MiB', sub: 'no LLVM runtime' },
+      { label: 'BINARY (LTO)', value: '8.2 MB', sub: '7.85 MiB · no LLVM' },
       { label: 'DASH GLOB & TRIM', value: '1.90x', sub: 'faster vs Rust 0.1.2' },
-      { label: 'TOOLCHAIN', value: 'v0.0.23', sub: '5 TLA+ · 8 conform' },
+      { label: 'TIER-2 JIT', value: 'Pure Blood', sub: 'x86-64 OSR · no LLVM' },
     ],
     footer: 'oneshell.sh/blog/rewriting-oneshell-in-blood',
     dark: true,

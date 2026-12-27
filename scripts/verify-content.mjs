@@ -286,6 +286,21 @@ export function checkInstallCommandContracts(markdown, relPath, installScriptPat
   return errors;
 }
 
+export function checkOgCardScript(source, relPath = 'scripts/generate-og.mjs') {
+  const errors = [];
+  const literals = source.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\r\n])*)\1/g);
+  for (const lm of literals) {
+    const val = lm[2];
+    for (const [label, re] of META_FORBIDDEN) {
+      const m = val.match(re);
+      if (m) {
+        errors.push(`META-01 ${relPath}: OG card contains ${label} detail ("${m[0]}") — keep social cards outcome-focused.`);
+      }
+    }
+  }
+  return errors;
+}
+
 export function verifyContentContracts({ root, distDir, srcDir }) {
   const errors = [];
   const installScriptPath = path.join(distDir, 'install.sh');
@@ -313,6 +328,12 @@ export function verifyContentContracts({ root, distDir, srcDir }) {
     if (fs.existsSync(full)) {
       errors.push(...checkInstallCommandContracts(fs.readFileSync(full, 'utf8'), rel, installScriptPath));
     }
+  }
+
+  // 4. Social OG card generator strings
+  const ogScript = path.join(root, 'scripts', 'generate-og.mjs');
+  if (fs.existsSync(ogScript)) {
+    errors.push(...checkOgCardScript(fs.readFileSync(ogScript, 'utf8'), 'scripts/generate-og.mjs'));
   }
 
   return errors;
