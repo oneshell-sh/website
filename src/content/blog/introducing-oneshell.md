@@ -1,6 +1,6 @@
 ---
 title: 'OneShell (osh): Drop-in Zsh and Bash with a Tier-2 JIT'
-description: 'How OneShell runs Zsh 5.9.3, Bash 5.3, and dash in one Rust binary with a Tier-2 JIT, where it beats native shells, and how to try it safely.'
+description: 'Why OneShell runs Zsh, Bash, and dash in one Rust binary with a Tier-2 JIT, and where it beats native shells.'
 pubDate: 2026-12-26
 updatedDate: 2026-12-26
 author: 'OneShell Team'

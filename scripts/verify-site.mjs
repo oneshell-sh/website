@@ -32,6 +32,7 @@ const siteVersion = extractConstant('src/data/site.ts', /export const SITE_VERSI
 const siteReleaseTag = siteVersion ? `v${siteVersion}` : null;
 const bloodVersion = extractConstant('src/data/blood.ts', /export const BLOOD_VERSION = '([^']+)'/, 'BLOOD_VERSION');
 const bloodReleaseTag = bloodVersion ? `v${bloodVersion}` : null;
+const bloodMeasuredTag = extractConstant('src/data/blood.ts', /const BLOOD_MEASURED_TAG = '([^']+)'/, 'BLOOD_MEASURED_TAG');
 const measuredVersion = extractConstant('src/data/benchmarks.ts', /oshVersion:\s*'([^']+)'/, 'BENCH_META.oshVersion');
 const measuredCommit = extractConstant('src/data/benchmarks.ts', /commit:\s*'([^']+)'/, 'BENCH_META.commit');
 
@@ -149,8 +150,8 @@ if (fs.existsSync(summaryJsonPath)) {
     if (siteReleaseTag && measuredVersion && (data.siteRelease !== siteReleaseTag || data.measuredRelease !== measuredVersion)) {
       errors.push(`dist/benchmarks-summary.json unexpected versions: site=${data.siteRelease} (expected ${siteReleaseTag}) measured=${data.measuredRelease} (expected ${measuredVersion})`);
     }
-    if (bloodReleaseTag && data.bloodEdition?.version !== bloodReleaseTag) {
-      errors.push(`dist/benchmarks-summary.json bloodEdition.version=${data.bloodEdition?.version} (expected ${bloodReleaseTag} from src/data/blood.ts)`);
+    if (bloodMeasuredTag && data.bloodEdition?.version !== bloodMeasuredTag) {
+      errors.push(`dist/benchmarks-summary.json bloodEdition.version=${data.bloodEdition?.version} (expected ${bloodMeasuredTag} from src/data/blood.ts)`);
     }
     if (!Array.isArray(data.compute) || data.compute.length !== 3) {
       errors.push('dist/benchmarks-summary.json expected 3 compute dialect tabs');

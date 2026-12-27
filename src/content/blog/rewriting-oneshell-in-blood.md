@@ -1,6 +1,6 @@
 ---
 title: 'We had a fast shell in Rust. Then we rewrote it in Blood.'
-description: 'A from-scratch rewrite of osh in Blood with typed effects, an 8.2 MB (7.85 MiB) binary, a pure-Blood x86-64 OSR JIT, and current alpha limits.'
+description: 'Why we rewrote osh in Blood with typed effects and a pure-language x86-64 JIT, and what we learned.'
 pubDate: 2026-12-26
 updatedDate: 2026-12-26
 author: 'OneShell Team'

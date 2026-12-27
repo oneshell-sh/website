@@ -48,6 +48,7 @@ const META_FORBIDDEN = [
 const LANDING_BUDGETS = [
   { cls: 'pillar-desc', max: 160 },
   { cls: 'deck-meta', max: 80 },
+  { cls: 'strip-desc', max: 120 },
 ];
 
 function stripUrlsAndCode(text) {

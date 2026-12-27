@@ -1,6 +1,6 @@
 ---
 title: 'How osh JIT-compiles hot shell loops without LLVM'
-description: 'Inside the osh bytecode VM, rkyv disk cache, pure-Rust Forge JIT, W^X page sealing, Miri Tree Borrows checks, and seven TLA+ state machines.'
+description: 'How osh skips LLVM with a bytecode VM, lazy disk cache, pure-Rust JIT, W^X sealing, and TLA+ models.'
 pubDate: 2026-12-26
 updatedDate: 2026-12-26
 author: 'OneShell Team'
