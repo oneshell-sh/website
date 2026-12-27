@@ -81,4 +81,14 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
       { label: 'Agent skill (SKILL.md)', href: '/SKILL.md' },
     ],
   },
+  {
+    id: 'mcp-server',
+    question: 'How do AI coding agents use the native osh mcp server?',
+    answer:
+      'Run osh mcp [zsh|bash|sh|dash] to start a native stdio JSON-RPC 2.0 MCP server with four isolated resident shell workers (bash, zsh, sh, dash) and 8 tools: inspect, exec (including background jobs), snapshot, restore, state, snapshots, reset, and job. ExecPolicy guards shell-level external dispatch, redirections, write dirs, and network pseudo-devices.',
+    links: [
+      { label: 'MCP server docs', href: '/docs#mcp' },
+      { label: 'docs/agent.md on GitHub', href: 'https://github.com/oneshell-sh/osh/blob/main/docs/agent.md' },
+    ],
+  },
 ];

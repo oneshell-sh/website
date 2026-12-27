@@ -1,6 +1,6 @@
 ---
 name: osh
-description: Install, verify, activate, diagnose, safely switch login shell, or roll back OneShell (osh), the drop-in multicall shell for Zsh, Bash, POSIX sh, and dash. Use whenever a user asks to install osh, set up or replace their shell with osh, troubleshoot osh shims/cache/JIT/terminal UX, or uninstall osh safely.
+description: Install, verify, activate, diagnose, safely switch login shell, roll back OneShell (osh), or use its native multi-shell MCP server (osh mcp) for stateful agent shell workflows. Use whenever a user asks to install osh, set up or replace their shell with osh, troubleshoot osh shims/cache/JIT/terminal UX, uninstall osh safely, or run agent scripting via osh mcp.
 ---
 
 # OneShell (`osh`) Setup & Operations Skill
@@ -154,3 +154,31 @@ SHIMS_DIR="$(osh shims-dir)" && cargo uninstall osh && rm -rf "$SHIMS_DIR"
 ```
 
 Finally remove any `osh` `PATH` export from shell profiles or terminal emulator configs referencing `libexec/osh`.
+
+## 7. Multi-shell MCP server (`osh mcp`)
+
+For structured scripting, static pre-checks, persistent shell sessions, and detached async jobs, use the native non-blocking MCP stdio JSON-RPC 2.0 server:
+
+```sh
+# All four shells (bash, zsh, sh, dash) run in isolated lazy worker slots via "shell".
+# Optional positional shell sets the default slot (default: bash).
+osh mcp --timeout-ms 60000 --max-output 32768 --truncate middle
+```
+
+Recommended agent configuration:
+- `--timeout-ms 60000`: 60s default turn deadline (override per call with `timeout_ms`).
+- `--max-output 32768 --truncate middle`: 32 KiB per-stream context guard keeping header errors and tail summaries (`middle` is the default; override per call).
+- `--max-job-output 16777216`: 16 MiB default per-stream background job disk quota (`0` = unlimited); excess bytes are drained without writing to disk.
+- Optional sandbox flags: `--cwd <dir>`, `--allow-write-dir <dir>`, `--no-external`, `--no-write-redir`, `--no-network`, `--allow-cmd`/`--deny-cmd`.
+
+Tools (8 total):
+- `inspect`: statically parse a script and evaluate `ExecPolicy` without executing it (use before complex or risky commands).
+- `exec`: run in a persistent stateful shell slot (retaining `cwd`, vars, functions, aliases across turns) or pass `background: true` for detached execution.
+- `job`: `list`, `status`, `output` (incremental `stdout_offset`/`stderr_offset`, `stdout_truncated`/`stderr_truncated`, and non-blocking `wait_ms`), and `kill` for background jobs.
+- `snapshot` / `restore` / `snapshots`: save, roll back, and list named in-memory checkpoints (cwd, vars, functions, options).
+- `state` / `reset`: inspect current shell metadata (optional `include_env`) or reset one slot (or all active slots when `shell` is omitted).
+
+Boundaries:
+- Keep interactive TTY/PTY sessions and `sudo` workflows on native terminal tools.
+- `ExecPolicy` restricts shell-level commands, redirections, write dirs, and network modules, not already-allowed native binaries after `execve`.
+- Pass `osh mcp --help` (or `osh mcp bash --help`) for all flags.

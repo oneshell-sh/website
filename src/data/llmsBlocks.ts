@@ -25,6 +25,7 @@ export function buildReleaseMetaLines(): string[] {
     '- cargo-binstall: cargo binstall osh && osh install-shims (installs binary to ~/.cargo/bin/osh and shims to ~/.cargo/libexec/osh; run osh shims-dir to confirm)',
     `- Agent setup runbook: ${SITE.url}/setup.md`,
     `- Cross-agent skill: ${SITE.url}/SKILL.md`,
+    `- Native MCP server: osh mcp [zsh|bash|sh|dash] (stdio JSON-RPC 2.0, MCP 2025-03-26 / 2024-11-05; 4 lazily forked isolated workers; 8 tools: inspect, exec, snapshot, restore, state, snapshots, reset, job; ExecPolicy guards shell dispatch, redirects, write dirs, and network pseudo-devices, not already-allowed executables after execve; docs: ${SITE.url}/docs#mcp and https://github.com/oneshell-sh/osh/blob/main/docs/agent.md)`,
   ];
 }
 

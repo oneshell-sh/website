@@ -253,3 +253,30 @@ Finally, remove any `osh` `PATH` export from your shell profile and any custom t
 - Disable terminal sync frames and prompt markers: `OSH_TERM_INTEGRATION=0`.
 - Clear stale startup caches: `osh cache clear`.
 - Inspect binary path, shims, `PATH` order, cache status, and terminal settings: `osh doctor`.
+
+## 7. Optional: Register `osh mcp` for AI coding agents
+
+`osh mcp [zsh|bash|sh|dash] [OPTIONS]` runs a native stdio JSON-RPC 2.0 MCP server with four lazily forked resident shell workers (`bash`, `zsh`, `sh`, `dash`) and 8 tools (`inspect`, `exec`, `snapshot`, `restore`, `state`, `snapshots`, `reset`, `job`).
+
+Register with Claude Code, Codex CLI, or any JSON stdio MCP client:
+
+```sh
+# Claude Code
+claude mcp add --transport stdio oneshell -- osh mcp --timeout-ms 60000 --max-output 32768 --truncate middle
+
+# Codex CLI
+codex mcp add oneshell -- osh mcp --timeout-ms 60000 --max-output 32768 --truncate middle
+```
+
+```json
+{
+  "mcpServers": {
+    "oneshell": {
+      "command": "osh",
+      "args": ["mcp", "--timeout-ms", "60000", "--max-output", "32768", "--truncate", "middle"]
+    }
+  }
+}
+```
+
+Security note: `ExecPolicy` flags (`--no-external`, `--no-write-redir`, `--no-network`, `--allow-cmd`, `--deny-cmd`, `--allow-write-dir`) guard shell-level dispatch, redirections, write directories, and network pseudo-devices. They do not sandbox already-allowed native executables after `execve`. See [https://oneshell.sh/docs#mcp](https://oneshell.sh/docs#mcp) and [https://github.com/oneshell-sh/osh/blob/main/docs/agent.md](https://github.com/oneshell-sh/osh/blob/main/docs/agent.md) for flags and protocol details.
