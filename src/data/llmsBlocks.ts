@@ -61,10 +61,10 @@ export function buildBloodIntroLines(): string[] {
   const startup = BLOOD_PILLAR_BARS[2];
 
   return [
-    `- Experimental alpha: ${BLOOD_META.versionLabel} (${BLOOD_META.releaseUrl}); not for production or login shells (Rust osh ${SITE.releaseTag} remains the stable release)`,
+    `- Alpha release: ${BLOOD_META.versionLabel} (${BLOOD_META.releaseUrl})`,
     `- Blood-language rewrite of OneShell (${BLOOD_META.toolchain}, same dotfiles and multicall shims; Tier-2 x86-64 OSR JIT, Tier-1 VM fallback on ARM64)`,
     `- Source: ${BLOOD_META.oshRepoUrl}`,
-    `- Install (isolated default): curl -fsSL ${SITE.url}/install.sh | bash -s -- --blood (installs to ~/.local/opt/osh-blood/bin/osh with --no-shims; pass --dest "$HOME/.local/bin" --replace to overwrite)`,
+    `- Install: curl -fsSL ${SITE.url}/install.sh | bash -s -- --blood (installs to ~/.local/bin/osh with shims; pass --dest and --no-shims for a side-by-side install)`,
     '- Install (Homebrew): brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh-blood',
     `- Binary size: ${BLOOD_META.binarySize} (LTO full, no LLVM dependency)`,
     `- Benchmarks (${BLOOD_META.benchMeta}, identical stdout): up to ${BLOOD_PEAK_VS_RUST} faster on Dash glob & trim (${formatBloodMs(dashGlob.bloodMs)} vs ${formatBloodMs(dashGlob.rivalMs)}), ${zshCalls.vsRustRatio} faster on Zsh 50k calls (${formatBloodMs(zshCalls.bloodMs)} vs ${formatBloodMs(zshCalls.rustMs)}, ${shortSpeedup(zshCalls.vsNativeRatio)} vs ${zshCalls.nativeName}), ${startup.delta} faster startup (${formatBloodMs(startup.bloodMs)} vs ${formatBloodMs(startup.rivalMs)})`,

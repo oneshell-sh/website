@@ -219,7 +219,7 @@ if (fs.existsSync(installScript)) {
 
   const dryCases = [
     { args: ['--dry-run'], expects: ['repo: oneshell-sh/osh', 'version: latest', 'resolved at install time'] },
-    { args: ['--blood', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: latest', 'resolved at install time', '/.local/opt/osh-blood/bin/osh', 'shims: disabled'] },
+    { args: ['--blood', '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', 'version: latest', 'resolved at install time', '/.local/bin/osh', 'shims-dir:'] },
     ...(bloodReleaseTag ? [{ args: ['--blood', '--version', bloodReleaseTag, '--dry-run'], expects: ['repo: oneshell-sh/osh-blood', `version: ${bloodReleaseTag}`, `osh-${bloodReleaseTag}-`] }] : []),
     ...(siteReleaseTag && siteVersion ? [
       { args: ['--version', siteReleaseTag, '--dry-run'], expects: ['repo: oneshell-sh/osh', `version: ${siteReleaseTag}`, `osh-${siteReleaseTag}-`] },
@@ -344,19 +344,14 @@ if (fs.existsSync(installScript)) {
       errors.push(`install.sh --uninstall --dry-run listed foreign shim pointing to another osh install:\n${uninstallOut}`);
     }
 
-    // Blood edition refuses to overwrite existing non-Blood osh without --replace
-    let bloodRefused = false;
-    try {
-      execFileSync(
-        'bash',
-        [installScript, '--blood', '--dry-run', '--dest', tmpBinDir],
-        { encoding: 'utf8', env: realAccountEnv, stdio: 'pipe' },
-      );
-    } catch (bloodErr) {
-      bloodRefused = bloodErr.status === 2 && String(bloodErr.stderr || '').includes('--replace');
-    }
-    if (!bloodRefused) {
-      errors.push('install.sh --blood --dry-run did not refuse existing non-Blood osh without --replace (exit 2)');
+    // Blood edition installs directly to --dest by default (and still accepts --replace as a no-op)
+    const bloodDirect = execFileSync(
+      'bash',
+      [installScript, '--blood', '--dry-run', '--dest', tmpBinDir],
+      { encoding: 'utf8', env: realAccountEnv },
+    );
+    if (!bloodDirect.includes('repo: oneshell-sh/osh-blood')) {
+      errors.push(`install.sh --blood --dry-run --dest did not succeed:\n${bloodDirect}`);
     }
     const bloodReplaced = execFileSync(
       'bash',
