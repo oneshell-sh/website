@@ -14,7 +14,7 @@ tags:
   - alpha
 ogImage: '/og/blog-rewriting-oneshell-in-blood.png'
 ogImageAlt: 'OneShell Blood Edition v0.1.0-alpha.2 benchmark card vs Rust osh 0.1.2'
-tldr: 'osh-blood is an experimental rewrite of OneShell in Blood with typed effects and a pure-Blood x86-64 OSR JIT. It beats Rust osh 0.1.2 across all nine x86-64 workloads, while staying an opt-in alpha.'
+tldr: 'We already had a fast Rust shell. Rewriting it in Blood was an experiment to test typed effects, enum-based decoupling, and a pure-language x86-64 OSR JIT on real POSIX rules. It beats Rust osh 0.1.2 across nine x86-64 workloads, and it is still an opt-in alpha.'
 keyFacts:
   - 'The LTO release binary is 8.2 MB (7.85 MiB) with no LLVM runtime dependency.'
   - 'Typed effects replace OS traits, and enum return outcomes remove the builtins-to-VM dependency edge.'
@@ -22,43 +22,38 @@ keyFacts:
 featured: false
 ---
 
-OneShell (`osh`) in Rust already passes the Zsh 5.9.3 differential suite and GNU Bash 5.3 suite with a 13.1 MB binary and no LLVM runtime. Rewriting a 200k-line Rust shell in a young systems language only makes sense if you want to test language design on hard POSIX rules.
+We already had a Rust shell passing the Zsh 5.9.3 and GNU Bash 5.3 suites, shipping as a 13.1 MB binary with no LLVM runtime. Starting over in a young systems language is not a decision you make for practical reasons.
 
-We built `osh-blood` (`v0.1.0-alpha.2`) in [Blood](https://blood-lang.org) `v0.0.23` to test three ideas on real software: typed effects, enum-based runtime decoupling, and a pure-language on-stack replacement (OSR) JIT. It targets the same dotfiles and multicall shims as Rust `osh`.
+We built `osh-blood` (`v0.1.0-alpha.2`) in [Blood](https://blood-lang.org) `v0.0.23` anyway because a shell is a brutal testbed. We wanted to see if typed effects, enum-based builtin decoupling, and writing an x86-64 OSR JIT directly in the host language hold up when you throw decades of POSIX edge cases at them.
 
-## How the architecture changed from Rust
+## What changed when we left Rust
 
-The rewrite splits the shell into six Blood packages with a strict dependency DAG. The LTO release binary embeds Blood's pure regex engine, links no LLVM runtime, and weighs 8.2 MB (7.85 MiB) versus 13.1 MB for Rust `osh`.
+The rewrite splits the shell into six Blood packages with a strict dependency DAG. With `--lto full` and Blood's pure regex engine, the release binary lands at 8.2 MB (7.85 MiB) versus 13.1 MB for Rust `osh`, still with zero LLVM runtime.
 
 | Concern | Rust `osh` (`v0.1.3`) | Blood `osh-blood` (`v0.1.0-alpha.2`) |
 | --- | --- | --- |
 | Binary-safe strings | `SmallBytes` (24-byte enum) | `osh.core.ByteStr` over `std.bytes.Bytes` |
-| OS capability boundary | 7-trait `OsWorld` and `MockWorld` | Typed effects (`FdIo`, `ProcessOps`, `FsOps`, `SignalOps`, `JobCtlOps`, `TtyOps`, `ShellExtOps`) |
+| OS capability boundary | 7-trait `OsWorld` and `MockWorld` | Typed effects (`FdIo`, `ProcessOps`, `FsOps`, and friends) |
 | Unsafe and C isolation | `osh-sys` and `osh-jit` | `osh/sys/osh_sys.c` and `osh/jit/osh_jit.c` only |
 | Builtin dispatch seam | `&mut dyn EvalHost<W>` callbacks | `BuiltinKind` and `BuiltinOutcome` enums |
 | Tier-2 JIT backend | `osh-forge-*` crates (0.2.2) | Pure-Blood MIR, `osh/jit/x64.blood`, and `osh/jit/arm64.blood` |
 | Formal verification | TLA+ state-machine models | TLA+ models and runtime conformance suites |
 
-Two constraints drove those differences. First, Blood `0.0.23` cannot self-handle recursive or effect-polymorphic `provide { ... }` blocks inside library layers (`anomalyco/blood#5465`). Because of that limit, `provide { ... }` lives only in `app/`, `osh/sys/` test mocks, and `*_tests.blood`. Library code declares `needs { ... }` effects and receives live or mock handlers from the boundary.
+The best architectural change actually happened because of a compiler limitation. Blood `0.0.23` cannot self-handle recursive or effect-polymorphic `provide { ... }` blocks inside library layers (`anomalyco/blood#5465`). At first that felt annoying. In practice, it forced a cleaner boundary than we had in Rust: library code only declares `needs { ... }` effects, and `provide { ... }` lives strictly at the edges (`app/`, test mocks, and `*_tests.blood`).
 
-Second, Rust `osh-builtins` keeps a narrow `EvalHost` callback seam into `osh-vm`. In `osh-blood`, builtins return `BuiltinOutcome` enum values instead, which removes the `builtins -> vm` dependency edge completely.
+The other big cleanup happened in builtin dispatch. Rust `osh-builtins` keeps a narrow `EvalHost` callback seam back into `osh-vm`. In `osh-blood`, builtins just return `BuiltinOutcome` enum values, which deleted the `builtins -> vm` dependency edge altogether.
 
-## Pure-Blood Tier-2 OSR JIT
+## Writing an x86-64 OSR JIT in pure Blood
 
-`osh/jit/lower_hir.blood` lowers `Stmt.While` and `Stmt.ForArith` loops into a compact SSA mid-level IR (MIR). It supports `until`, `if`, `elif`, `else`, `&&`, `||`, `break`, `continue`, pure-arithmetic function inlining, and string-slice `case` loops. Bitmasks (`read_mask`, `write_mask`, and `cond_write_mask`) track up to 64 slots.
+`osh/jit/lower_hir.blood` lowers hot `while` and arithmetic `for` loops into a compact SSA mid-level IR (MIR) with bitmasks tracking up to 64 slots. It handles conditionals, `break`, `continue`, pure-arithmetic function inlining, and string-slice `case` loops.
 
-Four optimization passes run before code generation:
+Before emitting machine code, we run four passes: loop-invariant slot hoisting, constant folding with wrapping overflow, copy propagation to kill redundant slot loads, and dead code elimination that preserves stores, division, and safepoints.
 
-1. Loop-invariant slot hoisting into block 0
-2. Constant folding with wrapping overflow
-3. Copy propagation with redundant `LoadSlot` removal
-4. Dead code elimination that keeps `StoreSlot`, `DivMod`, and `Safepoint`
+On x86-64, `osh/jit/x64.blood` emits bytes directly in Blood. It promotes up to six hot variables into callee-saved and scratch registers and tracks dirty slots in `rbx`. Two details matter a lot when running native code inside a shell: loop headers poll `pending_sig_ptr` so `Ctrl-C` still breaks you out of a runaway loop, and integer division guards against divide-by-zero and `INT64_MIN / -1` so bad arithmetic cannot crash the process.
 
-On x86-64, `osh/jit/x64.blood` and `codegen_x64.blood` emit machine code directly in Blood. They promote up to 6 loop slots into `r15`, `r8`, `r9`, `r10`, `rsi`, and `rdi` and track dirty slots in `rbx`. Loop headers poll `pending_sig_ptr`, and `idiv` paths guard against divide-by-zero and `INT64_MIN / -1`.
+Executable memory sealing follows the same W^X rule as Rust `osh`. On Linux, `CodeArena` moves new pages strictly from `PROT_NONE` to `RW` to `RX` with `0xCC` trap padding. A macOS `MAP_JIT` path is implemented for future ARM64 enablement, though JIT execution currently runs on x86-64 only. Loops cross into native code at `OSR_THRESHOLD = 32` unless debugging flags or active traps keep them in the VM.
 
-Memory sealing keeps executable pages non-writable. On Linux, `CodeArena` moves new pages from `PROT_NONE` to `RW` to `RX` with `0xCC` trap padding. A macOS `MAP_JIT` path is implemented for future ARM64 enablement, though JIT execution currently runs on x86-64 only. Loops enter native code at `OSR_THRESHOLD = 32` unless `OSH_NO_JIT=1`, `xtrace`, `verbose`, `noexec`, `allexport`, or active traps turn OSR off.
-
-## Benchmarks against Rust osh 0.1.2
+## How it ran against Rust osh 0.1.2
 
 | Workload | `osh-blood` | Rust `0.1.2` | vs Rust | vs Native |
 | --- | ---: | ---: | ---: | ---: |
@@ -69,21 +64,19 @@ Memory sealing keeps executable pages non-writable. On Linux, `CodeArena` moves 
 | Dash glob and trim (20k) | 1.13 ms | 2.14 ms | 1.90x | 22x |
 | POSIX startup (50 runs of `-c ':'`) | 32.7 ms | 46.7 ms | 1.43x | Not measured |
 
-This comparison ran under different CPU settings from our main Rust suite, so compare ratios rather than raw milliseconds. Explore all nine workloads on [the Blood Edition page](/blood).
+This comparison ran under different CPU settings from our main Rust suite, so read the ratios rather than comparing raw milliseconds across posts. All nine dialect workloads live on [the Blood Edition page](/blood).
 
-## Parity and formal checks
+## Compatibility so far
 
-The Blood release passes the GNU Bash 5.3 suite, the Zsh 5.9.3 differential suite, interactive PTY tests (ZLE, job control, autosuggestions, and Atuin), and five TLA+ state-machine models. See the [osh-blood repository](https://github.com/oneshell-sh/osh-blood) for full test matrices and formal specs.
+The Blood release passes the GNU Bash 5.3 suite, the Zsh 5.9.3 differential suite, interactive PTY tests (ZLE, job control, autosuggestions, and Atuin), and five TLA+ state-machine models. Full test matrices and formal specs are in the [osh-blood repository](https://github.com/oneshell-sh/osh-blood).
 
-## Current alpha limits
+## Where it is still an alpha
 
-Do not set `osh-blood` as your default login shell yet. Three limits remain open in `v0.1.0-alpha.2`:
+Do not set `osh-blood` as your default login shell yet. It is fast and genuinely fun to hack on, but a few gaps are still open in `v0.1.0-alpha.2`.
 
-1. **ARM64 JIT is unverified on hardware.** `osh/jit/arm64.blood` and `codegen_arm64.blood` encodings are disassembled with `llvm-mc -triple=aarch64 -disassemble`, but non-x86-64 hosts currently fall back to the Tier-1 VM via `JitRuntime.arch_supported()`.
-2. **OSR coverage is narrower than Rust `osh`.** String, glob, and array hot loops still have room to lower into Tier-2 MIR.
-3. **Interactive polish lags behind stable `osh`.** Rust `osh v0.1.3` remains the recommended shell for daily terminal work.
+The ARM64 JIT encodings (`osh/jit/arm64.blood`) have only been checked through `llvm-mc -triple=aarch64 -disassemble`, not on real Apple Silicon or Linux ARM64 hardware, so non-x86-64 hosts stay on the Tier-1 VM for now. OSR coverage is also narrower than Rust `osh`: more string, glob, and array loops still have room to lower into MIR. And day-to-day interactive polish still favors Rust `osh`, which remains the shell we recommend for daily work.
 
-Test Blood Edition in isolation without touching an existing Rust `osh` install:
+If you want to try Blood Edition in isolation without touching an existing Rust `osh` install, pass `--dest` and `--no-shims`:
 
 ```sh
 curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --dest "$HOME/.local/opt/osh-blood/bin" --no-shims
@@ -92,4 +85,4 @@ curl -fsSL https://oneshell.sh/install.sh | bash -s -- --blood --dest "$HOME/.lo
 
 Omitting `--dest` and `--no-shims` installs to `~/.local/bin/osh` with shims, matching the default installer layout.
 
-Prebuilt archives cover Linux x86-64, Linux ARM64, and macOS Apple Silicon (there is no Intel Mac archive). Read [the Blood install notes](/docs#blood-edition), visit [the Blood Edition page](/blood), or inspect the [osh-blood repository](https://github.com/oneshell-sh/osh-blood).
+Prebuilt archives cover Linux x86-64, Linux ARM64, and macOS Apple Silicon (there is no Intel Mac archive). Read [the Blood install notes](/docs#blood-edition), visit [the Blood Edition page](/blood), or browse the [osh-blood repository](https://github.com/oneshell-sh/osh-blood).

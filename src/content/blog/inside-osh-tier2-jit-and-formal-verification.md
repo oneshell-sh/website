@@ -14,7 +14,7 @@ tags:
   - miri
 ogImage: '/og/blog-inside-osh-tier2-jit-and-formal-verification.png'
 ogImageAlt: 'OneShell Forge JIT architecture diagram with zero LLVM dependency and seven TLA+ specs'
-tldr: 'OneShell runs cold scripts on a direct bytecode VM backed by a lazy rkyv cache (OSHB v10). Only hot loops and functions enter a pure-Rust Forge JIT with no LLVM runtime, and seven TLA+ models plus Miri Tree Borrows guard the unsafe boundaries.'
+tldr: 'LLVM makes sense for servers that run for hours, not shell scripts that exit in two milliseconds. OneShell runs cold code on a bytecode VM with a lazy rkyv cache, promotes hot loops to a pure-Rust Forge JIT, and guards the unsafe edges with W^X sealing, Miri, and seven TLA+ models.'
 keyFacts:
   - 'Nine of eleven Rust crates forbid unsafe code; only osh-sys and osh-jit cross the boundary.'
   - 'Loops enter Tier-2 via OSR at 32 backedge hits and functions compile at 16 calls without LLVM.'
@@ -22,37 +22,37 @@ keyFacts:
 featured: false
 ---
 
-LLVM works poorly for short-lived shell scripts. Most scripts run once and finish in a few milliseconds. Paying tens of milliseconds to lower IR through LLVM slows down every prompt render and completion lookup, and it bloats the binary with a large runtime library.
+LLVM is fantastic when a binary runs for hours. A shell script runs for two milliseconds and exits. Paying tens of milliseconds to lower IR through LLVM hurts every prompt render and drags a huge runtime into a tool that is supposed to feel instant.
 
-OneShell (`osh`) avoids both costs. It pairs a dual-tier execution engine over one arena-backed high-level intermediate representation (HIR) with a pure-Rust code generator (`osh-forge-*` `0.2.2` from `oneshell-sh/forge`).
+So we skipped LLVM completely. OneShell (`osh`) runs two execution tiers over one arena-backed high-level IR (HIR), paired with a pure-Rust code generator (`osh-forge-*` `0.2.2` from `oneshell-sh/forge`).
 
-## Eleven crates, two unsafe boundaries
+## Two unsafe boundaries across eleven crates
 
-OneShell splits its workspace into eleven crates with two explicit unsafe boundaries. Nine of eleven crates enforce `#![forbid(unsafe_code)]`; only `osh-sys` and `osh-jit` contain unsafe blocks.
+Shell code is full of weird interactions with the OS, signals, and raw memory. Rather than scatter `unsafe` blocks across the workspace, nine of our eleven crates enforce `#![forbid(unsafe_code)]`. Only `osh-sys` and `osh-jit` are allowed to cross that line.
 
 | Layer | Crates | Role | Unsafe |
 | --- | --- | --- | --- |
 | Foundation | `osh-core`, `osh-hir`, `osh-pattern` | Strings, options, HIR arena, lazy `rkyv` archive, `regex` and `fancy-regex` | Forbidden |
 | Frontend and state | `osh-parse`, `osh-state` | Unified Bourne-family lexer, dialect frontends, lifecycle-split state | Forbidden |
 | Execution and UI | `osh-vm`, `osh-builtins`, `osh-zle`, `osh` | Tier-1 VM, 26 Zsh modules, line editor, CLI and disk cache | Forbidden |
-| System and JIT | `osh-sys`, `osh-jit` | `OsWorld` 7-trait syscall boundary, `CodeArena`, Forge lowering, `OsrBridge` | Allowed |
+| System and JIT | `osh-sys`, `osh-jit` | `OsWorld` syscall boundary, `CodeArena`, Forge lowering, `OsrBridge` | Allowed |
 
-`osh-sys` isolates POSIX syscalls, signals, `dlopen`, TZif and POSIX `TZ` parsing, and extended attributes behind the `OsWorld` supertrait (`FdIo`, `ProcessOps`, `SignalOps`, `FsOps`, `TtyOps`, `HostInfo`, and `NetOps`). `osh-jit` isolates executable memory and the native entry bridge.
+`osh-sys` wraps POSIX syscalls, signals, `dlopen`, and timezone parsing behind an `OsWorld` trait so we can swap in a deterministic mock in tests. That is how we test foreground job control and signal handling without spawning a pile of real terminals. `osh-jit` owns executable memory and the native entry bridge, and nothing else touches either one.
 
-## Cold path: bytecode VM and lazy rkyv cache
+## Cold scripts: bytecode and a disk cache that skips uncalled code
 
-Cold code never builds static single assignment (SSA) form. Tier 1 (`crates/osh-vm/src/bytecode.rs`) compiles `HirUnit` in a single pass into statement-sized bytecode. It executes over reusable heap `CallFrame` values and a static PC-range `UnwindTable`.
+Cold scripts never even build SSA form. Tier 1 (`crates/osh-vm/src/bytecode.rs`) compiles `HirUnit` in a single pass into statement-sized bytecode and runs it over reusable heap `CallFrame` values.
 
-File-backed scripts of 2,048 bytes or more are cached on disk in the `OSHB` v10 format using `rkyv` 0.8 lazy archives. Repeated `eval` batches join the cache after 2 hits. Four of the 80-byte header's fields decide whether a cached file is still valid:
+File-backed scripts of 2,048 bytes or more get cached on disk in the `OSHB` v10 format using `rkyv` 0.8 lazy archives; repeated `eval` batches join after 2 hits. Four fields in the 80-byte header decide whether a cached file is still safe to trust:
 
-- `BYTECODE_CACHE_VERSION = 10` to reject older formats.
-- `BYTECODE_SCHEMA_HASH` (from `OSH_BYTECODE_SCHEMA_HASH` in `osh-vm/build.rs`), which hashes archived `osh-core` types, `osh-hir/src`, `../osh-parse/src` when present, `src/bytecode`, and the target ABI.
-- A payload checksum to detect truncated or corrupted cache files.
-- A 48-byte `FileStamp` to match the source file metadata.
+- `BYTECODE_CACHE_VERSION = 10` to reject older formats immediately.
+- `BYTECODE_SCHEMA_HASH` to catch any change in archived types, bytecode layout, or target ABI.
+- A payload checksum to spot truncated or corrupted cache files.
+- A 48-byte `FileStamp` matching the source file metadata.
 
-`crates/osh/build.rs` fingerprints `Cargo.lock` separately. Version 10 stores local symbol tables inside each 16-byte-aligned `body_blob` (`LazyHirBody`). Because `LazyHirArchive` validates headers in place via `rkyv::access`, uncalled lazy functions are never hashed, bytechecked, or interned at startup. A function body deserializes only on its first call through `OnceLock`.
+`crates/osh/build.rs` fingerprints `Cargo.lock` separately. Here is the part that actually moved the startup needle: your `~/.zshrc` probably defines dozens of helper functions you never call in a given session. Earlier caches parsed or verified everything up front. Version 10 puts local symbol tables inside each 16-byte-aligned `body_blob` (`LazyHirBody`) and validates headers in place with `rkyv::access`. Uncalled functions are never hashed, bytechecked, or interned at startup. They deserialize on first call through `OnceLock`.
 
-An earlier disk-cache benchmark (`bc-v1`, measured on a real `~/.zshrc` before the v10 lazy-body format) shows why we kept persistent caching:
+An earlier disk-cache benchmark (`bc-v1`, measured on a real `~/.zshrc` before we moved to the v10 lazy-body format) shows why we kept persistent caching around:
 
 | Startup mode | p50 | Difference vs no cache |
 | --- | ---: | ---: |
@@ -61,55 +61,37 @@ An earlier disk-cache benchmark (`bc-v1`, measured on a real `~/.zshrc` before t
 | Cold `rkyv` cache (fresh `XDG_CACHE_HOME`) | 110.5 ms | 9.8 ms slower |
 | `/usr/bin/zsh -ic exit` | 103.9 ms | host reference |
 
-The same `rkyv` archive format also backs `zcompile` `.zwc` bundles required by Zsh's `A09zwc.ztst` suite.
+Bonus: the exact same `rkyv` archive format backs `zcompile` `.zwc` bundles for Zsh's `A09zwc.ztst` suite.
 
-## Hot path: Tier-2 OSR and six optimization passes
+## Hot loops: OSR without LLVM
 
-When a script runs long enough to matter, `osh` hands off hot code to `osh-jit`:
+If a script finishes quickly, the JIT never wakes up. Only hot loops (32 backedge hits) and hot functions (16 call hits) cross into `osh-jit`. Loops enter mid-iteration via on-stack replacement (OSR), switching straight from bytecode to native code without waiting for the loop to exit.
 
-- Hot loops enter via on-stack replacement (OSR) at 32 or more backedge hits. OSR switches execution from the bytecode VM to native code while the loop is still running.
-- Hot functions compile at 16 or more call hits. Entries are keyed by `FunctionEntry::id` behind `FuncTable::epoch()` invalidation instead of `arc-swap`.
+What kills shell loop performance is boring: boxing every integer and copying strings on every `${x#*/}` trim. So `osh-jit` lowers `HirUnit` into a compact SSA IR with unboxed integers, floats, booleans, and byte slices, plus direct epoch guards and safepoints. Non-literal globs hand off straight to `osh_pattern::compile_pattern_bytes`.
 
-`osh-jit` lowers `HirUnit` into a compact SSA IR with unboxed `Int64`, `Float64`, `Bool`, `Status`, and `Bytes` operations. It also supports promoted local slots, array helpers, `TrimFast`, `IntToBytes`, `BytesConcat`, `SwitchBytes`, `GuardEpoch`, and `Safepoint`. Non-literal globs delegate directly to `osh_pattern::compile_pattern_bytes`.
+Before lowering, we run six straightforward passes: constant folding, dead code elimination, epoch guard hoisting, dominator fact propagation, global value numbering, and pure loop-invariant code motion.
 
-Before native lowering, `osh-jit` runs six passes:
+Then `ForgeJitBackend` emits `osh-forge-ir` directly without `forge-opt`, compiling machine code via `osh-forge-x86_64` or `osh-forge-aarch64` (`0.2.2`). Skipping both LLVM and `forge-opt` keeps compile latency tiny and holds the Linux x86-64 binary near 13.1 MB. If you ever suspect a JIT bug, pass `--no-jit` or set `OSH_NO_JIT=1` to drop cleanly to Tier 1.
 
-1. Constant folding
-2. Dead code elimination (DCE)
-3. Epoch guard hoisting
-4. Dominator fact propagation
-5. Global value numbering (GVN)
-6. Pure loop-invariant code motion (LICM)
+## Why subshells stay cheap
 
-After those passes, `ForgeJitBackend` emits `osh-forge-ir` directly without `forge-opt`. It compiles machine code through `osh-forge-x86_64` or `osh-forge-aarch64` (`0.2.2`). Skipping both LLVM and `forge-opt` keeps compile latency low and keeps the Linux x86-64 binary near 13.1 MB. Pass `--no-jit` or set `OSH_NO_JIT=1` to disable the JIT during debugging.
+Interpreters spend most of their time copying short strings, checking option flags, and cloning state when a script runs `( ... )`. Three compact layouts keep that cheap:
 
-## Small data shapes for fast subshells
+- `SmallBytes` is locked at 24 bytes at compile time. Strings up to 22 bytes live inline; slices and trims adjust offsets without copying and keep embedded NUL bytes intact. Larger buffers use shared `Arc<[u8]>` or a cold `HugeSlice` path above 256 MiB.
+- `OptionBits([u64; 5])` fits 185 Zsh options, 52 Bash `shopt` bits, and shared syntax flags into 40 `Copy` bytes with zero heap allocation. The parser only reads a compact `SyntaxOptions` view so parsing never depends on runtime flags.
+- `ShellState` is split by lifecycle. When `( ... )` forks a subshell, why clone your entire history file and line editor? `CoreState` carries the copy-on-write execution state (scopes, options, aliases, functions, traps, private FDs), while `SessionState` stays at process level (jobs, directory stack, history, lazy ZLE, and completion caches).
 
-Shell interpreters spend a large share of CPU time copying short strings, checking option flags, and cloning state for subshells. Three data layouts keep those costs low.
+## Zero background threads and W^X pages
 
-### `SmallBytes` (24 bytes)
+Forking from a multithreaded process is asking for deadlocks. Our shell core spawns zero background threads. External commands launch through `posix_spawn` or `clone(CLONE_VM | CLONE_VFORK)` with a guard-paged spawn stack, and pipelines fork single-threaded children.
 
-`SmallBytes` has a compile-time asserted size of 24 bytes. It uses four private variants: inline storage up to 22 bytes, shared `Arc<[u8]>`, bit-packed 28-bit `Slice`, and cold `HugeSlice` above 256 MiB. Slices and trims adjust offsets without copying, and they preserve embedded NUL bytes.
+On the JIT side, `CodeArena` allocates 64 KiB `CodeChunk` slabs and enforces strict W^X: a memory page is never writable and executable at the same time. On Linux, page 0 (shared veneers) stays `PROT_READ | PROT_EXEC`, untouched tail pages start `PROT_NONE`, and each publish transitions only new pages from `PROT_NONE` to `RW` to `RX`. A published page is never remapped writable again. `JitFaultHook` lets tests inject budget and W^X failures on demand.
 
-### `OptionBits` (40 bytes, `Copy`)
+Crossing into machine code is also where aliasing bugs love to hide. `OsrBridge` derives `owned_slots_ptr: *mut SmallBytes` once before entering native code, avoiding aliasing violations on inline slice pointers under Tree Borrows and Stacked Borrows.
 
-`OptionBits([u64; 5])` packs 185 canonical Zsh options (words 0 to 2), 52 Bash `shopt` bits (word 3), and Bash `set -o` plus shared syntax flags (word 4). `ShellOptions` holds `bits`, `explicit`, `dialect`, and `emulation` with no heap allocation. `osh-parse` reads only a compact `SyntaxOptions` projection so parsing does not depend on runtime flags.
+## TLA+ models for the bugs tests miss
 
-### Lifecycle-split `ShellState`
-
-`CoreState` holds state that subshells copy on write: interner, scopes, options, aliases, functions, traps, private file descriptors, `path_table`, and RNG. `SessionState` holds process-level state: jobs, directory stack, history, `HistFileTracker`, module state, lazy `ZleState`, lazy `CompletionState`, and `RegexCache`.
-
-## Single-threaded core and W^X page sealing
-
-The shell core spawns zero background threads. External commands launch through `posix_spawn` or `clone(CLONE_VM | CLONE_VFORK)` with a guard-paged spawn stack. Pipelines fork single-threaded children.
-
-For executable memory, `osh-jit` enforces W^X (a memory page is never writable and executable at the same time). `CodeArena` allocates 64 KiB `CodeChunk` slabs. On Linux, page 0 (shared GOT and helper veneers) stays `PROT_READ | PROT_EXEC`, and untouched tail pages start `PROT_NONE`. Each publish aligns `entry_off` to the OS page boundary, moves only new pages from `PROT_NONE` to `RW` to `RX`, and never remaps a published page back to writable. `JitFaultHook` lets tests inject budget and W^X failures.
-
-Across the native boundary, `OsrBridge` stores `owned_slots_ptr: *mut SmallBytes` and `owned_slots_len: usize`. It derives that pointer once before entering machine code, which avoids aliasing violations on inline `FastSlice` pointers under Tree Borrows and Stacked Borrows.
-
-## Seven TLA+ models and Miri
-
-Subtle shell bugs hide in signals, job control, file descriptors, history sync, and deoptimization. OneShell checks seven state machines in TLA+ with `everystate`:
+Unit tests are great for happy paths. The ugly shell bugs hide in signals, job control, file descriptors, history sync, and deoptimization. We model seven state machines in TLA+ with `everystate`:
 
 | Model | Invariant checked |
 | --- | --- |
@@ -123,4 +105,4 @@ Subtle shell bugs hide in signals, job control, file descriptors, history sync, 
 
 Each model is also run against deliberately broken variants that must fail the check, and live Rust traces are checked through `everystate conform`. Miri checks our core test suites (`osh-core`, `osh-hir`, `osh-zle`, and `osh-jit`) under Tree Borrows with no detected undefined behavior.
 
-Read [docs/architecture.md](https://github.com/oneshell-sh/osh/blob/main/docs/architecture.md) and [docs/ir-spec.md](https://github.com/oneshell-sh/osh/blob/main/docs/ir-spec.md) for the full diagrams and crate contracts. You can also check [the stable benchmarks](/benchmarks) or read about [the experimental Blood rewrite](/blog/rewriting-oneshell-in-blood).
+If you want the full diagrams and crate contracts, read [docs/architecture.md](https://github.com/oneshell-sh/osh/blob/main/docs/architecture.md) and [docs/ir-spec.md](https://github.com/oneshell-sh/osh/blob/main/docs/ir-spec.md). Or jump straight to [the benchmarks](/benchmarks) and [the experimental Blood rewrite](/blog/rewriting-oneshell-in-blood).
