@@ -100,15 +100,15 @@ export function verifySiteInvariants({ root, distDir, srcDir }) {
     }
   }
 
-  // 3. Strict @view-transition isolation (allowed only in blood.css and bloodReturn.css)
-  const allowedVtFiles = new Set(['styles/blood.css', 'styles/bloodReturn.css']);
+  // 3. Strict @view-transition isolation (allowed only in bloodViewTransition.css)
+  const allowedVtFiles = new Set(['styles/bloodViewTransition.css']);
   for (const file of walk(srcDir).filter((f) => /\.(astro|css|ts|js|mjs)$/.test(f))) {
     const rel = path.relative(srcDir, file).split(path.sep).join('/');
     if (allowedVtFiles.has(rel)) continue;
     const text = fs.readFileSync(file, 'utf8');
     if (text.includes('@view-transition')) {
       errors.push(
-        `Forbidden @view-transition in src/${rel} (keep @view-transition strictly in src/styles/blood.css and src/styles/bloodReturn.css)`,
+        `Forbidden @view-transition in src/${rel} (keep @view-transition strictly in src/styles/bloodViewTransition.css)`,
       );
     }
   }
@@ -118,15 +118,52 @@ export function verifySiteInvariants({ root, distDir, srcDir }) {
   const inlineStyleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
   for (const htmlFile of htmlFiles) {
     const relHtml = path.relative(distDir, htmlFile).split(path.sep).join('/');
-    if (relHtml === 'index.html' || relHtml === 'blood/index.html') continue;
     const html = fs.readFileSync(htmlFile, 'utf8');
+    if (relHtml === 'index.html' || relHtml === 'blood/index.html') {
+      const headMatch = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(html);
+      if (!headMatch) {
+        errors.push(`dist/${relHtml} missing <head> for @view-transition check`);
+        continue;
+      }
+      const head = headMatch[1];
+      let vtStyleIdx = -1;
+      let match;
+      inlineStyleRe.lastIndex = 0;
+      while ((match = inlineStyleRe.exec(head)) !== null) {
+        if (match[1].includes('@view-transition')) {
+          vtStyleIdx = match.index;
+          break;
+        }
+      }
+      if (vtStyleIdx === -1) {
+        errors.push(
+          `dist/${relHtml} missing inline <style> with @view-transition in <head>`,
+        );
+      } else {
+        const firstScriptIdx = head.search(/<script\b/i);
+        const firstLinkIdx = head.search(/<link\b[^>]*rel="stylesheet"/i);
+        if (firstScriptIdx !== -1 && vtStyleIdx >= firstScriptIdx) {
+          errors.push(
+            `dist/${relHtml} inline @view-transition <style> must appear before first <script> in <head>`,
+          );
+        }
+        if (firstLinkIdx !== -1 && vtStyleIdx >= firstLinkIdx) {
+          errors.push(
+            `dist/${relHtml} inline @view-transition <style> must appear before first stylesheet <link> in <head>`,
+          );
+        }
+      }
+      continue;
+    }
     let styleMatch;
+    inlineStyleRe.lastIndex = 0;
     while ((styleMatch = inlineStyleRe.exec(html)) !== null) {
       if (styleMatch[1].includes('@view-transition')) {
         errors.push(`dist/${relHtml} inlines @view-transition (keep opt-in strictly on / and /blood)`);
       }
     }
     let linkMatch;
+    styleHrefRe.lastIndex = 0;
     while ((linkMatch = styleHrefRe.exec(html)) !== null) {
       const href = linkMatch[1].split('?')[0];
       if (!href.startsWith('/')) continue;

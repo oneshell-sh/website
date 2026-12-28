@@ -20,7 +20,7 @@ html[data-edition='blood'] {
   --blood-control-hover: #ff4258;
   --blood-ink: #f4f1f2;
   --blood-ink-2: #b4a9ad;
-  --blood-ink-3: #8c7f84;
+  --blood-ink-3: #a09499;
   --blood-header-h: 64px;
 
   background-color: var(--blood-ground);
@@ -37,7 +37,7 @@ html[data-edition='blood'] {
 }
 
 .blood-page :focus-visible {
-  outline: 2px solid var(--blood-red-glow);
+  outline: 2px solid #fafafa;
   outline-offset: 2px;
 }
 
@@ -49,12 +49,6 @@ html[data-edition='blood'] {
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .blood-rain-overlay {
     display: none;
@@ -64,7 +58,7 @@ html[data-edition='blood'] {
 .blood-rain-overlay {
   position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   height: 100dvh;
   pointer-events: none;
   z-index: 9999;
