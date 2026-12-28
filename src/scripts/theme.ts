@@ -3,9 +3,9 @@ export type ThemePref = 'system' | 'light' | 'dark';
 const STORAGE_KEY = 'osh-theme';
 const CYCLE_ORDER: readonly ThemePref[] = ['system', 'light', 'dark'];
 const THEME_LABELS: Record<ThemePref, string> = {
-  system: 'Theme: system (click to switch to light)',
-  light: 'Theme: light (click to switch to dark)',
-  dark: 'Theme: dark (click to switch to system)',
+  system: 'Switch theme to light (currently system)',
+  light: 'Switch theme to dark (currently light)',
+  dark: 'Switch theme to system (currently dark)',
 };
 
 let initialized = false;
@@ -48,9 +48,14 @@ export function applyTheme(pref: ThemePref, persist = true): void {
       window.matchMedia('(prefers-color-scheme: dark)').matches);
   const resolved = dark ? 'dark' : 'light';
   const root = document.documentElement;
+  const suppress = document.createElement('style');
+  suppress.textContent = '*, *::before, *::after { transition: none !important; }';
+  document.head.appendChild(suppress);
   root.dataset.themePref = pref;
   root.dataset.theme = resolved;
   root.style.colorScheme = resolved;
+  void root.offsetHeight;
+  window.requestAnimationFrame(() => suppress.remove());
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
     meta.setAttribute('content', dark ? '#09090B' : '#FBFBFB');

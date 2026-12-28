@@ -198,18 +198,14 @@ const shellGroup = (shell: string) => (shell.toLowerCase().startsWith('bash') ? 
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--ink-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
   }
 
   .dot-label span {
     display: block;
     font-size: 0.75rem;
     color: var(--ink-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
   }
 
   .dot-track {
@@ -232,7 +228,7 @@ const shellGroup = (shell: string) => (shell.toLowerCase().startsWith('bash') ? 
     top: 50%;
     height: 2px;
     transform: translateY(-50%);
-    background-color: var(--accent-soft);
+    background-color: var(--accent);
   }
 
   .dot-stem.is-slower {

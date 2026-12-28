@@ -65,8 +65,8 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
         class="theme-toggle"
         data-theme-cycle
         data-theme-pref="system"
-        aria-label="Theme: system (click to switch to light)"
-        title="Theme: system (click to switch to light)"
+        aria-label="Switch theme to light (currently system)"
+        title="Switch theme to light (currently system)"
       >
         <svg class="theme-icon theme-icon-system" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -203,6 +203,9 @@ const normalized = currentPath.replace(/\/$/, '') || '/';
 
   .mobile-nav {
     position: absolute; left: 0; right: 0; top: var(--header-h);
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: var(--bg-paper); border-bottom: 1px solid var(--border);
     box-shadow: var(--floating-shadow);
   }

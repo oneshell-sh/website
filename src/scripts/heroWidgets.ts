@@ -73,6 +73,14 @@ export function initDialectRoller(
     hoverPaused = false;
     start();
   });
+  chip?.addEventListener('focusin', () => {
+    hoverPaused = true;
+    stop();
+  });
+  chip?.addEventListener('focusout', () => {
+    hoverPaused = false;
+    start();
+  });
 
   start();
   return { syncTo, stop, start };
@@ -186,8 +194,28 @@ export function initCommandBar(opts: CommandBarOptions): void {
     copyBtn.dataset.copyState = ok ? 'copied' : 'error';
     if (opts.mirrorDataCopied) copyBtn.dataset.copied = ok ? 'true' : 'false';
     if (copyLabel) copyLabel.textContent = ok ? 'Copied' : 'Failed';
-    if (statusEl) statusEl.textContent = ok ? copiedStatus : 'Copy failed.';
+    if (statusEl) {
+      statusEl.textContent = '';
+      window.setTimeout(() => {
+        statusEl.textContent = ok
+          ? copiedStatus
+          : 'Copy failed. Select the command and press Ctrl+C or Cmd+C.';
+      }, 20);
+    }
+    if (!ok && cmdEl) {
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(cmdEl);
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      } catch {
+        // Ignore selection errors.
+      }
+    }
     if (resetTimer !== undefined) window.clearTimeout(resetTimer);
-    resetTimer = window.setTimeout(resetCopy, 1500);
+    resetTimer = window.setTimeout(resetCopy, ok ? 1500 : 2500);
   });
 }
