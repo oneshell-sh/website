@@ -23,6 +23,21 @@ bun run check && bun run build && bun run verify
 
 `scripts/verify-site.mjs` validates required dist artifacts, CSP and `_headers`, `install.sh` syntax and dry-run behavior, internal links and anchors, sitemap URLs, generated `/llms.txt` sync against `src/data/*`, and source hygiene rules (750-line cap, no `transition: all`, no em-dashes, no banned copy terms). It also runs `scripts/verify-seo.mjs` for canonical URLs, title and description lengths, single `<h1>`, Schema.org JSON-LD parsing, `FAQPage`, `Dataset`, `BlogPosting`, RSS 2.0, `llms-full.txt`, and blog/FAQ prose hygiene.
 
+## Deployment
+
+Pushes to `main` (and manual `workflow_dispatch` runs) deploy automatically via `.github/workflows/deploy.yml` after passing `shellcheck`, `check`, `build`, and `verify`, then notify IndexNow.
+
+Configure these GitHub Actions repository secrets before enabling automatic deploys:
+
+- `CLOUDFLARE_API_TOKEN` (required): Cloudflare API token with Workers Scripts Edit and Zone Workers Routes Edit for `oneshell.sh`
+- `CLOUDFLARE_ACCOUNT_ID` (optional): Cloudflare account ID
+
+Manual local fallback:
+
+```bash
+bun run deploy
+```
+
 ## Key Paths
 
 | Path | Purpose |
