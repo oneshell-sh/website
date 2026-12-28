@@ -16,19 +16,19 @@ ogImage: '/og/blog-rewriting-oneshell-in-blood.png'
 ogImageAlt: 'OneShell Blood Edition v0.1.0-alpha.2 benchmark card vs Rust osh 0.1.2'
 tldr: 'We already had a fast Rust shell. Rewriting it in Blood was an experiment to test typed effects, enum-based decoupling, and a pure-language x86-64 OSR JIT on real POSIX rules. It beats Rust osh 0.1.2 across nine x86-64 workloads, and it is still an opt-in alpha.'
 keyFacts:
-  - 'The LTO release binary is 8.2 MB (7.85 MiB) with no LLVM runtime dependency.'
+  - 'The LTO release binary is 8.2 MB (7.85 MiB) with zero external runtime dependencies.'
   - 'Typed effects replace OS traits, and enum return outcomes remove the builtins-to-VM dependency edge.'
   - 'Do not set it as your default login shell yet; ARM64 falls back to the Tier-1 VM and Rust osh remains recommended for daily use.'
 featured: false
 ---
 
-We already had a Rust shell passing the Zsh 5.9.3 and GNU Bash 5.3 suites, shipping as a 13.1 MB binary with no LLVM runtime. Starting over in a young systems language is not a decision you make for practical reasons.
+We already had a Rust shell passing the Zsh 5.9.3 and GNU Bash 5.3 suites, shipping as a standalone 13.1 MB binary. Starting over in a young systems language is not a decision you make for practical reasons.
 
 We built `osh-blood` (`v0.1.0-alpha.2`) in [Blood](https://blood-lang.org) `v0.0.23` anyway because a shell is a brutal testbed. We wanted to see if typed effects, enum-based builtin decoupling, and writing an x86-64 OSR JIT directly in the host language hold up when you throw decades of POSIX edge cases at them.
 
 ## What changed when we left Rust
 
-The rewrite splits the shell into six Blood packages with a strict dependency DAG. With `--lto full` and Blood's pure regex engine, the release binary lands at 8.2 MB (7.85 MiB) versus 13.1 MB for Rust `osh`, still with zero LLVM runtime.
+The rewrite splits the shell into six Blood packages with a strict dependency DAG. With `--lto full` and Blood's pure regex engine, the release binary lands at 8.2 MB (7.85 MiB) versus 13.1 MB for Rust `osh`, still as a single standalone binary.
 
 | Concern | Rust `osh` (`v0.1.3`) | Blood `osh-blood` (`v0.1.0-alpha.2`) |
 | --- | --- | --- |

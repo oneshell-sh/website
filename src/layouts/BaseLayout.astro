@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
+import bloodViewTransitionCss from '../styles/bloodViewTransition.css?raw';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import BloodRibbon from '../components/BloodRibbon.astro';
@@ -62,6 +63,7 @@ const jsonLdEntries = noindex ? [] : (structuredData ?? [softwareAppJsonLd()]);
     <link rel="alternate" type="text/plain" title="OneShell Full LLMs Context" href="/llms-full.txt" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#FBFBFB" />
+    {enableBloodReturn && <style is:inline set:html={bloodViewTransitionCss} />}
     <script is:inline src="/theme-init.js"></script>
     {enableBloodReturn && <script is:inline src="/blood-exit-init.js"></script>}
 

@@ -38,9 +38,9 @@
   --accent-underline: light-dark(rgba(37, 99, 235, 0.35), rgba(96, 165, 250, 0.42));
   --blood-accent: light-dark(#dc1f3a, #ff6b7c);
 
-  /* Chart native bars */
-  --bar-native: light-dark(#B4B4BC, #3F3F46);
-  --bar-pair-native: light-dark(#94949E, #52525B);
+  /* Chart native bars (WCAG 1.4.11 >= 3:1 against card/paper surfaces) */
+  --bar-native: light-dark(#767680, #6B6B76);
+  --bar-pair-native: light-dark(#71717A, #71717A);
   --brand-tile-border: light-dark(transparent, rgba(255, 255, 255, 0.18));
 
   /* Obsidian terminal stage surfaces */

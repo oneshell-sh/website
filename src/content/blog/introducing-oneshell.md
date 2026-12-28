@@ -16,7 +16,7 @@ ogImage: '/og/blog-introducing-oneshell.png'
 ogImageAlt: 'OneShell (osh) v0.1.3 drop-in multicall shell benchmark and compatibility card'
 tldr: 'Keep your Zsh, Bash, POSIX sh, and dash dotfiles. OneShell runs them inside a single 13.1 MB Rust binary with a built-in Tier-2 JIT, beats stock shells on 22 of 23 measured workloads, and lets you switch or revert your login shell safely.'
 keyFacts:
-  - 'One 13.1 MB binary under MIT or Apache-2.0, with no LLVM runtime.'
+  - 'One 13.1 MB binary under MIT or Apache-2.0, with zero external runtime dependencies.'
   - 'Live zsh-syntax-highlighting runs twice as fast, and full OMZ + Powerlevel10k startup finishes 10 ms ahead of stock zsh.'
   - 'Passes the GNU Bash 5.3 suite and the executed Zsh 5.9.3 differential suite, with one-command login-shell rollback.'
 featured: true
@@ -24,7 +24,7 @@ featured: true
 
 You open a new terminal tab and wait. Powerlevel10k ticks in, `compinit` pokes the disk, three plugins fight over ZLE hooks, and a shell loop you wrote in 2019 still crawls. If you ask how to fix it, the usual answer is to switch to Fish or Nushell and rewrite years of dotfiles, aliases, and muscle memory.
 
-We didn't want to do that. OneShell (`osh`) keeps the shells you already know. It is a single Rust binary around 13.1 MB on Linux x86-64 that runs Zsh 5.9.3, GNU Bash 5.3, POSIX `sh`, and `dash` directly against your existing `~/.zshrc`, `~/.bashrc`, and upstream plugins. It ships with a pure-Rust Tier-2 JIT compiler and zero LLVM runtime.
+We didn't want to do that. OneShell (`osh`) keeps the shells you already know. It is a single Rust binary around 13.1 MB on Linux x86-64 that runs Zsh 5.9.3, GNU Bash 5.3, POSIX `sh`, and `dash` directly against your existing `~/.zshrc`, `~/.bashrc`, and upstream plugins. It ships with a built-in pure-Rust Tier-2 JIT compiler and zero external runtime dependencies.
 
 > **Naming note.** OneShell (`osh` at `oneshell.sh`) is unrelated to Oils for Unix (`oils.pub`), which also ships a shell named `osh`.
 

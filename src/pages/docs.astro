@@ -25,7 +25,7 @@ const docsStructuredData = [
 
 const installFlags = [
   { flag: '--blood', def: 'Off', detail: 'Installs the Blood edition from oneshell-sh/osh-blood into ~/.local/bin with shims (same defaults as Rust osh; latest release including pre-releases; Linux x86-64/ARM64 and macOS Apple Silicon). Pass --dest and --no-shims for a side-by-side install.' },
-  { flag: '--version <tag>', def: 'Latest release', detail: 'Selects the GitHub Release tag to download, for example v0.1.3.' },
+  { flag: '--version <tag>', def: 'Latest release', detail: `Selects the GitHub Release tag to download, for example ${SITE.releaseTag}.` },
   { flag: '--dest <dir>', def: '~/.local/bin', detail: 'Sets the directory where the osh binary is installed.' },
   { flag: '--shims-dir <dir>', def: '<prefix>/libexec/osh', detail: 'Sets the directory for zsh, bash, rbash, sh, and dash symlinks (defaults to <prefix>/libexec/osh when --dest ends in /bin, otherwise ~/.local/libexec/osh).' },
   { flag: '--no-shims', def: 'Off', detail: 'Installs only the osh binary and skips symlink creation.' },
@@ -569,6 +569,9 @@ const mcpConfigJson = [
 
   .docs-section:last-child { padding-bottom: 0; border-bottom: 0; }
   .docs-section h3 { margin-top: 0.65rem; }
+  .docs-section p code,
+  .docs-section li code,
+  .docs-section dd code { overflow-wrap: anywhere; }
   .nowrap-cell { white-space: nowrap; }
 
   .spec-rows { margin: 0; border-block: 1px solid var(--border); }
@@ -635,7 +638,7 @@ const mcpConfigJson = [
   }
 
   @media (max-width: 560px) {
-    .spec-rows > div { grid-template-columns: 1fr; gap: 0.15rem; }
+    .spec-rows > div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
   }
 </style>
 

@@ -34,7 +34,7 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
 
       <div class="install-wrap">
         <div class="install-bar" id="install" data-blood-cmd-bar>
-          <code class="install-cmd mono" data-blood-cmd>{initialCommand.cmd}</code>
+          <code class="install-cmd mono" data-blood-cmd tabindex="0" role="region" aria-label="Install command">{initialCommand.cmd}</code>
           <button
             type="button"
             class="copy-btn"
@@ -55,7 +55,7 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
           </button>
-          <span class="sr-only" aria-live="polite" data-blood-copy-status></span>
+          <span class="sr-only" role="status" aria-live="polite" data-blood-copy-status></span>
         </div>
 
         <div class="install-methods">
@@ -407,7 +407,7 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
     padding: 3px;
   }
   .rival-pill button {
-    border: 0;
+    border: 1px solid transparent;
     background: transparent;
     color: var(--blood-ink-2);
     font-family: var(--font-mono);
@@ -417,12 +417,15 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
     border-radius: 9999px;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out);
   }
-  .rival-pill button:hover { color: var(--blood-ink); }
+  @media (hover: hover) {
+    .rival-pill button:hover { color: var(--blood-ink); }
+  }
   .rival-pill button[aria-pressed='true'] {
     background-color: var(--blood-control-bg, #f23652);
     color: #0a0a0a;
+    border-color: #fafafa;
     font-weight: 700;
   }
 
@@ -436,7 +439,7 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
   .deck {
     background-color: #0d0a0b;
     color: var(--blood-ink);
-    border-radius: var(--radius-md);
+    border-radius: 9px;
     overflow: hidden;
   }
   .deck-chrome {
@@ -476,7 +479,7 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
   .seg :global(button:focus-visible) { outline-offset: -2px; scroll-margin-inline: 28px; }
   .seg :global(button[aria-pressed='true']) { background-color: #29151a; color: #ffffff; }
 
-  .stage-main { display: grid; grid-template-columns: 1.5fr 0.78fr; align-items: stretch; }
+  .stage-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.78fr); align-items: stretch; }
   .tracks-col {
     padding: 1.45rem 1.65rem;
     display: flex;
@@ -496,10 +499,10 @@ const serializedRaceData = JSON.stringify(BLOOD_RACE_DATA);
   .lane.rust .lane-time { color: #d4c9cd; }
   .lane.native .lane-time { color: var(--blood-ink-2); }
   .lane-track { width: 100%; height: 10px; background-color: #1c1416; border-radius: 9999px; overflow: hidden; }
-  .lane-fill { height: 100%; width: 0%; border-radius: 9999px; transform-origin: left center; will-change: transform; }
+  .lane-fill { height: 100%; width: 0%; border-radius: 9999px; transform-origin: left center; }
   .lane-fill.blood { background: linear-gradient(90deg, #dc1f3a, #ff4258); box-shadow: 0 0 18px rgba(220, 31, 58, 0.48); }
   .lane-fill.rust { background: linear-gradient(90deg, #8b7e84, #aba0a5); }
-  .lane-fill.native { background-color: #473f43; }
+  .lane-fill.native { background-color: #6d6166; }
 
   .hero-metric {
     border-left: 1px solid var(--blood-hairline);

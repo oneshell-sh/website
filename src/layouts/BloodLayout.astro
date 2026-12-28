@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/blood.css';
+import bloodViewTransitionCss from '../styles/bloodViewTransition.css?raw';
 import BrandMark from '../components/BrandMark.astro';
 import { BLOOD_META, BLOOD_PEAK_VS_RUST } from '../data/blood';
 import { bloodAppJsonLd, breadcrumbJsonLd } from '../data/seo';
@@ -43,6 +44,7 @@ const breadcrumbLd = breadcrumbJsonLd([
     <link rel="alternate" type="text/plain" title="OneShell Full LLMs Context" href="/llms-full.txt" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0A0A0A" />
+    <style is:inline set:html={bloodViewTransitionCss} />
     <script is:inline src="/blood-enter-init.js"></script>
 
     <meta property="og:type" content="website" />

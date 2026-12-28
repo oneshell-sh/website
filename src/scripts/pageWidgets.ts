@@ -86,12 +86,32 @@ export function initTargetCopyButtons(
       const ok = target ? await copyText(target.textContent ?? '') : false;
       btn.dataset.copied = ok ? 'true' : 'false';
       btn.textContent = ok ? 'Copied' : 'Failed';
-      if (statusEl) statusEl.textContent = ok ? 'Command copied.' : 'Copy failed.';
+      if (statusEl) {
+        statusEl.textContent = '';
+        window.setTimeout(() => {
+          statusEl.textContent = ok
+            ? 'Command copied.'
+            : 'Copy failed. Select the command and press Ctrl+C or Cmd+C.';
+        }, 20);
+      }
+      if (!ok && target) {
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(target);
+          const sel = window.getSelection();
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        } catch {
+          // Ignore selection errors.
+        }
+      }
       if (timer !== undefined) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         btn.dataset.copied = 'false';
         btn.textContent = 'Copy';
-      }, resetMs);
+      }, ok ? resetMs : Math.max(resetMs, 2500));
     });
   });
 }

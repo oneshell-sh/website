@@ -67,7 +67,7 @@ export function buildBloodIntroLines(): string[] {
     `- Source: ${BLOOD_META.oshRepoUrl}`,
     `- Install: curl -fsSL ${SITE.url}/install.sh | bash -s -- --blood (installs to ~/.local/bin/osh with shims; pass --dest and --no-shims for a side-by-side install)`,
     '- Install (Homebrew): brew tap oneshell-sh/tap && brew trust oneshell-sh/tap && brew install osh-blood',
-    `- Binary size: ${BLOOD_META.binarySize} (LTO full, no LLVM dependency)`,
+    `- Binary size: ${BLOOD_META.binarySize} (LTO full, single static binary)`,
     `- Benchmarks (${BLOOD_META.benchMeta}, identical stdout): up to ${BLOOD_PEAK_VS_RUST} faster on Dash glob & trim (${formatBloodMs(dashGlob.bloodMs)} vs ${formatBloodMs(dashGlob.rivalMs)}), ${zshCalls.vsRustRatio} faster on Zsh 50k calls (${formatBloodMs(zshCalls.bloodMs)} vs ${formatBloodMs(zshCalls.rustMs)}, ${shortSpeedup(zshCalls.vsNativeRatio)} vs ${zshCalls.nativeName}), ${startup.delta} faster startup (${formatBloodMs(startup.bloodMs)} vs ${formatBloodMs(startup.rivalMs)})`,
   ];
 }
