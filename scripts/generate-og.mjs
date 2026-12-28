@@ -37,7 +37,7 @@ const cards = [
     title1: 'OneShell (osh):',
     title2: 'Drop-in Zsh & Bash',
     title3: 'with a Tier-2 JIT',
-    subtitle: 'Keep your dotfiles. Lose the lag. Zero LLVM runtime.',
+    subtitle: 'Keep your dotfiles. Lose the lag. Single 13.1 MB binary.',
     gridColor: 'rgba(9,9,11,0.06)',
     stats: [
       { label: 'ZSH 50K CALLS', value: '122x', sub: '2.92 ms vs 356.1 ms' },
@@ -86,9 +86,9 @@ const cards = [
     subtitle: 'Typed effects, pure-Blood x86-64 JIT, alpha boundaries.',
     gridColor: 'rgba(242,54,82,0.09)',
     stats: [
-      { label: 'BINARY (LTO)', value: '8.2 MB', sub: '7.85 MiB · no LLVM' },
+      { label: 'BINARY (LTO)', value: '8.2 MB', sub: '7.85 MiB · standalone' },
       { label: 'DASH GLOB & TRIM', value: '1.90x', sub: 'faster vs Rust 0.1.2' },
-      { label: 'TIER-2 JIT', value: 'Pure Blood', sub: 'x86-64 OSR · no LLVM' },
+      { label: 'TIER-2 JIT', value: 'Pure Blood', sub: 'x86-64 OSR · built-in' },
     ],
     footer: 'oneshell.sh/blog/rewriting-oneshell-in-blood',
     dark: true,
