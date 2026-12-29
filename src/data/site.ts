@@ -3,7 +3,7 @@ export interface NavItem {
   href: string;
 }
 
-export const SITE_VERSION = '0.1.4';
+export const SITE_VERSION = '0.1.5';
 export const INDEXNOW_KEY = '14bcdb71b5f6c1f146b47353bcabb34a';
 const RELEASE_TAG = `v${SITE_VERSION}`;
 const RELEASE_DOWNLOAD_BASE = `https://github.com/oneshell-sh/osh/releases/download/${RELEASE_TAG}`;
