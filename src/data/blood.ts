@@ -40,19 +40,19 @@ export interface BloodSafetyItem {
 
 export const BLOOD_VERSION = '0.1.0-alpha.7';
 const BLOOD_TAG = `v${BLOOD_VERSION}`;
-const BLOOD_MEASURED_TAG = 'v0.1.0-alpha.2';
+const BLOOD_MEASURED_TAG = 'v0.1.0-alpha.7';
 
 export const BLOOD_META = {
-  toolchain: 'Blood v0.0.23',
+  toolchain: 'Blood v0.0.27',
   versionLabel: BLOOD_MEASURED_TAG,
-  binarySize: '7.85 MiB',
+  binarySize: '8.48 MiB',
   bloodLangUrl: 'https://blood-lang.org',
   oshRepoUrl: 'https://github.com/oneshell-sh/osh-blood',
   releaseUrl: `https://github.com/oneshell-sh/osh-blood/releases/tag/${BLOOD_TAG}`,
   benchScriptUrl: 'https://github.com/oneshell-sh/osh-blood/blob/main/scripts/bench-vs-rust.py',
   tlaUrl: 'https://github.com/oneshell-sh/osh-blood/tree/main/docs/tla',
   benchMeta:
-    `osh-blood ${BLOOD_MEASURED_TAG} (Blood v0.0.23) vs Rust osh 0.1.2 · Linux x86-64, performance governor, median of 9 runs`,
+    `osh-blood ${BLOOD_MEASURED_TAG} (Blood v0.0.27) vs Rust osh 0.1.7 · Linux x86-64, performance governor, median of 9 runs`,
 } as const;
 
 export const BLOOD_COMMANDS: readonly BloodCommand[] = [
@@ -110,27 +110,27 @@ export const BLOOD_RACE_DATA: Record<BloodDialectId, BloodDialectRaceData> = {
     id: 'zsh',
     tabLabel: 'zsh',
     scenes: [
-      makeScene('calls-50k', '50k function calls', 'zsh 5.9.3', 1.588, 2.167, 204.196),
-      makeScene('syntax-hl', 'Syntax highlighting load', 'zsh 5.9.3', 3.032, 3.714, 5.355),
-      makeScene('omz', 'Oh My Zsh startup', 'zsh 5.9.3', 18.516, 20.624, 24.693),
+      makeScene('calls-50k', '50k function calls', 'zsh 5.9.3', 1.501, 2.087, 169.441),
+      makeScene('syntax-hl', 'Syntax highlighting load', 'zsh 5.9.3', 6.305, 6.579, 5.462),
+      makeScene('omz', 'Oh My Zsh startup', 'zsh 5.9.3', 116.608, 112.0, 33.559),
     ],
   },
   bash: {
     id: 'bash',
     tabLabel: 'bash',
     scenes: [
-      makeScene('arith-200k', '200k arithmetic loop', 'bash 5.3', 1.647, 2.367, 242.352),
-      makeScene('calls-50k', '50k function calls', 'bash 5.3', 1.614, 2.435, 142.853),
-      makeScene('bcomp', 'bash-completion', 'bash 5.3', 2.553, 3.662, 5.453),
+      makeScene('arith-200k', '200k arithmetic loop', 'bash 5.3', 1.463, 2.055, 198.503),
+      makeScene('calls-50k', '50k function calls', 'bash 5.3', 1.354, 2.137, 76.439),
+      makeScene('bcomp', 'bash-completion', 'bash 5.3', 7.116, 8.394, 5.728),
     ],
   },
   dash: {
     id: 'dash',
     tabLabel: 'dash',
     scenes: [
-      makeScene('arith-100k', '100k arithmetic loop', 'dash', 1.239, 2.084, 81.215),
-      makeScene('calls-50k', '50k function calls', 'dash', 1.115, 2.005, 56.201),
-      makeScene('glob-trim', 'Glob & trim (20k)', 'dash', 1.128, 2.139, 24.649),
+      makeScene('arith-100k', '100k arithmetic loop', 'dash', 1.366, 2.002, 76.43),
+      makeScene('calls-50k', '50k function calls', 'dash', 1.192, 2.036, 38.48),
+      makeScene('glob-trim', 'Glob & trim (20k)', 'dash', 1.183, 2.259, 25.592),
     ],
   },
 };
@@ -155,9 +155,9 @@ export const BLOOD_PILLAR_BARS: readonly BloodPillarBar[] = [
   },
   {
     label: "Startup (50x -c ':')",
-    delta: formatRatio(46.659, 32.682),
-    bloodMs: 32.682,
-    rivalMs: 46.659,
+    delta: formatRatio(45.666, 31.577),
+    bloodMs: 31.577,
+    rivalMs: 45.666,
   },
 ];
 
