@@ -110,27 +110,27 @@ export const BLOOD_RACE_DATA: Record<BloodDialectId, BloodDialectRaceData> = {
     id: 'zsh',
     tabLabel: 'zsh',
     scenes: [
-      makeScene('calls-50k', '50k function calls', 'zsh 5.9.3', 1.501, 2.087, 169.441),
-      makeScene('syntax-hl', 'Syntax highlighting load', 'zsh 5.9.3', 6.305, 6.579, 5.462),
-      makeScene('omz', 'Oh My Zsh startup', 'zsh 5.9.3', 116.608, 112.0, 33.559),
+      makeScene('calls-50k', '50k function calls', 'zsh 5.9.3', 1.489, 2.171, 177.97),
+      makeScene('syntax-hl', 'Syntax highlighting load', 'zsh 5.9.3', 6.753, 6.806, 5.741),
+      makeScene('omz', 'Oh My Zsh startup', 'zsh 5.9.3', 26.231, 29.215, 26.867),
     ],
   },
   bash: {
     id: 'bash',
     tabLabel: 'bash',
     scenes: [
-      makeScene('arith-200k', '200k arithmetic loop', 'bash 5.3', 1.463, 2.055, 198.503),
-      makeScene('calls-50k', '50k function calls', 'bash 5.3', 1.354, 2.137, 76.439),
-      makeScene('bcomp', 'bash-completion', 'bash 5.3', 7.116, 8.394, 5.728),
+      makeScene('arith-200k', '200k arithmetic loop', 'bash 5.3', 1.524, 2.111, 208.383),
+      makeScene('calls-50k', '50k function calls', 'bash 5.3', 1.513, 2.274, 84.865),
+      makeScene('bcomp', 'bash-completion', 'bash 5.3', 7.4, 8.894, 6.495),
     ],
   },
   dash: {
     id: 'dash',
     tabLabel: 'dash',
     scenes: [
-      makeScene('arith-100k', '100k arithmetic loop', 'dash', 1.366, 2.002, 76.43),
-      makeScene('calls-50k', '50k function calls', 'dash', 1.192, 2.036, 38.48),
-      makeScene('glob-trim', 'Glob & trim (20k)', 'dash', 1.183, 2.259, 25.592),
+      makeScene('arith-100k', '100k arithmetic loop', 'dash', 1.386, 2.123, 79.474),
+      makeScene('calls-50k', '50k function calls', 'dash', 1.381, 2.088, 40.231),
+      makeScene('glob-trim', 'Glob & trim (20k)', 'dash', 1.089, 1.952, 26.13),
     ],
   },
 };
@@ -155,9 +155,9 @@ export const BLOOD_PILLAR_BARS: readonly BloodPillarBar[] = [
   },
   {
     label: "Startup (50x -c ':')",
-    delta: formatRatio(45.666, 31.577),
-    bloodMs: 31.577,
-    rivalMs: 45.666,
+    delta: formatRatio(47.534, 32.468),
+    bloodMs: 32.468,
+    rivalMs: 47.534,
   },
 ];
 
