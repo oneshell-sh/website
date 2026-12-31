@@ -134,7 +134,7 @@ export function benchmarkDatasetJsonLd(): Record<string, unknown> {
     '@type': 'Dataset',
     name: 'OneShell (osh) shell benchmark summary',
     description:
-      `Aggregated median timings comparing osh ${BENCH_META.oshVersion} (powersave) against zsh 5.9.3, bash 5.3, and dash, plus osh-blood ${BLOOD_META.versionLabel} (performance) against Rust osh 0.1.2.`,
+      `Aggregated median timings comparing osh ${BENCH_META.oshVersion} (performance) against zsh 5.9.3, bash 5.3, and dash, plus osh-blood ${BLOOD_META.versionLabel} against Rust osh ${BENCH_META.oshVersion}.`,
     url: normalizeCanonicalUrl('/benchmarks'),
     license: 'https://opensource.org/licenses/MIT',
     creator: {

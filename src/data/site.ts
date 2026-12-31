@@ -15,12 +15,12 @@ export const SITE = {
   version: SITE_VERSION,
   releaseTag: RELEASE_TAG,
   license: 'MIT OR Apache-2.0',
-  binarySizeLabel: '13.1 MB',
+  binarySizeLabel: '13.4 MB',
   repoUrl: 'https://github.com/oneshell-sh/osh',
   releasesUrl: `https://github.com/oneshell-sh/osh/releases/tag/${RELEASE_TAG}`,
   checksumsUrl: `${RELEASE_DOWNLOAD_BASE}/SHA256SUMS`,
   description:
-    'Keep your dotfiles. Lose the lag. One drop-in binary for Zsh, Bash, POSIX sh, and dash. Hot loops run up to 122x faster; live Zsh highlighting and suggestions about 2x.',
+    'Keep your dotfiles. Lose the lag. One drop-in binary for Zsh, Bash, POSIX sh, and dash. Hot loops run up to 101x faster; live Zsh highlighting about 1.5x.',
   ogImage: '/og-image.png',
 } as const;
 

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { formatIsoDate, getPublishedPosts } from '../data/blog';
 import { BENCH_META, PLUGIN_BENCH_METHOD } from '../data/benchmarks';
-import { BLOOD_DIALECT_ORDER, BLOOD_RACE_DATA, formatBloodMs } from '../data/blood';
+import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from '../data/blood';
 import { COMPAT_EXCLUSIONS, ZSH_MODULES } from '../data/compatibility';
 import { FAQ_ITEMS } from '../data/faq';
 import {
@@ -52,7 +52,7 @@ export const GET: APIRoute = async () => {
     '',
     '## Blood Edition (experimental alpha)',
     ...buildBloodIntroLines(),
-    `- Separate run under Linux x86-64 performance governor (median of 9 interleaved runs vs Rust osh 0.1.2). Do not cross-compare raw ms with the stable ${BENCH_META.oshVersion} powersave suite above.`,
+    `- ${BLOOD_META.benchMeta}.`,
     ...BLOOD_DIALECT_ORDER.flatMap((id) => {
       const group = BLOOD_RACE_DATA[id];
       return group.scenes.map(

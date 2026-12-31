@@ -25,7 +25,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: 'plugin-support',
     question: 'Does osh work with Oh My Zsh, Powerlevel10k, Starship, fzf, Atuin, and direnv?',
     answer:
-      'Yes. OneShell includes 26 built-in Zsh modules and is interactive PTY-verified with Oh My Zsh, Oh My Bash, Powerlevel10k, Starship, fzf, fzf-tab, Atuin, direnv, zoxide, and tmux. On v0.1.1 benchmarks, live zsh-syntax-highlighting runs 2.05x faster, live zsh-autosuggestions runs 1.92x faster, and Oh My Zsh (4 plugins) warm startup runs 1.21x faster than native zsh 5.9.3.',
+      'Yes. OneShell includes 26 built-in Zsh modules and is interactive PTY-verified with Oh My Zsh, Oh My Bash, Powerlevel10k, Starship, fzf, fzf-tab, Atuin, direnv, zoxide, and tmux. On v0.1.7 benchmarks, live zsh-syntax-highlighting runs 1.52x faster, Oh My Zsh (4 plugins) warm startup runs 1.24x faster, and Oh My Bash (200 prompts) runs 1.21x faster than native shells.',
     links: [{ label: 'Plugin benchmarks', href: '/benchmarks#plugins' }],
   },
   {
@@ -49,9 +49,9 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     id: 'p10k-slowdown',
-    question: 'Why is Powerlevel10k source load slower in osh?',
+    question: 'How fast is Powerlevel10k in osh?',
     answer:
-      'On the v0.1.1 release benchmark, Powerlevel10k source load takes 4.31 ms in osh zsh versus 3.83 ms in native zsh 5.9.3, a 0.5 ms (1.12x) slowdown. The full stack benchmark for Oh My Zsh, Powerlevel10k, and 3 plugins still starts 1.22x faster at 45.8 ms versus 56.0 ms.',
+      'On the v0.1.7 release benchmark, Powerlevel10k source load takes 4.02 ms in osh zsh versus 16.3 ms in native zsh 5.9.3 (4.07x faster). The full stack benchmark for Oh My Zsh, Powerlevel10k, and 3 plugins starts 1.51x faster at 31.4 ms versus 47.3 ms.',
     links: [{ label: 'Full benchmark table', href: '/benchmarks#plugins' }],
   },
   {
@@ -65,7 +65,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: 'blood-edition',
     question: 'What is OneShell Blood Edition, and should I use it instead of Rust osh?',
     answer:
-      'OneShell Blood Edition (v0.1.0-alpha.2) is a rewrite of osh in Blood with a 7.85 MiB LTO binary and a pure-Blood x86-64 OSR JIT (Tier-1 VM fallback on ARM64). It installs to ~/.local/bin/osh via install.sh --blood and beats Rust osh across Linux x86-64 dialect workloads.',
+      'OneShell Blood Edition (v0.1.0-alpha.7, Blood v0.0.28) is a rewrite of osh in Blood with a 9.06 MiB LTO binary and a pure-Blood x86-64/ARM64 OSR JIT. It installs to ~/.local/bin/osh via install.sh --blood and beats Rust osh v0.1.7 across all 9 Linux x86-64 dialect workloads.',
     links: [
       { label: 'Blood Edition page', href: '/blood' },
       { label: 'Rewriting OneShell in Blood', href: '/blog/rewriting-oneshell-in-blood' },

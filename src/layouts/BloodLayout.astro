@@ -4,6 +4,7 @@ import '../styles/global.css';
 import '../styles/blood.css';
 import bloodViewTransitionCss from '../styles/bloodViewTransition.css?raw';
 import BrandMark from '../components/BrandMark.astro';
+import { BENCH_META } from '../data/benchmarks';
 import { BLOOD_META, BLOOD_PEAK_VS_RUST } from '../data/blood';
 import { bloodAppJsonLd, breadcrumbJsonLd } from '../data/seo';
 import { NAV_ITEMS, SITE } from '../data/site';
@@ -15,7 +16,7 @@ interface Props {
 
 const {
   title = 'OneShell (osh) Blood | Keep your dotfiles. Bleed the lag.',
-  description = `Experimental Blood alpha of OneShell (osh): 7.85 MiB binary, up to ${BLOOD_PEAK_VS_RUST} faster than Rust osh 0.1.2 on Dash, with x86-64 Tier-2 JIT and model-checked state machines.`,
+  description = `Experimental Blood alpha of OneShell (osh): ${BLOOD_META.binarySize} binary, up to ${BLOOD_PEAK_VS_RUST} faster than Rust osh ${BENCH_META.oshVersion} on Dash, with x86-64 Tier-2 JIT and model-checked state machines.`,
 } = Astro.props;
 
 const canonicalUrl = new URL('/blood', SITE.url).href;
