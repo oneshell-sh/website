@@ -1,4 +1,5 @@
 ---
+import { BENCH_META } from '../data/benchmarks';
 import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from '../data/blood';
 ---
 
@@ -8,10 +9,10 @@ import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from 
       <div>
         <h2 class="type-heading">Blood Edition (experimental alpha)</h2>
         <p class="band-sub">
-          All 9 dialect comparisons for <code>osh-blood {BLOOD_META.versionLabel}</code> ({BLOOD_META.toolchain}) against Rust <code>osh 0.1.2</code> and native shells.
+          All 9 dialect comparisons for <code>osh-blood {BLOOD_META.versionLabel}</code> ({BLOOD_META.toolchain}) against Rust <code>osh {BENCH_META.oshVersion}</code> and native shells.
         </p>
         <p class="band-note">
-          Separate performance-governor run on Linux x86-64 (not directly cross-comparable with the powersave table above).
+          Same Linux x86-64 performance-governor run with isolated ZDOTDIR per shell (median of 9 interleaved runs).
         </p>
       </div>
       <a href="/blood" class="blood-page-link">Open Blood page &rarr;</a>
@@ -20,13 +21,13 @@ import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from 
     <div class="blood-bench-card">
       <div class="data-table-wrap" tabindex="0">
         <table class="data-table blood-table">
-          <caption class="sr-only">Blood Edition vs Rust osh 0.1.2 and native shell benchmark medians</caption>
+          <caption class="sr-only">Blood Edition vs Rust osh {BENCH_META.oshVersion} and native shell benchmark medians</caption>
           <thead>
             <tr>
               <th scope="col">Dialect</th>
               <th scope="col">Workload</th>
               <th scope="col" class="right">osh blood</th>
-              <th scope="col" class="right">osh rust 0.1.2</th>
+              <th scope="col" class="right">osh rust {BENCH_META.oshVersion}</th>
               <th scope="col" class="right">Native</th>
               <th scope="col" class="right">vs Rust</th>
               <th scope="col" class="right">vs Native</th>
@@ -53,7 +54,7 @@ import { BLOOD_DIALECT_ORDER, BLOOD_META, BLOOD_RACE_DATA, formatBloodMs } from 
     </div>
 
     <div class="blood-bench-foot">
-      <span class="mono type-sm muted">osh-blood {BLOOD_META.versionLabel} vs Rust osh 0.1.2 &middot; Linux x86-64</span>
+      <span class="mono type-sm muted">osh-blood {BLOOD_META.versionLabel} vs Rust osh {BENCH_META.oshVersion} &middot; Linux x86-64</span>
       <a href={BLOOD_META.benchScriptUrl} class="text-link type-sm" target="_blank" rel="noopener noreferrer">Inspect osh-blood benchmark scripts &rarr;</a>
     </div>
   </div>

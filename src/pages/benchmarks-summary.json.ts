@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
   const payload = {
     schema: 'oneshell-benchmarks-summary-v1',
     kind: 'summary_medians_only',
-    note: 'Aggregated medians from the official v0.1.1 release benchmark run; per-iteration raw sample logs are not bundled.',
+    note: `Aggregated medians from the unified osh ${BENCH_META.oshVersion} release benchmark run; per-iteration raw sample logs are not bundled.`,
     siteRelease: SITE.releaseTag,
     measuredRelease: BENCH_META.oshVersion,
     commit: BENCH_META.commit,
@@ -27,9 +27,9 @@ export const GET: APIRoute = () => {
     bloodEdition: {
       version: BLOOD_META.versionLabel,
       toolchain: BLOOD_META.toolchain,
-      baseline: 'Rust osh 0.1.2',
+      baseline: `Rust osh ${BENCH_META.oshVersion}`,
       governor: 'performance',
-      note: 'Separate run from the stable v0.1.1 powersave suite above; not directly cross-comparable.',
+      note: `Measured in the same unified Linux x86-64 performance-governor run as the stable ${BENCH_META.oshVersion} suite above.`,
       binarySize: BLOOD_META.binarySize,
       peakVsRust: BLOOD_PEAK_VS_RUST,
       meta: BLOOD_META.benchMeta,
