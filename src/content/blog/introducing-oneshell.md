@@ -74,7 +74,7 @@ On the terminal side, interactive PTY checks cover Starship, Powerlevel10k, Oh M
 
 ## Trying it without breaking your setup
 
-OneShell never touches `/bin` or `/usr/bin`. Prebuilt `v0.1.7` archives cover Linux x86-64 and ARM64 (`glibc 2.28+`), plus Apple Silicon and Intel Macs. Older Linux systems can build from source with Rust 1.88 or later.
+OneShell never touches `/bin` or `/usr/bin`. Prebuilt `v0.1.8` archives cover Linux x86-64 and ARM64 (`glibc 2.28+`), plus Apple Silicon and Intel Macs. Older Linux systems can build from source with Rust 1.88 or later.
 
 The hosted installer checks `SHA256SUMS` and smoke-tests `--version` before it replaces any binary:
 
