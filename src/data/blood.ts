@@ -38,7 +38,7 @@ export interface BloodSafetyItem {
   readonly desc: string;
 }
 
-export const BLOOD_VERSION = '0.1.0-alpha.10';
+export const BLOOD_VERSION = '0.1.0-alpha.11';
 const BLOOD_TAG = `v${BLOOD_VERSION}`;
 const BLOOD_MEASURED_TAG = 'v0.1.0-alpha.7';
 
