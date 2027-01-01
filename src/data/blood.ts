@@ -38,12 +38,12 @@ export interface BloodSafetyItem {
   readonly desc: string;
 }
 
-export const BLOOD_VERSION = '0.1.0-alpha.8';
+export const BLOOD_VERSION = '0.1.0-alpha.9';
 const BLOOD_TAG = `v${BLOOD_VERSION}`;
 const BLOOD_MEASURED_TAG = 'v0.1.0-alpha.7';
 
 export const BLOOD_META = {
-  toolchain: 'Blood v0.0.28',
+  toolchain: 'Blood v0.0.29',
   versionLabel: BLOOD_MEASURED_TAG,
   binarySize: '9.06 MiB',
   bloodLangUrl: 'https://blood-lang.org',
